@@ -11,6 +11,7 @@ Signature Work research progress snapshot as of 26 November 2026 (Asia/Shanghai)
 | Early model outputs | Both methods produced outputs for 135 of 154 cases across 14 early event groups. The agent produced candidate Yes settlement probabilities. Kalman produced next-observed-trade-price proxies. These outputs remain unscored. |
 | Historical execution evidence | 159 paired book times were checked for dated execution terms. Zero were admitted under the documented requirements. |
 | Offline verification | Ten archived preparation checks reproduced, covering timestamp diagnostics, execution evidence, the LaTeX table, recorded transport and simulated cash accounting. |
+| Reviewer verification | A fresh copy of this repository can reconcile the reported coverage and replay 54 artificial checks across agent reply validation, fixed and online Kalman, and paper execution. |
 | Formal comparison | After-cost strategy net return is the selected direction. The exact metric, data route and protocol are pending. Formal scoring and prospective sessions have yet to start. |
 
 ## Repository contents
@@ -20,12 +21,16 @@ Signature Work research progress snapshot as of 26 November 2026 (Asia/Shanghai)
 - [Evidence](evidence/restart_20261009/) contains selected original completion records. Start with the [common-input receipt](evidence/restart_20261009/polymarket_shared_development_inputs_20261126/completion.json), [execution coverage receipt](evidence/restart_20261009/polymarket_exact_roster_execution_evidence_20261126/completion.json) and [offline reproduction receipt](evidence/restart_20261009/polymarket_execution_preparation_offline_20261126/completion.json).
 - [Overleaf materials](deliverables/Signature_Work_Overleaf_2026-11-06/) contain the writing scaffold, the AI-assisted development evidence appendix and the aggregate tables for student review.
 
-## Run a local fixture
+## Review the evaluation design
 
-From the repository root, use Python 3.11 or later and choose a new output filename.
+The [protocol review](configs/polymarket_net_return_protocol_review_v0_4.json) compares two paths. A prospective paper evaluation needs agreed collection times and common execution rules before launch. Historical replay needs order-book depth and dated terms that support both methods at the same decision times. The exact return denominator, fees, exit and treatment of unavailable fills are open for review.
+
+## Verify the development snapshot
+
+From the repository root, run this command with Python 3.11 or later and NumPy installed.
 
 ```bash
-python3 -B code/45_rehearse_polymarket_paper_execution.py --output paper_fixture.json
+python3 -I -B code/verify_reviewer_snapshot.py
 ```
 
-This command runs artificial execution checks. The archived receipts retain their original hashes and paths. Reproducing the full archived runs requires the original local workspace, evidence files, data and applicable source permissions. This snapshot includes selected evidence summaries and omits raw data, private correspondence, credentials, model weights and runtime caches. Dataset and model rights remain governed by their respective providers.
+The command checks 13 archived receipt hashes, reconciles the output and execution coverage counts, and replays 54 artificial checks offline. These checks exercise the code and reproduce development summaries. The archived receipts preserve their original paths. The full archived runs require the original data, environment and applicable source permissions. This snapshot includes selected evidence summaries and omits raw data, private correspondence, credentials, model weights and runtime caches. Dataset and model rights remain governed by their respective providers.
