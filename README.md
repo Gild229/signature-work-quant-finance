@@ -12,6 +12,7 @@ Signature Work research progress snapshot as of 26 November 2026 (Asia/Shanghai)
 | Historical execution evidence | 159 paired book times were checked for dated execution terms. Zero were admitted under the documented requirements. |
 | Offline verification | Ten archived preparation checks reproduced, covering timestamp diagnostics, execution evidence, the LaTeX table, recorded transport and simulated cash accounting. |
 | Reviewer verification | A fresh copy of this repository can reconcile the reported coverage and replay 54 artificial checks across agent reply validation, fixed and online Kalman, and paper execution. |
+| Prospective protocol candidate | An offline preflight checks 13 artificial cases spanning common submissions, execution terms, quote age, fees and event-level cash reconciliation. The excluded two-source sample established transport. A permitted source for complete contemporaneous execution terms remains open. |
 | Formal comparison | After-cost strategy net return is the selected direction. The exact metric, data route and protocol are pending. Formal scoring and prospective sessions have yet to start. |
 
 ## Repository contents
@@ -24,6 +25,16 @@ Signature Work research progress snapshot as of 26 November 2026 (Asia/Shanghai)
 ## Review the evaluation design
 
 The [protocol review](configs/polymarket_net_return_protocol_review_v0_4.json) compares two paths. A prospective paper evaluation needs agreed collection times and common execution rules before launch. Historical replay needs order-book depth and dated terms that support both methods at the same decision times. The exact return denominator, fees, exit and treatment of unavailable fills are open for review.
+
+The [prospective candidate](configs/polymarket_prospective_net_return_candidate_v0_5.json) recommends collecting contemporaneous data first, conditional on access to the required fields through a permitted source. The archived historical check found zero admitted terms among 159 paired book times. The excluded public sample showed that the best levels could still be older than 56 seconds after subsequent feed messages. [Offline candidate receipt](evidence/restart_20261009/polymarket_prospective_net_return_candidate_20261126/completion.json)
+
+Run the offline candidate rehearsal from the repository root.
+
+```bash
+python3 -I -B code/201_preflight_polymarket_prospective_net_return.py --rehearse
+```
+
+The proposed clock and capital settings remain subject to review. The rehearsal computes artificial account results and checks that missing or unresolved cases stay unavailable. It does not start data collection or evaluate a market strategy.
 
 ## Verify the development snapshot
 

@@ -1,0 +1,70 @@
+{
+  "status": "blocked_by_official_rest_provider_native_sample_tick_observed",
+  "recorded_at_utc": "2026-11-25T23:15:49.619250+00:00",
+  "scope": "Public documentation example unrelated to the research sample",
+  "runbook_runner": "/Users/lyc1z/Desktop/SW/127_capture_polymarket_public_execution_terms.py",
+  "initial_transport_failure": "Runtime default trust-store file unavailable; independent TLS-only diagnosis observed missing issuer.",
+  "remediation": "Explicit verified certificate bundle; HTTPS verification remained enabled.",
+  "rest_endpoint_denials": {
+    "market_info": {
+      "http_status": 403,
+      "provider_error_code": 1010,
+      "provider_error_name": "browser_signature_banned",
+      "retries_permitted_by_provider": false
+    },
+    "no": {
+      "http_status": 403,
+      "provider_error_code": 1010,
+      "provider_error_name": "browser_signature_banned",
+      "retries_permitted_by_provider": false
+    },
+    "yes": {
+      "http_status": 403,
+      "provider_error_code": 1010,
+      "provider_error_name": "browser_signature_banned",
+      "retries_permitted_by_provider": false
+    }
+  },
+  "subsequent_requests_to_denied_endpoint": 0,
+  "offline_native_initial_book_records": [
+    {
+      "local_sequence": 3,
+      "observed_at_utc_epoch_ns": 1795647908178017000,
+      "venue_snapshot_ms": 1795647903014,
+      "native_book_hash": "9e0e7d7a1b175043ba5561b8febaadbbcbe781f3",
+      "raw_record_sha256": "fe26adc3e0b151ad0d37ae0f9f723e4a2f89cc4753474a785e3aec254c4157bb",
+      "tick_size": "0.001",
+      "min_order_size": null,
+      "fee_curve": null
+    }
+  ],
+  "native_capture_receipt": "evidence/restart_20261009/polymarket_public_book_observer_remote_transport_check_20261126/completion.json",
+  "native_capture_sha256": "6321cbb0658ad8d042ac2027627e43ab5dba164776c9590f69a0b01a36341c90",
+  "artificial_schema_checks_passed": 6,
+  "complete_observed_current_execution_parameter_sets": 0,
+  "formal_protocol_frozen": false,
+  "outcomes_read": 0,
+  "orders_sent": 0,
+  "model_calls": 0,
+  "research_market_sessions_started": 0,
+  "sources": {
+    "market_info": "https://docs.polymarket.com/api-reference/markets/get-clob-market-info",
+    "book": "https://docs.polymarket.com/api-reference/market-data/get-order-book",
+    "fee_structure": "https://docs.polymarket.com/trading/fees",
+    "provider_error": "https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/"
+  },
+  "files_sha256": {
+    "documented_sample_roster.json": "1bc767f8f94c2c76f0eda417389e66d6b523ef70f57987a2605a0361168c2bc8",
+    "rest_capture/capture.json": "99b8714c68300ad8a15d8d487ae38a3e34b8e5d53d5544a202e504de283c87d5",
+    "rest_capture/execution_observation.json": "cfe84bb9a9596d0fa435201692bc427123c6dca0255926467b6c02fa4e67d194",
+    "rest_capture/market_info_response.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rest_capture/no_response.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rest_capture/yes_response.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rest_capture_verified_ca/capture.json": "c941aa110b5779797887c3100f7e3576f96b46b4aeb49f5c6d56ee66c7b490cb",
+    "rest_capture_verified_ca/execution_observation.json": "8fe11ca5e78edf24affb8661d5fb4cc9758326428ffe077208fb782a726c8a4f",
+    "rest_capture_verified_ca/market_info_response.bin": "965c0c7a6af92f9099fb64bc15e59c63ad46cd2d7ecfe702be396783204aebeb",
+    "rest_capture_verified_ca/no_response.bin": "ac3596bf63e8e0588249a46b4b22ed0dd8d6507d983a7da5fd7b1e776c656ade",
+    "rest_capture_verified_ca/yes_response.bin": "995fafbcc5b25ba9b08bf0c81a8d169eab049729a109a274abde131b72bd70e2"
+  },
+  "runner_sha256": "e401a09ee7946c3559faf5274e6c51f8651c1260ceeb6140f5c6b938364f2a20"
+}
