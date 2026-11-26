@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{graphicx,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\makeatletter
+\newenvironment{fixedfigure}{\begin{center}\def\@captype{figure}}{\end{center}}
+\newenvironment{fixedtable}{\begin{center}\def\@captype{table}}{\end{center}}
+\makeatother
+\begin{document}
+
+{\large\bfseries Quant Finance: Kalman Filter and Time series based Price-Volume Model\par}
+\vspace{0.6em}
+{\LARGE\bfseries Development evidence appendix\par}
+\smallskip
+26 November 2026 \hfill AI-assisted evidence formatting for student review
+
+\section*{Common-input development runs}
+
+\begin{table}[h!]
+\centering
+\caption{Output availability by event date on common archived inputs.}
+\label{tab:development-output-availability}
+\input{tables/polymarket_paired_output_counts.tex}
+\end{table}
+
+\small
+The agent output was a candidate Yes settlement probability from the SmolLM3 development run. The Kalman output was a next-observed-Yes-trade-price proxy from an adaptation of the original kernel. The entries count output availability. These runs were unscored and conducted offline after the event dates.
+
+The common-input ledger records one packet per event and a contract-to-case mapping. The archive input was the \href{https://huggingface.co/datasets/TimeSeventeen/Polymarket-v2/tree/5b1b9153fb6505e4345896dea5d5236c5dbbbf09/daily_aligned}{TimeSeventeen Polymarket-v2 daily-aligned snapshot}. The development model was \href{https://huggingface.co/ggml-org/SmolLM3-3B-GGUF/tree/4965cb60b150737b68a0408c36aeefb65078f894}{SmolLM3-3B-GGUF}, variant \texttt{Q4\_K\_M}. The two local method receipts record artifact digests and output definitions.
+\normalsize
+
+\clearpage
+\section*{Archived order-book and fee evidence}
+
+\begin{fixedfigure}
+\centering
+\includegraphics[width=0.97\linewidth]{figures/development_evidence_coverage.pdf}
+\caption{Coverage of observed quote pairs and historical execution evidence in the November development sample.}
+\label{fig:development-execution-coverage}
+\end{fixedfigure}
+
+\input{tables/observed_quote_fee_cases.tex}
+
+{\small Archive attribution. PendulumFlow V3.1, 21--24 November 2026 UTC archive partitions, accessed in November 2026. Object and manifest identities are recorded in the execution evidence. The displayed summaries use selected, aggregated observations. \href{https://archive.pendulumflow.com/cite}{Archive citation guidance} and \href{https://archive.pendulumflow.com/LICENSE.txt}{source licence}.\par}
+
+\end{document}

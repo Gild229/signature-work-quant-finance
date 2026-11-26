@@ -1,0 +1,51 @@
+{
+  "version": "0.1",
+  "status": "student_selected_direction_execution_audit",
+  "primary_endpoint_direction": "net_strategy_return_after_costs",
+  "formal_protocol_frozen": false,
+  "market": "International Polymarket V2 BTC threshold contracts from the bound rule family",
+  "current_phase": {
+    "scope": "Previously exposed development events and public provider metadata",
+    "development_execution_probe_dates_et": ["2026-04-30", "2026-05-06", "2026-05-12"],
+    "held_out_outcome_access": false,
+    "formal_scoring_authorized": false,
+    "earlier_probability_candidate": "Brier and calibration remain possible diagnostics. The probability candidate date split is not carried forward as a return-evaluation split."
+  },
+  "execution_requirements": [
+    {
+      "field": "quote_and_depth",
+      "condition": "Bind the exact market condition and outcome token. Verify the bid and ask levels, positive displayed sizes, and both venue and collector clocks at the hypothetical execution time. Preserve missing or crossed states and source outages."
+    },
+    {
+      "field": "information_and_latency",
+      "condition": "Separate the cutoff used for model inputs, the time both strategy outputs are ready, and the hypothetical time an order arrives. Predeclare a common execution window after decision readiness and report delay sensitivity. Archive timestamps and offline wall time are separately identified."
+    },
+    {
+      "field": "dated_costs",
+      "condition": "Verify fees for the correct venue, contract and historical date. Use archived fee parameters and documented effective dates when available, with on-chain fill amounts as independent checks. Use the marketable side and depth of the book to price spread and slippage without charging the spread twice."
+    },
+    {
+      "field": "sizing_and_fill_rules",
+      "condition": "Predeclare a common budget, exposure caps, order sizing, tick/lot minimums, partial-fill or no-fill rules, and data-failure treatment. Keep zero-trade dates in the account ledger and distinguish an intentional no-trade from unavailable execution data."
+    },
+    {
+      "field": "exit_and_net_account_value",
+      "condition": "Agree an exit or hold-to-settlement policy, payoffs, settlement or redeemability timing, which fees and operational costs are included, and capital lock-up. Reconcile cash and positions from each fill before comparing event-day or portfolio net return."
+    }
+  ],
+  "comparison_to_review": {
+    "common_layer": "Both strategy arms receive the same point-in-time decision inputs and use an identical execution simulator and cost rules.",
+    "methods": "Fix and version how Agent and Kalman each emit actionable positions. Design a fixed-versus-online Kalman control using matched input and a common trading rule.",
+    "do_not_treat_as_orders": "The existing development outputs are Agent Yes estimates and Kalman trade-price proxies. They require an approved signal-to-position rule before they can define either strategy.",
+    "review_needed": ["net return denominator and weighting", "portfolio versus event-day account convention",
+                      "decision-to-order timing model", "size and liquidity gates", "fees and slippage",
+                      "position mapping and exit", "eligible data and final test dates"]
+  },
+  "evidence_anchors": {
+    "prior_bounded_quote_check": "evidence/restart_20261009/polymarket_execution_quote_audit_20261125/completion.json",
+    "prior_trade_clock_check": "evidence/restart_20261009/polymarket_trade_clock_audit_20261125/completion.json",
+    "current_fee_documentation": "https://docs.polymarket.com/trading/fees",
+    "fee_effective_dates": "https://docs.polymarket.com/changelog/predictions",
+    "pmxt_archive_data_limits": "https://archive.pendulumflow.com/data-notes"
+  }
+}

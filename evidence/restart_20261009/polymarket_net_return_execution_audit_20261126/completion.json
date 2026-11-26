@@ -1,0 +1,71 @@
+{
+  "recorded_at_utc": "2026-11-25T17:56:37.842746+00:00",
+  "recorded_at_shanghai": "2026-11-26T01:56:37.842746+08:00",
+  "state": "bounded_execution_audit_complete_historical_depth_insufficient",
+  "user_selected_primary_endpoint_direction": "net_strategy_return_after_costs",
+  "formal_protocol_frozen": false,
+  "historical_execution_verified": false,
+  "candidate_config": "configs/polymarket_net_return_execution_candidate_v0_1.json",
+  "candidate_config_sha256": "6df5fd47cae00fc1a95a80055494edbd3bab08b640f1831f33902ac3189ef270",
+  "scope": {
+    "date_et": [
+      "2026-04-30",
+      "2026-05-06",
+      "2026-05-12"
+    ],
+    "development_contracts": 33,
+    "development_contract_token_pairs": 66
+  },
+  "depth_findings": {
+    "five_minute_price_updates": 39298,
+    "five_minute_valid_direct_two_sided_books": 0,
+    "fifteen_minute_price_updates": 103595,
+    "fifteen_minute_valid_direct_two_sided_books": 3,
+    "fifteen_minute_distinct_token_pairs_with_valid_depth": 1,
+    "fifteen_minute_markets_with_both_tokens_covered": 0,
+    "first_valid_direct_book_ms_after_cutoff": 692952
+  },
+  "fee_findings": {
+    "independently_matched_actual_fee_amounts": 44,
+    "all_nonzero": true,
+    "current_metadata_queries_for_old_contracts": 3,
+    "current_metadata_rate_coefficient": 0.01,
+    "historical_effective_fee_schedule_verified": false,
+    "observed_fee_divided_by_aggregate_shares_times_price_times_one_minus_price": {
+      "min": "0.06993357343860610213223422170",
+      "median": "0.07173840507173840507173840505",
+      "max": "0.07199957079242448629218305703",
+      "interpretation": "Diagnostic ratio from observed fees and aggregate prices; not a date-specific tariff or a direct percentage of purchase cost."
+    }
+  },
+  "offline_agent_duration_diagnostic": {
+    "receipt": "work/polymarket_observed_development_20261126/agent/completion.json",
+    "cases": 14,
+    "min_seconds": 114.67970224993769,
+    "median_seconds": 201.25598520797212,
+    "max_seconds": 361.59536149993073,
+    "over_300_seconds": 2,
+    "is_historical_order_latency": false
+  },
+  "fee_audit_receipt": "evidence/restart_20261009/polymarket_development_fee_audit_20261126/completion.json",
+  "fee_audit_receipt_sha256": "114b5402793128977dd6628ef0f4c85ab237e1d835ae5ecd82312a63d0e50c0e",
+  "prior_quote_audit_receipt": "evidence/restart_20261009/polymarket_execution_quote_audit_20261125/completion.json",
+  "prior_quote_audit_receipt_sha256": "de6f13c8ea755b539cfbf6cfdb5ec5a46cc3e28badb9b9df0988e9065065cdaa",
+  "runners_sha256": {
+    "/Users/lyc1z/Desktop/SW/43_audit_polymarket_post_cutoff_depth.py": "1ed88626f540084276bb565562ea808bc46be040be9a61c0d4ba076905960944",
+    "/Users/lyc1z/Desktop/SW/44_verify_polymarket_development_fill_fees.py": "c2b63428f24e1f0a35a0eb51492aac902c2c5e563a84ac9ba6a7007a93b3439c"
+  },
+  "files_sha256": {
+    "clob_current_metadata_probe.json": "5937dae11a4394d8a6b1d90a019d6a8b26f375428ed2f17065f90b379df512c2",
+    "five_minute_runner.py": "f771ff7deea6a53603b4dd8a923232c2f4a8ad6574c40764159bafc66d5517e0",
+    "post_cutoff_depth.json": "5438716d3b812df691828336abb94025e39f30c65602dffc73cf636210f1db3e",
+    "post_cutoff_depth_15min.json": "c504d8fa6af30997d818e7169900671aa10ffb4b1db815402d6ee808d902a0c7",
+    "source_feasibility.json": "767e5fd33670b77c5871ec1c943c4d15c76a4b8cbf627295aa3c4160ced9b07c"
+  },
+  "orders_submitted": 0,
+  "orders_simulated": 0,
+  "strategy_runs": 0,
+  "formal_scoring_runs": 0,
+  "settlement_labels_read": false,
+  "held_out_execution_windows_read": false
+}

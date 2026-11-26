@@ -1,0 +1,97 @@
+{
+  "artificial_checks": {
+    "capture_lifecycle": 10,
+    "cash_and_inventory": 11,
+    "price_priority": 9
+  },
+  "checked_file_count": 114,
+  "denied_test_audit_events": [
+    "internet_socket",
+    "socket_connection",
+    "process",
+    "unlisted_read",
+    "archive_write"
+  ],
+  "formal_prospective_trials_started": 0,
+  "formal_scoring_runs": 0,
+  "formal_strategy_runs": 0,
+  "historical_development": {
+    "conditions": 198,
+    "events": 18,
+    "latex_table_sha256": "161cb91d7de77a84440d90cfbdbf7191766b44205a19ba39a0059e64b56a2d1e",
+    "paired_later_book_times": 159,
+    "paired_later_book_times_with_admissible_terms": 0
+  },
+  "new_inference_calls": 0,
+  "new_network_connections": 0,
+  "orders_sent": 0,
+  "pinned_files_read_during_replay": 112,
+  "recorded_at_utc": "2026-11-26T04:05:25.568830+00:00",
+  "reproduced_checks": {
+    "age_guarded_cash": "candidate_price_level_age_guard_preserves_cash_and_inventory_boundaries",
+    "asof_mark_reuse": "development_asof_timestamp_reuse_measured",
+    "common_horizon_coverage": "development_fixed_horizon_timestamp_support_checked",
+    "development_execution_coverage_table": "student_review_table_compiled_and_verified",
+    "exact_roster_execution_evidence": "development_roster_data_evidence_joined_by_native_identity_and_archived_time",
+    "excluded_public_capture_continuation": "bounded_continuation_finished",
+    "excluded_quote_level_ages": "excluded_public_book_and_touch_ages_reconstructed",
+    "loopback_capture": "local_websocket_lifecycle_fixture_replayed",
+    "priority_depth_freshness": "level_age_price_priority_checked",
+    "recording_through_exit": "artificial_dual_source_capture_preserved_through_exit"
+  },
+  "runner_sha256": "13053ff3b5152ea551b14b861ff954dcb0b625373f41ec633b2e7ad2a57f3ad8",
+  "saved_excluded_public_transport": {
+    "level_age_checkpoints": 4,
+    "observations_after_readiness": {
+      "binance_application_frames": 7,
+      "polymarket_application_frames": 4,
+      "polymarket_non_heartbeat_frames": 3
+    },
+    "price_priority_depth_diagnostics": {
+      "15": {
+        "levels_within_age_bound_anywhere": 4,
+        "sides_with_contiguous_priority_depth": 0,
+        "sides_with_some_levels_within_age_bound": 2
+      },
+      "30": {
+        "levels_within_age_bound_anywhere": 6,
+        "sides_with_contiguous_priority_depth": 0,
+        "sides_with_some_levels_within_age_bound": 2
+      },
+      "5": {
+        "levels_within_age_bound_anywhere": 2,
+        "sides_with_contiguous_priority_depth": 0,
+        "sides_with_some_levels_within_age_bound": 2
+      },
+      "60": {
+        "levels_within_age_bound_anywhere": 338,
+        "sides_with_contiguous_priority_depth": 4,
+        "sides_with_some_levels_within_age_bound": 4
+      }
+    }
+  },
+  "saved_local_transport": {
+    "cases": [
+      "complete",
+      "market_disconnect",
+      "method_timeout"
+    ],
+    "prior_connections": 6
+  },
+  "source_receipts_sha256": {
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_age_guarded_cash_20261126/completion.json": "d72729067c3f2a0ae3f49e7240e2bdcec6e65f29bbb0ee0d5789c826e908056e",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_asof_mark_reuse_20261126/completion.json": "72a9ee9f077fd666c8b42f4f453cb1f6d498d1f07ad66e450caf2a5f852a882e",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_common_horizon_coverage_20261126/completion.json": "1706f9c2a4490e4e259c346befb3da673e8585f78bd3be0e8e849c39780c9000",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_development_execution_coverage_table_20261126/completion.json": "0d5176f53a0da6432841627e1f613026ea586c8bc3f0b1e403892034bc1ea376",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_development_reproduction_20261126/completion.json": "8d95deb4f311010df54c60f4612635319ceb62ba79d92e081c64131631be1dc2",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_exact_roster_execution_evidence_20261126/completion.json": "ff49cb9f6c6eb31723a3a71834d09b943b08f72b958a05ab26534c7a15363e6f",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_excluded_public_capture_continuation_20261126/completion.json": "83237cb1df2a141bf4ab9378f22cd9c101a10dd7474c2876e7ae4a7124756a9c",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_excluded_quote_level_ages_20261126/completion.json": "d77dbc0b46bd7fdb88f55af51e449d859209dc0cbda66cd09bf8094fb6ad4628",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_loopback_capture_20261126/completion.json": "09279b6637682fd3de7bd5f866f63dd1c3a642c9c3f66c31f9ef2449bb49f6ca",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_priority_depth_freshness_20261126/completion.json": "0f4ac84ea9339220254d660d77ac688de1fa44b821eb9873c91e692a77c8307b",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_recording_through_exit_20261126/completion.json": "5561204b501add2616fa477c62f39bf68d42cfbecc762a470880ef5302613a61",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_shared_development_inputs_20261126/completion.json": "a40d971a122e126b583e82eea9641ec8e429f636d6af553678bc898025af7363",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_timed_liquidation_rehearsal_20261126/completion.json": "e9f35f93df0348c3b3e593f84c6a4f7e6d138de97d03d58c0c021dacacf90076"
+  },
+  "state": "execution_preparation_reproduced_offline"
+}

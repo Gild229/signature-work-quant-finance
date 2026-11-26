@@ -1,0 +1,43 @@
+{
+  "clob_share_unit_source": "https://docs.polymarket.com/trading/place-orders#place-a-limit-order",
+  "conditions": 44,
+  "files_sha256": {
+    "condition_parameter_status.json": "116d3c69dae89a2e56cc652bd3701e02855dc005cf3d5823f2a2b269ca985081",
+    "paired_quote_parameter_admission.jsonl": "b9ef5887471cfdc5481f5bc485682489b2e191843a780da16baa53d9f31638bf"
+  },
+  "gamma_unit_source": "https://docs.polymarket.com/market-data/market-details#trading-constraints",
+  "historical_admissions_changed": 0,
+  "input_files_sha256": {
+    "/Users/lyc1z/Desktop/SW/123_audit_polymarket_historical_execution_parameters.py": "e10a9ca2586d3100a7e05eb4aefe0f07318214780306352c4e5688fc69fb3dc7",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_nov21_24_execution_parameter_admission_20261126/completion.json": "3447fc20c3cbe9bd56f2ffbdbdb411686edbd9bf814b744682183bee702897b6",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_nov21_24_execution_parameter_admission_20261126/condition_parameter_status.json": "90ecd699388fdee4e92a5b31897a88a125d3e69b3047f0e9b90d05bffa0989a3",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_nov21_24_execution_parameter_admission_20261126/observed_parameter_points.json": "1ec4ba718b5e80b36d888b8f63577ff24a8bf78d81009f41e12e8ba3e015b6f1",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_nov21_24_execution_parameter_admission_20261126/paired_quote_parameter_admission.jsonl": "b9c7be2092a11fcab49ec7ca0e2b21b92a13d163c19fc734c5fe051c2e2562e3",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_post_fee_threshold_identity_20261126/completion.json": "f3e3f69d3e6b3c175cfea86b5400cd60c97fb60018ff1eb8e20c796ec055b70f",
+    "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_post_fee_threshold_identity_20261126/event_rosters.json": "dc7d1fd4bbaacff6458b1d44bbe99656d6264c350b2913fad10dda115298632e"
+  },
+  "legacy_completion_receipt": "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_nov21_24_execution_parameter_admission_20261126/completion.json",
+  "limits": [
+    "The raw Gamma minimum is a later market lookup of orderMinSize.",
+    "The Gamma guide describes it in USDC notional and Place Orders describes native CLOB book min_order_size in shares. Equivalent values and historical applicability were not established.",
+    "Display level quantity is not a submitted order's quantity or cash amount."
+  ],
+  "model_calls": 0,
+  "net_returns_computed": false,
+  "network_requests": 0,
+  "orders_simulated": 0,
+  "paired_archive_quote_coordinates": 159,
+  "quote_coordinates_with_admissible_execution_parameters": 0,
+  "quote_coordinates_with_authenticated_active_tick": 0,
+  "quote_coordinates_with_historical_min_size": 0,
+  "quote_coordinates_with_historical_rounding": 0,
+  "quote_coordinates_with_historical_taker_coefficient": 0,
+  "quote_or_minimum_quantity_comparisons_recomputed": false,
+  "recorded_at_utc": "2026-11-26T01:10:27.449967+00:00",
+  "removed_aggregate_comparison_field": "displayed_levels_below_current_reported_minimum",
+  "removed_level_comparison_field": "displayed_levels_with_quantity_below_current_reported_minimum",
+  "runner_sha256": "c84fae34e710453379ef0ce8200549a2bf4c2f367c8fc11a84f7ff66120902e2",
+  "settlement_outcomes_read": false,
+  "status": "legacy_gamma_minimum_unit_corrected_no_eligible_historical_quote",
+  "unchanged_observed_parameter_points": "/Users/lyc1z/Documents/ChatGPT/SW/evidence/restart_20261009/polymarket_nov21_24_execution_parameter_admission_20261126/observed_parameter_points.json"
+}

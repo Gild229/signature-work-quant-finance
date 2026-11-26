@@ -1,0 +1,217 @@
+{
+  "schema": "source_rights_review_v1",
+  "recorded_at_utc": "2026-11-26T00:04:49.347922+00:00",
+  "status": "primary_public_terms_review_complete",
+  "scope": "Source publication and reproduction terms only; no strategy, data, model or protocol selection",
+  "raw_market_data_downloaded": false,
+  "market_rows_or_outcomes_read": false,
+  "contact_sent": false,
+  "paid_calls": 0,
+  "public_document_capture_requests": 5,
+  "raw_public_document_bodies_persisted": false,
+  "public_document_captures": [
+    {
+      "id": "pendulumflow_prefix_license",
+      "url": "https://archive.pendulumflow.com/LICENSE.txt",
+      "revision": null,
+      "retrieved_at_utc": "2026-11-26T00:04:47.796853+00:00",
+      "attempts": 1,
+      "status": 200,
+      "final_url": "https://archive.pendulumflow.com/LICENSE.txt",
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 1313,
+      "body_sha256": "ec30d00c993d4b83fa26f6cf117c9d2950946a9949f86780b711b29d7ec9458f",
+      "verified_terms_markers": {
+        "CC BY-NC 4.0": true,
+        "pmxt/": true,
+        "CC BY 4.0": true,
+        "third-party/ag6/": true,
+        "contrib/devpyle/": true
+      }
+    },
+    {
+      "id": "pendulumflow_code_and_data_credits",
+      "url": "https://archive.pendulumflow.com/credits",
+      "revision": null,
+      "retrieved_at_utc": "2026-11-26T00:04:47.797202+00:00",
+      "attempts": 1,
+      "status": 200,
+      "final_url": "https://archive.pendulumflow.com/credits",
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 34764,
+      "body_sha256": "6b1d7702e01e6f2bb1aa88d753100f7209cebde6f2c898d192b4cd732329317a"
+    },
+    {
+      "id": "timeseventeen_v2_current_pinned_readme",
+      "url": "https://huggingface.co/datasets/TimeSeventeen/Polymarket-v2/raw/82d53bea90bfbbf25b4f4344b715edfcd90c60e3/README.md",
+      "revision": "82d53bea90bfbbf25b4f4344b715edfcd90c60e3",
+      "retrieved_at_utc": "2026-11-26T00:04:47.797305+00:00",
+      "attempts": 1,
+      "status": 200,
+      "final_url": "https://huggingface.co/datasets/TimeSeventeen/Polymarket-v2/raw/82d53bea90bfbbf25b4f4344b715edfcd90c60e3/README.md",
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 5222,
+      "body_sha256": "750238a3184e7cd95d810c80751e1afbfce13ee4aecb65c4aa44b454b7bebef6",
+      "declared_cc_by_4_header_verified": true
+    },
+    {
+      "id": "timeseventeen_v1_current_pinned_readme",
+      "url": "https://huggingface.co/datasets/TimeSeventeen/Polymarket-v1/raw/5aa1b9d52316a8b2e789e81c8ae42c7ed532e8aa/README.md",
+      "revision": "5aa1b9d52316a8b2e789e81c8ae42c7ed532e8aa",
+      "retrieved_at_utc": "2026-11-26T00:04:47.797382+00:00",
+      "attempts": 1,
+      "status": 200,
+      "final_url": "https://huggingface.co/datasets/TimeSeventeen/Polymarket-v1/raw/5aa1b9d52316a8b2e789e81c8ae42c7ed532e8aa/README.md",
+      "content_type": "text/plain; charset=utf-8",
+      "bytes": 24460,
+      "body_sha256": "617f19d07415bcc4c4e06ad30a86bac703affd03a805c57f87c3432a1b699f36",
+      "declared_cc_by_4_header_verified": true
+    },
+    {
+      "id": "binance_vision_terms_pdf",
+      "url": "https://data.binance.vision/Binance_Vision-Terms_of_Use.pdf",
+      "revision": null,
+      "retrieved_at_utc": "2026-11-26T00:04:48.362877+00:00",
+      "attempts": 1,
+      "status": 200,
+      "final_url": "https://data.binance.vision/Binance_Vision-Terms_of_Use.pdf",
+      "content_type": "application/pdf",
+      "bytes": 144891,
+      "body_sha256": "0ec62cd26207f8be17f424d83240f671280ec4b17f7ef9a0026e7b6e0258121f",
+      "pdf_signature_verified": true
+    }
+  ],
+  "findings": [
+    {
+      "source": "PendulumFlow V3 and V3.1",
+      "applicable_prefixes": [
+        "v3/",
+        "v3.1/"
+      ],
+      "publisher_declared_data_license": "CC BY-NC 4.0",
+      "source_urls": [
+        "https://archive.pendulumflow.com/LICENSE.txt",
+        "https://archive.pendulumflow.com/credits",
+        "https://archive.pendulumflow.com/cite"
+      ],
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "conditions": [
+        "Noncommercial sharing and adaptation with attribution, licence link and indication of changes.",
+        "The archive requests collector, era, access date and checksums; this dataset has no DOI identified on the citation page.",
+        "Commercial use requires a separate licence according to the publisher."
+      ],
+      "code_distinction": "The credits page says the rewrite contributor licensed additions under 0BSD; this is not the licence of collected order-book data.",
+      "scope_limit": "Current publisher terms, not a legal determination of all underlying rights or the terms of any unrelated direct Polymarket API capture."
+    },
+    {
+      "source": "Other prefixes mirrored by PendulumFlow",
+      "by_prefix": {
+        "pmxt/": "CC BY 4.0, attributed to PMXT, mirror described as unchanged",
+        "third-party/ag6/": "Publisher states no licence terms were found; reuse/redistribution authorization not established here",
+        "contrib/devpyle/": "CC BY 4.0 with attribution to devpyle (github.com/devpyle)"
+      },
+      "source_url": "https://archive.pendulumflow.com/LICENSE.txt",
+      "scope_limit": "Never transfer the V3/V3.1 licence to all mirrored or contributed material."
+    },
+    {
+      "source": "TimeSeventeen Polymarket datasets",
+      "publisher_declared_data_license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "v2_current_card_revision": "82d53bea90bfbbf25b4f4344b715edfcd90c60e3",
+      "v1_current_card_revision": "5aa1b9d52316a8b2e789e81c8ae42c7ed532e8aa",
+      "source_urls": [
+        "https://huggingface.co/datasets/TimeSeventeen/Polymarket-v2/blob/82d53bea90bfbbf25b4f4344b715edfcd90c60e3/README.md",
+        "https://huggingface.co/datasets/TimeSeventeen/Polymarket-v1/blob/5aa1b9d52316a8b2e789e81c8ae42c7ed532e8aa/README.md",
+        "https://timeseventeen.com/datasets"
+      ],
+      "v2_declared_scope": [
+        "OrderFilled/ raw on-chain fills",
+        "daily_aligned/ cleaned metadata-enriched binary analysis",
+        "daily_aligned_multi/ cleaned multi-outcome analysis"
+      ],
+      "attribution": [
+        "Time Seventeen",
+        "Dataset name and URL",
+        "Repository revision",
+        "Selected layer and partitions",
+        "Access date",
+        "Licence and modification notice"
+      ],
+      "limits": [
+        "The licence declaration covers this dataset release, not every separately fetched venue metadata source.",
+        "Metadata in cleaned layers can be later than a fill; permission to reuse is not point-in-time authenticity.",
+        "Current declarations do not by themselves prove what text was served at an earlier access time.",
+        "An earlier project-used revision 5b1b9153fb6505e4345896dea5d5236c5dbbbf09 was not revalidated in this review after the web tool could not access its README blob."
+      ]
+    },
+    {
+      "source": "Binance Vision",
+      "terms_version": "1.0",
+      "terms_last_updated": "2026-08-26",
+      "publisher_declared_data_license": "CC BY-NC-SA 4.0 plus Vision Dataset Terms",
+      "source_urls": [
+        "https://data.binance.vision/terms-of-use.html",
+        "https://data.binance.vision/Binance_Vision-Terms_of_Use.pdf",
+        "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md"
+      ],
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "clauses": {
+        "2.1": "Vision datasets and associated endpoints are the stated scope.",
+        "2.4": "Derived charts, models and analytical indicators are expressly included.",
+        "3.1": "Noncommercial attribution-sharealike data licence, except a specifically different designation.",
+        "3.4": "Commercial use requires a separate written enterprise agreement.",
+        "4.1": "Noncommercial academic research is expressly listed.",
+        "4.5": "Redistributed derivatives require Binance Vision attribution and identical licence terms.",
+        "5.2": "Third-party rights or restrictions may also apply."
+      },
+      "endpoint_limit": "Do not assume every Binance REST or WebSocket endpoint has identical terms. A GitHub issue reply is not a blanket licensing grant for data-api.binance.vision.",
+      "code_distinction": "A dataset licence does not automatically license downloader code; the guessed top-level LICENSE URL returned 404 and was not retried.",
+      "publication_limit": "The intended journal or repository licence needs to be compatible for applicable derived tables/figures; no blanket clearance for commercial publication or the whole manuscript is inferred."
+    }
+  ],
+  "private_source_review": {
+    "input_files_sha256": {
+      "evidence/restart_20261009/polymarket_kalman_source_domain_20261125/completion.json": "a9b816c7f53766cce6d6e9081f59244549b29e6adff3ea4efc6c3b6cdbbbdc32",
+      "evidence/restart_20261009/polymarket_kalman_source_domain_20261125/model_domain.json": "98cd3bdca08edeb15b6c3a69dee04b10707112acedad5ba44894e0daf2c98c85",
+      "evidence/restart_20261009/user_model_identity_audit.json": "619777f30e32d53369a0f6433768a5e755fdf0a4d1ed3ae3e771277b81104770",
+      "src/user_kalman_kernel.py": "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf"
+    },
+    "verified_numerical_source_identity_is_not_a_release_license": true,
+    "original_code_redistribution_established": false,
+    "old_private_factor_input_data_open_rights_established": false,
+    "note": "Existing source-domain receipt explicitly leaves original redistribution unresolved. Internal project use and ownership assertions do not by themselves establish third-party or internship data redistribution permission."
+  },
+  "generated_tables_and_code": {
+    "tables": "Derivation does not erase source-specific terms. Tables/charts containing or derived from Vision data remain subject to the express Vision terms; PendulumFlow-derived shared material needs its applicable noncommercial attribution notice. Separate data-backed artefacts from pure artificial examples.",
+    "code": "Student-reviewed original code can be prepared for a selected source-code licence only after ownership and borrowed-code notices are checked. Do not apply the data licence indiscriminately to all code, or use a code licence to relicense data.",
+    "non_data_reproducibility_candidates": [
+      "Dependency and environment lockfiles with no credentials or private paths",
+      "Original retrieval/transformation scripts after authorship and dependency-licence review",
+      "Canonical source URLs, exact revisions, partition names, download times and SHA256 checksums",
+      "Schemas, units, timestamp and failure-status definitions without raw records",
+      "Wholly artificial fixtures and expected arithmetic outputs",
+      "Student-reviewed protocol, run commands and AI-use/change log with confidential or private-source details removed"
+    ],
+    "not_publicly_released_by_this_review": true
+  },
+  "limits": [
+    "This is a dated primary-source evidence audit, not legal advice or an independent warranty of upstream rights.",
+    "No external permission was requested or granted in this review.",
+    "CC BY-NC and CC BY-NC-SA are reuse grants with noncommercial restrictions; do not call them unrestricted open licences.",
+    "No blanket licence is applied to the entire Signature Work project or manuscript."
+  ],
+  "read_attempt_limits": [
+    {
+      "url": "https://archive.pendulumflow.com/",
+      "result": "web timeout; not retried"
+    },
+    {
+      "url": "https://huggingface.co/datasets/TimeSeventeen/Polymarket-v2/blob/5b1b9153fb6505e4345896dea5d5236c5dbbbf09/README.md",
+      "result": "web tool inaccessible; not retried"
+    },
+    {
+      "url": "https://github.com/binance/binance-public-data/blob/master/LICENSE",
+      "result": "404; not retried"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "version": "0.2",
+  "recorded_at_utc": "2026-11-26T03:33:39.495902+00:00",
+  "title": "Quant Finance: Kalman Filter and Time series based Price-Volume Model",
+  "target_language": "English",
+  "target_date_local": "2026-12-31",
+  "timezone": "Asia/Shanghai",
+  "final_manuscript_target_month": "2027-03",
+  "status": "planning_update_for_student_review",
+  "submission_ready_verified": false,
+  "supersedes_as_working_plan": {
+    "path": "configs/december_submission_plan_v0_1.json",
+    "sha256": "698729e31911e791099cb324c868c19a712b0f012349137ecbccc75e9e553438"
+  },
+  "evidence_pins": {
+    "proposal_and_mentor_mapping": {
+      "path": "configs/polymarket_benchmark_objectives_v0_1.json",
+      "sha256": "5e51c2923a7dfc7d7c6bac6ce2ba1f83fd06beaae84f118b9350fa8b66f7fb60"
+    },
+    "student_protocol_review": {
+      "path": "configs/polymarket_net_return_protocol_review_v0_3.json",
+      "sha256": "edb32c535b4236ecaed97bebc3aadcfe5bc567ac8d9e420c8b56b6b737a5183f"
+    },
+    "shared_development_inputs": {
+      "path": "evidence/restart_20261009/polymarket_shared_development_inputs_20261126/completion.json",
+      "sha256": "a40d971a122e126b583e82eea9641ec8e429f636d6af553678bc898025af7363"
+    },
+    "paired_development_reproduction": {
+      "path": "evidence/restart_20261009/polymarket_development_reproduction_20261126/completion.json",
+      "sha256": "8d95deb4f311010df54c60f4612635319ceb62ba79d92e081c64131631be1dc2"
+    },
+    "rule_family_and_date_coverage": {
+      "path": "evidence/restart_20261009/polymarket_long_sample_eligibility_20261126/completion.json",
+      "sha256": "bdf31e1057f09e2ac0131022ab6ecd5e632b5ce6193b907efe9867e3ee42125d"
+    },
+    "exact_roster_execution_evidence": {
+      "path": "evidence/restart_20261009/polymarket_exact_roster_execution_evidence_20261126/completion.json",
+      "sha256": "ff49cb9f6c6eb31723a3a71834d09b943b08f72b958a05ab26534c7a15363e6f"
+    },
+    "historical_execution_preflight": {
+      "path": "evidence/restart_20261009/polymarket_nov21_24_paired_benchmark_preflight_20261126/completion.json",
+      "sha256": "1625c68e508540a9cf757fcb91c696a1e840da5bfb297eac5323abf36392e954"
+    },
+    "excluded_local_observer": {
+      "path": "evidence/restart_20261009/polymarket_observed_common_input_20261126/completion.json",
+      "sha256": "0d075a19d1b394b1cb699fb185b9d6f8b47d117968f61c6233a74270f117a702"
+    },
+    "artificial_round_trip": {
+      "path": "evidence/restart_20261009/polymarket_committed_round_trip_20261126/completion.json",
+      "sha256": "1f964b534b1bd43ed17bfe62d925f93e21d79ded7e717b56d664ebd85c83674f"
+    },
+    "offline_transport_reproduction": {
+      "path": "evidence/restart_20261009/polymarket_recent_offline_reproduction_20261126/completion.json",
+      "sha256": "db9f2f54ca0e90f13cf1ec4be14c8810bd8c6a2902754a6603f4904598c01ded"
+    },
+    "data_rights_audit": {
+      "path": "evidence/restart_20261009/polymarket_source_rights_audit_20261126/completion.json",
+      "sha256": "c39854d302908b5d78c8fa7d04d8634fc749b70a3e58378ffc8668d4ae6843e7"
+    },
+    "student_review_table": {
+      "path": "evidence/restart_20261009/polymarket_development_execution_coverage_table_20261126/completion.json",
+      "sha256": "0d5176f53a0da6432841627e1f613026ea586c8bc3f0b1e403892034bc1ea376"
+    }
+  },
+  "endpoint": {
+    "student_selected_direction": "net_strategy_return_after_costs",
+    "exact_primary_endpoint": null,
+    "probability_forecast_role": "Optional secondary candidate if both methods predict the same authenticated settlement outcome. Any change to the primary direction requires student review.",
+    "formal_protocol_frozen": false,
+    "formal_scoring_runs": 0,
+    "formal_strategy_runs": 0
+  },
+  "comparison_requirements": {
+    "main": "A versioned AI-agent strategy and prespecified quantitative strategy receive the same information, aligned decision times and eligible event groups. Compare both directions and report uncertainty or inconclusive evidence.",
+    "mechanism": "Compare matched fixed and online Kalman updating with the same features, target, information and evaluation. Preserve the student's factor adaptation and mature-only outcome timing.",
+    "development_evidence": "An archived Yes probability and a next occupied-second trade-price proxy represent different outputs. The later bound inputs are not forecasts, strategies or test observations."
+  },
+  "development_material_available": {
+    "bound_event_groups": 18,
+    "bound_conditions": 198,
+    "native_token_identities": 396,
+    "later_paired_book_coordinates_reviewed": 159,
+    "later_paired_book_coordinates_with_admissible_terms": 0,
+    "qualified_historical_fixed_arrival_events": 0,
+    "paper_cash_fixture_only": true,
+    "excluded_observer_example": true,
+    "table_for_student_review": "deliverables/Signature_Work_Overleaf_2026-11-06/tables/polymarket_development_execution_coverage.tex"
+  },
+  "route_review": {
+    "selected": null,
+    "prospective_paper_comparison": {
+      "current_state": "unselected_unscheduled_unstarted",
+      "prerequisites": [
+        "Student chooses methods, reuse rights, sample, endpoint and timing, and records the frozen protocol before evaluation.",
+        "Demonstrate sufficient contemporaneous capture and verified book, fee, minimum, tick and latency evidence for the intended paper execution.",
+        "Use agreed common rules for eligibility, capital, risk, exit and treatment of failures. Time capture and later settlement or exit logging against the review deadline."
+      ],
+      "proposed_week_if_retained": {
+        "duration": "7 consecutive elapsed days in UTC for BTC, subject to protocol specification",
+        "purpose": "Operational and descriptive evidence. Any longer evaluation plan remains subject to review and data availability.",
+        "collection_start_utc": null
+      }
+    },
+    "historical_sensitivity_first": {
+      "current_state": "unselected_with_known_execution_evidence_gaps",
+      "prerequisites": [
+        "Student specifies which already inspected rule cohorts and assumptions are used. Disclose prior exposure, receipt-time limits, liquidity and unverified fees.",
+        "Treat hypothetical fills, observation ages, valuation and incomplete windows explicitly. Preserve unmatched outcomes, unavailable terms and accounting failures.",
+        "A separate evaluation claim requires an eligible evaluation sample and the corresponding execution evidence. Earlier retrospective exposure cannot be reversed."
+      ]
+    }
+  },
+  "checkpoints": [
+    {
+      "by_local_date": "2026-11-30",
+      "state": "development_assets_available_formal_input_open",
+      "acceptance": "Identify the data revisions, verified roster, available clocks and source-rights limits. Keep archived labels and market outcomes outside predictors. Show the reproducible development appendix and table.",
+      "remaining": "Choose how a formal cohort will be made eligible. Confirm source availability and actual evidence at its decision and exit clocks."
+    },
+    {
+      "by_local_date": "2026-12-07",
+      "state": "awaiting_student_protocol_choices",
+      "acceptance": "Record the data route and all six student decisions in the protocol review. Freeze the exact endpoint, model and policy versions, cohort, timing, costs, failures and uncertainty treatment before formal evaluation.",
+      "remaining": "Student design and mentor discussion. If the chosen route lacks evidence, reassess what can be reported by the December target while retaining the full project objective."
+    },
+    {
+      "by_local_date": "2026-12-18",
+      "state": "conditional_on_protocol_and_eligible_data",
+      "acceptance": "Complete the selected evaluation only if its prerequisites are met. Record paired commitments, cohort eligibility, accounting and outcomes under the same rules. Keep any historical sensitivity and prospective period distinct.",
+      "remaining": "No start date, holdout or formal model version is currently selected."
+    },
+    {
+      "by_local_date": "2026-12-24",
+      "state": "development_reproduction_ready_formal_reproduction_pending",
+      "acceptance": "Independently reconstruct any accepted evaluation and produce auditable figures and tables with grouped uncertainty, missingness and coverage appropriate to its design.",
+      "remaining": "Formal numerical outputs, uncertainty and robustness checks still depend on an eligible completed evaluation."
+    },
+    {
+      "by_local_date": "2026-12-31",
+      "state": "open_target",
+      "acceptance": "Student-authored English manuscript with a coherent contribution and documented limits, mentor review, actual attributable evidence, reproducible code and data permitted under documented terms, and accurate AI use and draft history.",
+      "remaining": "The local scaffold and evidence exhibits support writing. The student's drafted text, appropriate evaluation evidence and review are not established in the local materials."
+    }
+  ],
+  "submission_evidence_required": [
+    "Student-authored manuscript and mentor review record",
+    "Dated frozen protocol, versioned methods and an auditable evaluation cohort",
+    "Common input and paired evaluation outputs with independently reproduced metrics and uncertainty",
+    "Data provenance, licensing and publication scope for figures, tables and underlying sources",
+    "Limitations, draft history and AI-use disclosure with the retained artifacts"
+  ],
+  "decisions_required_by_review_keys": [
+    "capital_costs_and_execution",
+    "cohort_and_information_clocks",
+    "comparable_method_rules",
+    "evaluation_and_uncertainty",
+    "exit_and_cash_recognition",
+    "research_question_and_comparator_roles"
+  ],
+  "no_paid_apis": true,
+  "no_brokerage_orders": true,
+  "launch_authorization": false
+}
