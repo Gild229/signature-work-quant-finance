@@ -13,6 +13,7 @@ Signature Work research progress snapshot as of 28 November 2026 (Asia/Shanghai)
 | Offline verification | Ten archived preparation checks reproduced, covering timestamp diagnostics, execution evidence, the LaTeX table, recorded transport and simulated cash accounting. |
 | Reviewer verification | A fresh copy of this repository can reconcile the reported coverage and replay 54 artificial checks across agent reply validation, fixed and online Kalman, and paper execution. |
 | Prospective protocol candidate | The student selected a one-hour hold after modeled entry. The offline preflight passed 13 artificial execution checks and four timing checks. A permitted source for complete contemporaneous execution terms remains open. |
+| One-hour method rehearsal | On one previously inspected event, local SmolLM3 returned one numerical forecast and online Kalman returned four on the same input. Both used the shared action schema. No executable buy or net return was recorded. |
 | Formal comparison | After-cost strategy net return is the selected direction. The exact metric, data route and protocol are pending. Formal scoring and prospective sessions have yet to start. |
 
 ## Repository contents
@@ -35,6 +36,14 @@ python3 -I -B code/202_preflight_polymarket_one_hour_net_return.py --rehearse
 ```
 
 The proposed clock and capital settings remain subject to review. The rehearsal computes artificial account results and checks that missing or unresolved cases stay unavailable. It does not start data collection or evaluate a market strategy.
+
+## One-hour forecast and action rehearsal
+
+The candidate shared forecast is the change in the native Yes midpoint from modeled entry to modeled exit, 3,600 seconds later. It is expressed in absolute price basis points. A change from 0.42 to 0.44 is +200 bp. The existing April 29 BTC event archive provides transaction prices for a development proxy. Its replay clock uses the archive cutoff as the anchor, with a modeled 08:25:30 UTC entry and 09:25:30 UTC exit. The runner checks that changing trade and BTC close values at or after the decision leaves both methods' shared input unchanged.
+
+The local agent and online Kalman receive the same price-volume features and earlier one-hour labels. The runner maps each forecast through the same rule into `polymarket_condition_action_intent_v1`, with `condition_id`, `status`, `asset_id`, `requested_shares`, `limit_price` and `reason_code`. A development threshold of 100 bp selects a directional signal. An eligible buy requires the mapped native Yes or No token and a verified ask. The archived event lacks verified asks for this rehearsal, so it yields no executable buys or after-cost returns. A fixed zero-change reference is included for debugging.
+
+Run the [rehearsal script](code/203_rehearse_polymarket_one_hour_methods.py) with `--run-agent` to exercise the pinned local SmolLM3 runtime. Full reproduction requires the original project workspace, preserved source data and local runtime assets. The [completion record](evidence/restart_20261009/polymarket_one_hour_method_development_20261128/completion.json) summarizes the run and the independent repeat of the Kalman output.
 
 ## Verify the development snapshot
 

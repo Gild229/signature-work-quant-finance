@@ -1,0 +1,75 @@
+{
+  "action_counts": {
+    "agent": {
+      "abstained": 10,
+      "intentional_flat": 1
+    },
+    "kalman_fixed": {
+      "abstained": 7,
+      "intentional_flat": 4
+    },
+    "kalman_online": {
+      "abstained": 9,
+      "intentional_flat": 2
+    }
+  },
+  "action_schema": "polymarket_condition_action_intent_v1",
+  "after_cost_profit_computed": false,
+  "agent_runtime": {
+    "chat_template_sha256": "b9b66f04c64fbb8695cf5b35c37780efd0b8e0829fbfe3e30fafb9f469b7d30e",
+    "generation_ns": 21795818583,
+    "prompt_tokens": 776,
+    "request_sha256": "db5560c16fe86677c15b1ce0be3892dff1f89f18483042da646da75f47366939",
+    "response_sha256": "9f7361e2943319fad08ef1cc454222dba80f271eacc6a0c1f629489e17c64d2b",
+    "server_sha256": "685941b8df982e4e205fd20492f9aaa9418f2d1224ba3d311a686abd0edb0439",
+    "usage": {
+      "completion_tokens": 220,
+      "prompt_tokens": 776,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "total_tokens": 996
+    },
+    "weights_sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e"
+  },
+  "candidate_formal_measure": "fresh_native_yes_best_bid_ask_midpoint",
+  "conditions": 11,
+  "development_action_threshold_absolute_price_bps": 100,
+  "development_max_proxy_mark_age_seconds": 900,
+  "development_measurement": "strict_asof_yes_equivalent_trade_marks",
+  "earlier_mature_proxy_updates": 12,
+  "eligible_conditions": 4,
+  "event_group": "bitcoin-above-on-april-29",
+  "execution_eligible_actions": 0,
+  "forecast_counts": {
+    "agent": 1,
+    "kalman_fixed": 4,
+    "kalman_online": 4
+  },
+  "forecast_target": "one_hour_absolute_yes_price_change_from_entry_to_exit",
+  "formal_evaluation": false,
+  "holding_seconds": 3600,
+  "illustrative_clock": {
+    "illustrative_decision": "2026-04-29T08:15:00+00:00",
+    "illustrative_entry": "2026-04-29T08:25:30+00:00",
+    "illustrative_exit": "2026-04-29T09:25:30+00:00",
+    "source_cutoff": "2026-04-29T10:00:00+00:00"
+  },
+  "kernel_sha256": "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf",
+  "local_agent_model_family": "SmolLM3",
+  "local_forecasts_sha256": "f2aaed20e1785c8ea4382c7ba6b2b6cce1b176f86dd1f5abe8cc9417711cb1e0",
+  "market_data_requests": 0,
+  "native_buy_format_artificial_checks": 2,
+  "new_local_llm_calls": 1,
+  "offline_kalman_repeat_verified": true,
+  "orders_sent": 0,
+  "paired_numeric_forecasts": 1,
+  "post_cutoff_mutation_check": true,
+  "protocol_sha256": "7910a165ac5fb60238e66ea88ce24cf1070b76b83a0032aef6326ea5359a0952",
+  "recorded_at_utc": "2026-11-28T14:25:42.830096+00:00",
+  "runner_sha256": "8bda1e25a0b654ec8bcf906a0824820d62dbcce0b8e2a48d00a4518f333d8374",
+  "shared_input_sha256": "27dffc00aa526c4f1c0e3496cd2d814b3898c5c7dc26b6cb3a7af3ff9ae250ef",
+  "source_archive_input_sha256": "3e96095d73d3f30a0eec9cb1c70dcb09e82fc6f4f761027b6312eeb1731e5a2b",
+  "source_clock_basis": "archive_cutoff_used_as_illustrative_anchor",
+  "state": "one_exposed_real_input_rehearsal"
+}
