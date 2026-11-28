@@ -1,0 +1,131 @@
+{
+  "protocol_id": "polymarket_prospective_net_return_candidate_v0_6",
+  "state": "executable_preflight_candidate_for_student_review",
+  "recommended_data_route": "prospective_paper",
+  "formal_data_route": null,
+  "formal_protocol_frozen": false,
+  "research_title": "Quant Finance: Kalman Filter and Time series based Price-Volume Model",
+  "portfolio": {
+    "capital_pusd_atoms_per_event_per_arm": 100000000,
+    "max_debit_pusd_atoms_per_condition": 10000000,
+    "entry_tif": "FAK",
+    "exit_tif": "FAK",
+    "allocation_order": "canonical_condition_id",
+    "reset_capital_per_event": true,
+    "exit_limit_policy": "lowest_admitted_native_sell_tick"
+  },
+  "candidate_clock_seconds": {
+    "decision_before_authenticated_operational_close": 6300,
+    "response_after_decision": 600,
+    "arrival_after_response_deadline": 30,
+    "exit_after_arrival": 3600,
+    "max_required_level_age": 30
+  },
+  "candidate_clock_basis": "The student selected a one-hour holding period. The provisional decision is 105 minutes before the authenticated operational close. The 600-second reply window and 30-second entry delay preserve a 2,070-second buffer between modeled exit and close. The reply window remains provisional. One excluded fictional 52,590-token request took 376.25141875 seconds and did not establish the paired methods’ runtime.",
+  "evaluation": {
+    "primary_candidate": "event_equal_mean_net_return_difference",
+    "direction": "agent_minus_online_kalman",
+    "unit": "predeclared_btc_threshold_event_group",
+    "net_return": "(fully_liquidated_terminal_paper_cash - common_starting_paper_cash) / common_starting_paper_cash",
+    "mechanism_control": "online_minus_fixed_kalman_under_identical_features_target_and_action_mapping",
+    "missing_handling": "retain_every_scheduled_event_and_status_leave_full_cohort_mean_unavailable_if_any_pair_has_no_terminal_return",
+    "completed_subset": "explicitly_conditional_descriptive_diagnostic",
+    "pilot_days": 7,
+    "pilot_duration_policy": "seven_consecutive_utc_days_after_review_and_freeze_descriptive_only",
+    "formal_cohort_size_and_inference_rule": null
+  },
+  "admission_requirements": {
+    "before_decision": "Verify event and condition IDs, both native outcome token IDs, the rule text digest, operational close and no look-ahead. Use one immutable common packet. Retain local receipt order and UTC bounds for finalized BTC observations and venue frames. Admit only an event whose operational close supports all four phases. An earlier closure or unavailable required exit evidence must be recorded.",
+    "before_arrival": "Both versioned methods commit valid actions on the identical common packet strictly before the common response deadline. Archive each method failure and late or missing submission.",
+    "before_entry_and_exit": "Both phases require contemporaneous independently admitted per-native-token marketable-order terms, including minimum in shares, tick, share lot, fee curve and rounding/precision. Only observed ladders with defensible level ages enter the paper price walk. Use entry asks and exit bids on the exact same held token.",
+    "after_exit": "Use both legs' applicable fees and conserve shares and cash. Explicit flat and verified zero entry fill can report zero. Missing terms, missing fill evidence, disconnects and residual positions leave the affected return unavailable.",
+    "source_availability": "Use only a provider-authorized public or academic source. The previous direct REST path was denied. WebSocket activity and later Gamma notional minimums cannot certify the missing native terms."
+  },
+  "pending_review": {
+    "event_family_and_data_use": null,
+    "permitted_contemporaneous_terms_and_depth_source": null,
+    "strategy_method_version_and_prompt": null,
+    "authentic_btc_kalman_target_factor_transform_and_maturity_rule": null,
+    "holdout_schedule_operational_capacity_and_pairing": null,
+    "approved_capital_cost_exit_and_event_level_inference": null
+  },
+  "evidence_pins": {
+    "historical": [
+      "polymarket_exact_roster_execution_evidence_20261126",
+      "ff49cb9f6c6eb31723a3a71834d09b943b08f72b958a05ab26534c7a15363e6f"
+    ],
+    "public_transport": [
+      "polymarket_excluded_public_capture_continuation_20261126",
+      "83237cb1df2a141bf4ab9378f22cd9c101a10dd7474c2876e7ae4a7124756a9c"
+    ],
+    "level_ages": [
+      "polymarket_excluded_quote_level_ages_20261126",
+      "d77dbc0b46bd7fdb88f55af51e449d859209dc0cbda66cd09bf8094fb6ad4628"
+    ],
+    "current_terms": [
+      "polymarket_public_rest_execution_terms_sample_20261126",
+      "4535e20aa451951b90d4c84a602497e24968e321816c5ca7875d4011b0ff8f36"
+    ],
+    "operational_latency": [
+      "polymarket_full_context_action_runtime_20261126",
+      "63cc1fc263a9adbf4bb793154eecbefefc686e34e7fb749e9c7519126ab6cc2a"
+    ]
+  },
+  "primary_readings": {
+    "polybench": {
+      "url": "https://arxiv.org/html/2604.14199v1",
+      "sections": [
+        "4.1",
+        "4.2",
+        "5.1"
+      ],
+      "application": "Retain time-locked inputs, a structured action schema and depth-limited sweep. Use the same starting capital, explicit delay and fees for both methods."
+    },
+    "polymarket_v1_database": {
+      "url": "https://arxiv.org/html/2606.04217v2",
+      "sections": [
+        "2",
+        "3",
+        "9"
+      ],
+      "application": "Use exact condition and token identities and ground-truth trade semantics. Its v1 trade tape cannot supply contemporaneous v2 ladders or dated order terms."
+    },
+    "rd_agent_quant": {
+      "url": "https://arxiv.org/html/2505.15155v2",
+      "sections": [
+        "2",
+        "3",
+        "C.4"
+      ],
+      "application": "Pin the strategy generation and validation workflow. Keep development feedback outside the frozen evaluation, and isolate the effect of coefficient updating."
+    },
+    "dmind": {
+      "url": "https://arxiv.org/html/2504.16116v4",
+      "publisher_doi": "10.1145/3770855.3817512",
+      "sections": [
+        "3.3",
+        "4.1"
+      ],
+      "application": "Borrow fixed output contracts and inference settings. Web3 question scoring is separate from economic strategy evaluation."
+    },
+    "polymarket_market_info": {
+      "url": "https://docs.polymarket.com/api-reference/markets/get-clob-market-info",
+      "application": "Archive applicable market and token constraints at the actual phase clocks. Do not assume a market-category fee coefficient or undocumented lot conventions."
+    },
+    "polymarket_fees": {
+      "url": "https://docs.polymarket.com/trading/fees",
+      "application": "Charge admitted market-specific fee arithmetic separately on entry and exit."
+    }
+  },
+  "supersedes_candidate": {
+    "path": "configs/polymarket_prospective_net_return_candidate_v0_5.json",
+    "sha256": "a4e180bef2cf2d1d4ad4629ad55d38027cd03df8be888d1bbae4014f4981a42b"
+  },
+  "holding_period_revision": {
+    "student_selected_seconds": 3600,
+    "recorded_local_date": "2026-11-28",
+    "timezone": "Asia/Shanghai",
+    "clock_origin": "common_modeled_entry_arrival",
+    "decision_time_adjustment_for_review": "Move the common decision and modeled entry 2,700 seconds earlier so the one-hour hold retains the existing modeled exit relative to the authenticated operational close."
+  }
+}

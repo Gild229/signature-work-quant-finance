@@ -1,6 +1,6 @@
 # Quant Finance: Kalman Filter and Time series based Price-Volume Model
 
-Signature Work research progress snapshot as of 26 November 2026 (Asia/Shanghai). The project compares a versioned AI agent with a Kalman-based quantitative method using common information and execution rules. A matched fixed-coefficient control is retained for the Kalman comparison.
+Signature Work research progress snapshot as of 28 November 2026 (Asia/Shanghai). The project compares a versioned AI agent with a Kalman-based quantitative method using common information and execution rules. A matched fixed-coefficient control is retained for the Kalman comparison.
 
 ## Current status
 
@@ -12,7 +12,7 @@ Signature Work research progress snapshot as of 26 November 2026 (Asia/Shanghai)
 | Historical execution evidence | 159 paired book times were checked for dated execution terms. Zero were admitted under the documented requirements. |
 | Offline verification | Ten archived preparation checks reproduced, covering timestamp diagnostics, execution evidence, the LaTeX table, recorded transport and simulated cash accounting. |
 | Reviewer verification | A fresh copy of this repository can reconcile the reported coverage and replay 54 artificial checks across agent reply validation, fixed and online Kalman, and paper execution. |
-| Prospective protocol candidate | An offline preflight checks 13 artificial cases spanning common submissions, execution terms, quote age, fees and event-level cash reconciliation. The excluded two-source sample established transport. A permitted source for complete contemporaneous execution terms remains open. |
+| Prospective protocol candidate | The student selected a one-hour hold after modeled entry. The offline preflight passed 13 artificial execution checks and four timing checks. A permitted source for complete contemporaneous execution terms remains open. |
 | Formal comparison | After-cost strategy net return is the selected direction. The exact metric, data route and protocol are pending. Formal scoring and prospective sessions have yet to start. |
 
 ## Repository contents
@@ -26,12 +26,12 @@ Signature Work research progress snapshot as of 26 November 2026 (Asia/Shanghai)
 
 The [protocol review](configs/polymarket_net_return_protocol_review_v0_4.json) compares two paths. A prospective paper evaluation needs agreed collection times and common execution rules before launch. Historical replay needs order-book depth and dated terms that support both methods at the same decision times. The exact return denominator, fees, exit and treatment of unavailable fills are open for review.
 
-The [prospective candidate](configs/polymarket_prospective_net_return_candidate_v0_5.json) recommends collecting contemporaneous data first, conditional on access to the required fields through a permitted source. The archived historical check found zero admitted terms among 159 paired book times. The excluded public sample showed that the best levels could still be older than 56 seconds after subsequent feed messages. [Offline candidate receipt](evidence/restart_20261009/polymarket_prospective_net_return_candidate_20261126/completion.json)
+The [prospective candidate v0.6](configs/polymarket_prospective_net_return_candidate_v0_6.json) uses a one-hour holding period. The proposed decision and entry move 45 minutes earlier, giving a decision 105 minutes before the authenticated operational close and preserving a 34-minute, 30-second buffer between exit and close. Collection depends on permitted access to the needed fields. The archived historical check found zero admitted terms among 159 paired book times. [One-hour preflight receipt](evidence/restart_20261009/polymarket_prospective_one_hour_candidate_20261128/completion.json)
 
 Run the offline candidate rehearsal from the repository root.
 
 ```bash
-python3 -I -B code/201_preflight_polymarket_prospective_net_return.py --rehearse
+python3 -I -B code/202_preflight_polymarket_one_hour_net_return.py --rehearse
 ```
 
 The proposed clock and capital settings remain subject to review. The rehearsal computes artificial account results and checks that missing or unresolved cases stay unavailable. It does not start data collection or evaluate a market strategy.
