@@ -1,0 +1,41 @@
+{
+  "recorded_at_utc": "2026-12-02T18:51:08.400052+00:00",
+  "status": "one_historical_btc_momentum_decision_reproduced",
+  "strategy_id": "btc_agent_momentum_v0_1",
+  "strategy_family": "student_selected_momentum",
+  "strategy_design": "assistant_generated_candidate_for_student_review",
+  "development_assumptions": {
+    "lookback_days": 5,
+    "long_above_pct": "0",
+    "assumed_current_position": 0
+  },
+  "source_coverage_utc": [
+    "2026-11-01",
+    "2026-11-23"
+  ],
+  "source_daily_bars": 23,
+  "source_csv_sha256": "3353035fdeddda63e202eb120630cfa8fa816121dcd3c8e22a73e65c652a22c1",
+  "strategy_sha256": "2f4d91eebf0de606c821449178b186137d0d57a75a777d69e2f728e0bdcd33f6",
+  "runner_sha256": "59b0c815fa63fa260eefa521ee1f78980f405e6e0440c877b0a2b64c899f01e7",
+  "decision_bar_date_utc": "2026-11-23",
+  "feature_cutoff_utc": "2026-11-24T00:00:00+00:00",
+  "historical_data_available_at_utc": null,
+  "archive_decisions": 1,
+  "decision_action": "STAY_FLAT",
+  "target_position": 0,
+  "artificial_checks_passed": [
+    "enter_long",
+    "hold_long",
+    "exit_on_zero",
+    "stay_flat",
+    "missing_bar",
+    "invalid_close",
+    "future_bar_mutation"
+  ],
+  "new_external_model_calls": 0,
+  "new_market_data_requests": 0,
+  "orders_sent": 0,
+  "fills_simulated": 0,
+  "formal_evaluation": false,
+  "after_cost_return_computed": false
+}

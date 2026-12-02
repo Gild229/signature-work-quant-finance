@@ -1,12 +1,13 @@
 # Quant Finance: Kalman Filter and Time series based Price-Volume Model
 
-Signature Work research progress snapshot as of 2 December 2026 (Asia/Shanghai). The planned comparison estimates net returns after costs for an AI-agent strategy and the student's Kalman price-volume strategy under common information and execution rules. The student's model takes Bitcoin market bars as inputs to generate trading signals. The formal traded instrument and holding period remain open. [Scope clarification](configs/research_scope_clarification_20261202.json)
+Signature Work research progress snapshot as of 3 December 2026 (Asia/Shanghai). The planned comparison estimates net returns after costs for an AI-agent strategy and the student's Kalman price-volume strategy under common information and execution rules. The student's model takes Bitcoin market bars as inputs to generate trading signals. The formal traded instrument and holding period remain open. [Scope clarification](configs/research_scope_clarification_20261202.json)
 
 ## Current status
 
 | Research work | Verified development status |
 | --- | --- |
 | BTC spot preparation | 3,226 Binance BTCUSDT daily bars from January 2018 to October 2026. The pipeline includes quality checks, six candidate price-volume features, next-day open-to-close labels, chronological splits and training-only scaling. |
+| BTC Agent momentum prototype | A five-day close-to-close rule made one offline decision from the November spot development archive. With an assumed flat starting position, the November 23 decision stayed flat. The run generated a target position only. [Receipt](evidence/restart_20261009/btc_agent_momentum_development_20261203/completion.json) |
 | Polymarket common inputs | 18 BTC threshold event groups, 198 conditions and 396 native tokens. These groups support a separate contract-level development benchmark using an adapted Kalman routine. |
 | Early model outputs | Both methods produced outputs for 135 of 154 cases across 14 early event groups. The agent produced candidate Yes settlement probabilities. Kalman produced next-observed-trade-price proxies. These outputs remain unscored. |
 | Historical Polymarket execution evidence | 159 paired book times were checked for dated execution terms. Zero were admitted under the documented requirements. |
@@ -23,6 +24,10 @@ Signature Work research progress snapshot as of 2 December 2026 (Asia/Shanghai).
 - [Protocol review](configs/polymarket_net_return_protocol_review_v0_4.json) records the decisions required before evaluation. The [December plan](configs/december_submission_plan_v0_2.json) keeps the 31 December 2026 submission-readiness milestone and March 2027 manuscript target.
 - [Evidence](evidence/restart_20261009/) contains selected original completion records. Start with the [common-input receipt](evidence/restart_20261009/polymarket_shared_development_inputs_20261126/completion.json), [execution coverage receipt](evidence/restart_20261009/polymarket_exact_roster_execution_evidence_20261126/completion.json) and [offline reproduction receipt](evidence/restart_20261009/polymarket_execution_preparation_offline_20261126/completion.json).
 - [Overleaf materials](deliverables/Signature_Work_Overleaf_2026-11-06/) contain the writing scaffold, the AI-assisted development evidence appendix and the aggregate tables for student review.
+
+## BTC Agent momentum prototype
+
+The [strategy configuration](configs/btc_agent_momentum_v0_1.json) defines a five-day close-to-close momentum signal with a zero threshold. The [offline runner](code/205_run_btc_agent_momentum.py) reads a local UTC daily-bar CSV and emits an action and target position for the specified bar date and assumed current position. The prototype used the last available date in the archived November 1–23 spot development sample. Bar completion is recorded separately from historical data arrival. The run placed no orders, simulated no fills and computed no returns. It used an AI-assisted strategy specification and made no external model call.
 
 ## Polymarket execution development
 
