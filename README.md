@@ -7,7 +7,7 @@ Signature Work research progress snapshot as of 3 December 2026 (Asia/Shanghai).
 | Research work | Verified development status |
 | --- | --- |
 | BTC spot preparation | 3,226 Binance BTCUSDT daily bars from January 2018 to October 2026. The pipeline includes quality checks, six candidate price-volume features, next-day open-to-close labels, chronological splits and training-only scaling. |
-| BTC Agent momentum prototype | A five-day close-to-close rule made one offline decision from the November spot development archive. With an assumed flat starting position, the November 23 decision stayed flat. The run generated a target position only. [Receipt](evidence/restart_20261009/btc_agent_momentum_development_20261203/completion.json) |
+| BTC Agent momentum prototype | A five-day close-to-close rule replayed 23 November spot development dates. Five dates lacked the full window, and all 18 valid dates had negative momentum and a flat target. The assumed flat starting state produced zero entry and exit signals. [Replay receipt](evidence/restart_20261009/btc_agent_momentum_replay_20261203/completion.json) |
 | Polymarket common inputs | 18 BTC threshold event groups, 198 conditions and 396 native tokens. These groups support a separate contract-level development benchmark using an adapted Kalman routine. |
 | Early model outputs | Both methods produced outputs for 135 of 154 cases across 14 early event groups. The agent produced candidate Yes settlement probabilities. Kalman produced next-observed-trade-price proxies. These outputs remain unscored. |
 | Historical Polymarket execution evidence | 159 paired book times were checked for dated execution terms. Zero were admitted under the documented requirements. |
@@ -28,6 +28,8 @@ Signature Work research progress snapshot as of 3 December 2026 (Asia/Shanghai).
 ## BTC Agent momentum prototype
 
 The [strategy configuration](configs/btc_agent_momentum_v0_1.json) defines a five-day close-to-close momentum signal with a zero threshold. The [offline runner](code/205_run_btc_agent_momentum.py) reads a local UTC daily-bar CSV and emits an action and target position for the specified bar date and assumed current position. The prototype used the last available date in the archived November 1–23 spot development sample. Bar completion is recorded separately from historical data arrival. The run placed no orders, simulated no fills and computed no returns. It used an AI-assisted strategy specification and made no external model call.
+
+The [sequential runner](code/206_replay_btc_agent_momentum.py) reuses the same one-day decision function. It writes a daily signal CSV and separate entry and exit CSVs. The last valid target is carried forward as the next decision's signal state, and an unavailable target leaves that state in place. The November 1–23 replay started flat and used only the existing November archive. Both entry and exit lists were empty. [Verification receipt](evidence/restart_20261009/btc_agent_momentum_replay_20261203/completion.json)
 
 ## Polymarket execution development
 
