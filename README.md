@@ -1,21 +1,21 @@
 # Quant Finance: Kalman Filter and Time series based Price-Volume Model
 
-Signature Work research progress snapshot as of 28 November 2026 (Asia/Shanghai). The project compares a versioned AI agent with a Kalman-based quantitative method using common information and execution rules. A matched fixed-coefficient control is retained for the Kalman comparison.
+Signature Work research progress snapshot as of 2 December 2026 (Asia/Shanghai). The planned comparison estimates net returns after costs for an AI-agent strategy and the student's Kalman price-volume strategy under common information and execution rules. The student's model takes Bitcoin market bars as inputs to generate trading signals. The formal traded instrument and holding period remain open. [Scope clarification](configs/research_scope_clarification_20261202.json)
 
 ## Current status
 
 | Research work | Verified development status |
 | --- | --- |
 | BTC spot preparation | 3,226 Binance BTCUSDT daily bars from January 2018 to October 2026. The pipeline includes quality checks, six candidate price-volume features, next-day open-to-close labels, chronological splits and training-only scaling. |
-| Polymarket common inputs | 18 BTC threshold event groups, 198 conditions and 396 native tokens. All 18 groups are development data. |
+| Polymarket common inputs | 18 BTC threshold event groups, 198 conditions and 396 native tokens. These groups support a separate contract-level development benchmark using an adapted Kalman routine. |
 | Early model outputs | Both methods produced outputs for 135 of 154 cases across 14 early event groups. The agent produced candidate Yes settlement probabilities. Kalman produced next-observed-trade-price proxies. These outputs remain unscored. |
-| Historical execution evidence | 159 paired book times were checked for dated execution terms. Zero were admitted under the documented requirements. |
+| Historical Polymarket execution evidence | 159 paired book times were checked for dated execution terms. Zero were admitted under the documented requirements. |
 | Offline verification | Ten archived preparation checks reproduced, covering timestamp diagnostics, execution evidence, the LaTeX table, recorded transport and simulated cash accounting. |
 | Reviewer verification | A fresh copy of this repository can reconcile the reported coverage and replay 54 artificial checks across agent reply validation, fixed and online Kalman, and paper execution. |
-| Prospective protocol candidate | The student selected a one-hour hold after modeled entry. The offline preflight passed 13 artificial execution checks and four timing checks. A permitted source for complete contemporaneous execution terms remains open. |
+| Polymarket protocol development | The v0.6 preflight tested a one-hour hold after modeled entry. It passed 13 artificial execution checks and four timing checks. |
 | One-hour method rehearsal | On one previously inspected event, local SmolLM3 returned one numerical forecast and online Kalman returned four on the same input. Both used the shared action schema. No executable buy or net return was recorded. |
 | Hosted model integration | The two pinned OpenRouter free endpoints advertised zero pricing and structured outputs. The same four Kalman forecasts reproduced. Authenticated inference awaits an API key. |
-| Formal comparison | After-cost strategy net return is the selected direction. The exact metric, data route and protocol are pending. Formal scoring and prospective sessions have yet to start. |
+| Formal comparison | After-cost strategy net return is the selected direction. The full Agent strategy, authentic BTC model specification, traded instrument, holding period, data route and execution protocol remain pending. Formal scoring and prospective sessions have yet to start. |
 
 ## Repository contents
 
@@ -24,11 +24,11 @@ Signature Work research progress snapshot as of 28 November 2026 (Asia/Shanghai)
 - [Evidence](evidence/restart_20261009/) contains selected original completion records. Start with the [common-input receipt](evidence/restart_20261009/polymarket_shared_development_inputs_20261126/completion.json), [execution coverage receipt](evidence/restart_20261009/polymarket_exact_roster_execution_evidence_20261126/completion.json) and [offline reproduction receipt](evidence/restart_20261009/polymarket_execution_preparation_offline_20261126/completion.json).
 - [Overleaf materials](deliverables/Signature_Work_Overleaf_2026-11-06/) contain the writing scaffold, the AI-assisted development evidence appendix and the aggregate tables for student review.
 
-## Review the evaluation design
+## Polymarket execution development
 
-The [protocol review](configs/polymarket_net_return_protocol_review_v0_4.json) compares two paths. A prospective paper evaluation needs agreed collection times and common execution rules before launch. Historical replay needs order-book depth and dated terms that support both methods at the same decision times. The exact return denominator, fees, exit and treatment of unavailable fills are open for review.
+The [Polymarket protocol review](configs/polymarket_net_return_protocol_review_v0_4.json) considered two paths for that development market. A prospective paper evaluation needs agreed collection times and common execution rules before launch. Historical replay needs order-book depth and dated terms that support both methods at the same decision times. The exact return denominator, fees, exit and treatment of unavailable fills are open for review.
 
-The [prospective candidate v0.6](configs/polymarket_prospective_net_return_candidate_v0_6.json) uses a one-hour holding period. The proposed decision and entry move 45 minutes earlier, giving a decision 105 minutes before the authenticated operational close and preserving a 34-minute, 30-second buffer between exit and close. Collection depends on permitted access to the needed fields. The archived historical check found zero admitted terms among 159 paired book times. [One-hour preflight receipt](evidence/restart_20261009/polymarket_prospective_one_hour_candidate_20261128/completion.json)
+The [Polymarket candidate v0.6](configs/polymarket_prospective_net_return_candidate_v0_6.json) uses a one-hour interval for development. The formal holding period remains to be specified. The proposed decision and entry move 45 minutes earlier, giving a decision 105 minutes before the authenticated operational close and preserving a 34-minute, 30-second buffer between exit and close. Collection depends on permitted access to the needed fields. The archived historical check found zero admitted terms among 159 paired book times. [One-hour preflight receipt](evidence/restart_20261009/polymarket_prospective_one_hour_candidate_20261128/completion.json)
 
 Run the offline candidate rehearsal from the repository root.
 
