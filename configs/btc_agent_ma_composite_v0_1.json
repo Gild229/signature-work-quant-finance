@@ -1,0 +1,16 @@
+{
+  "factor_id": "btc_agent_ma_composite_v0_1",
+  "role": "user_selected_development_feature_for_agent",
+  "source_document": "user-supplied moving-average composite specification",
+  "source_document_sha256": "d5df97337db7354889556b7d0d043bc45590cb0612cb1388c821b67e048ff82d",
+  "exchange": "Binance",
+  "symbol": "BTCUSDT",
+  "input": "completed_utc_spot_daily_close",
+  "sma_days": [5, 20, 60, 120],
+  "arrangement": "Use the written scoring table with symmetric bullish and bearish magnitudes of 4, 3, 2, and 1.",
+  "tie_policy": "An equal pair contributes zero. Equal counts of bullish and bearish comparisons yield zero.",
+  "spacing": "(S/MS + MS/ML + ML/L - 3) / 3",
+  "temporal": "Sum the signs of each of the four SMA changes since the previous UTC day.",
+  "composite": "A * spacing * T for positive spacing; A * abs(spacing) * abs(T) for negative spacing; zero for zero spacing.",
+  "missing_policy": "Require 121 consecutive valid BTC daily closes. Emit an unavailable factor otherwise."
+}
