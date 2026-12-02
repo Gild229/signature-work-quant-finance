@@ -1,0 +1,52 @@
+{
+  "policy_id": "btc_agent_ma_composite_policy_v0_1",
+  "factor_id": "btc_agent_ma_composite_v0_1",
+  "scope": "historical_development_signal_replay",
+  "start_date_utc": "2026-11-01",
+  "end_date_utc": "2026-11-23",
+  "days": 23,
+  "initial_signal_position": 0,
+  "last_signal_position": 0,
+  "action_counts": {
+    "ENTER_LONG": 0,
+    "EXIT_LONG": 0,
+    "HOLD_LONG": 0,
+    "STAY_FLAT": 23,
+    "NO_ACTION": 0
+  },
+  "policy_sha256": "a6212e3fcd67c7b7fa660825581dd7997d8fac930889a7498ed11a525d9ae017",
+  "factor_csv_sha256": "64d243e7b7f6e1212cf91315ae0b7771c876ab28ff7c9bc90371473a736f218b",
+  "factor_run_sha256": "faa3665ea9c0a0dc5e753124b268e122f1b58e54c9b185ceacb6060556454653",
+  "runner_sha256": "4cc459b7685871283a15ceeaaab63e0e9cd273a1f3b381eb30d979dfb4da6b80",
+  "action_source_sha256": "59b0c815fa63fa260eefa521ee1f78980f405e6e0440c877b0a2b64c899f01e7",
+  "orders_sent": 0,
+  "fills_simulated": 0,
+  "after_cost_return_computed": false,
+  "formal_evaluation": false,
+  "recorded_at_utc": "2026-12-02T19:58:36.575662+00:00",
+  "status": "verified_btc_ma_composite_development_policy_replay",
+  "gate_thresholds": {
+    "ma_composite": "0",
+    "arrangement_score": "0",
+    "spacing": "0"
+  },
+  "positive_composite_days_blocked_by_arrangement": 8,
+  "checks": [
+    "verified_factor_hash",
+    "separate_signal_list_check",
+    "raw_daily_to_feature_to_signal_byte_reproduction"
+  ],
+  "artificial_checks": [
+    "entry_hold_exit",
+    "independent_gate_conditions",
+    "zero_threshold_boundary",
+    "missing_state_carry",
+    "future_row_isolation"
+  ],
+  "output_sha256": {
+    "daily_signals.csv": "3cf68d688882be6e6088a5a130cc6ea17b08b91b11c1de6df60911096a3fdbb0",
+    "entry_signals.csv": "93ea8018cdb543defa9e9abf325d2fed70661d991d09728642f226d0b25862fa",
+    "exit_signals.csv": "93ea8018cdb543defa9e9abf325d2fed70661d991d09728642f226d0b25862fa",
+    "summary.json": "11a424df1cbb439d0cbcf27c257bb47a13c0641115e85e2983f21533f8eea45e"
+  }
+}

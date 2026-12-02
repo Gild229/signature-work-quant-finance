@@ -34,7 +34,9 @@ The [sequential runner](code/206_replay_btc_agent_momentum.py) reuses the same o
 
 ## BTC Agent moving-average composite factor
 
-The [factor specification](configs/btc_agent_ma_composite_v0_1.json) and [offline runner](code/207_build_btc_agent_ma_composite.py) use the user-supplied scoring table to combine moving-average arrangement, spacing, and day-over-day direction. Tied adjacent averages contribute zero, and equally frequent opposing comparisons give a neutral arrangement score. The 120-day average and its prior-day value require 121 consecutive valid UTC closes. The prototype emits factor values for downstream study. A mapping from the factor to a trading position remains open.
+The [factor specification](configs/btc_agent_ma_composite_v0_1.json) and [offline runner](code/207_build_btc_agent_ma_composite.py) use the user-supplied scoring table to combine moving-average arrangement, spacing, and day-over-day direction. Tied adjacent averages contribute zero, and equally frequent opposing comparisons give a neutral arrangement score. The 120-day average and its prior-day value require 121 consecutive valid UTC closes. The development policy mapped the composite to a long-or-flat signal. The formal trading protocol remains open.
+
+The [development policy](configs/btc_agent_ma_composite_policy_v0_1.json) uses a long target only when the composite, arrangement, and spacing are all strictly positive. The [replay runner](code/208_replay_btc_agent_ma_composite.py) produced 23 flat targets and zero entry or exit signals from the existing November 1–23 BTCUSDT spot archive. All 23 arrangement scores were negative, including the eight days with positive composite values. The run logged signals and simulated no fills or costs. [Verified replay receipt](evidence/restart_20261009/btc_agent_ma_composite_policy_replay_20261203/completion.json)
 
 ## Polymarket execution development
 
