@@ -1,0 +1,80 @@
+{
+  "recorded_at_utc": "2026-12-06T20:03:36.584132+00:00",
+  "scope": "reproduction_of_archived_historical_development_signals",
+  "source_archive_counts": {
+    "monthly": 106,
+    "daily": 23
+  },
+  "source_archive_manifest_sha256": "6aa6ec45f950401b27df5bb52ef5664f6bd837805df99f869bb55ced8ae33a0e",
+  "verifier_sha256": "c9eb9e9ce39e9aca9a345c5ff8706ba0779f63a2e3ea9ffa4b095526975ab93c",
+  "source_replay_receipt_sha256": "144978370b6b4b5e48acf44916b6df6d1ae8d1a5c97de23be83d1d1439ebca7e",
+  "reconstructed_input_sha256": {
+    "monthly": "bb8e85160e42ea660a0a96dfbd062911a2c20b72c637ced567ae94d8ef5740fc",
+    "daily": "3353035fdeddda63e202eb120630cfa8fa816121dcd3c8e22a73e65c652a22c1"
+  },
+  "verified_output_sha256": {
+    "daily_signals.csv": "c2ab646c46d28bf50e00176a0330cefd6641fd8b3c1d87a908ac396a61449abc",
+    "entry_signals.csv": "cde646e1c21f795d284511de820560ffbe468cf08d9310c6606376edae068fea",
+    "exit_signals.csv": "c6470b8ec3edeeb31cb9f72d3cae58763f90d66059252775f2ce25065497914f",
+    "holding_periods.csv": "49b2b93894684e5210617da92bacff37f105d54917336ad56bc8e590ef095b79",
+    "holding_summary.json": "cb0a9b518b9c97eac5893077f941461e649a11852a8815a165c4b2e6db382505",
+    "summary.json": "b437dcb029591d1fa4e0a6ac319aa234e4c0e2402c48b7e2e5a58414a92fa298"
+  },
+  "verified_input_modes": [
+    {
+      "status": "verified_development_signal_replay",
+      "data_attribution": "Binance Vision BTCUSDT spot UTC daily klines",
+      "source_specification": "https://github.com/binance/binance-public-data#klines",
+      "source_terms": [
+        "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md",
+        "https://data.binance.vision/terms-of-use.html"
+      ],
+      "input_mode": "official_public_archive_download",
+      "source_manifest_sha256": "6aa6ec45f950401b27df5bb52ef5664f6bd837805df99f869bb55ced8ae33a0e",
+      "monthly_quality_status": "PASS_WITH_FLAGS",
+      "monthly_quality_warnings": 15,
+      "monthly_rows": 3226,
+      "daily_extension_rows": 23,
+      "reproduced_signals": {
+        "ENTER_LONG": 115,
+        "EXIT_LONG": 115,
+        "HOLD_LONG": 1002,
+        "STAY_FLAT": 1897,
+        "NO_ACTION": 120
+      },
+      "summary_hashes_matched": 6,
+      "fills_simulated": 0,
+      "formal_evaluation": false
+    },
+    {
+      "status": "verified_development_signal_replay",
+      "data_attribution": "Binance Vision BTCUSDT spot UTC daily klines",
+      "source_specification": "https://github.com/binance/binance-public-data#klines",
+      "source_terms": [
+        "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md",
+        "https://data.binance.vision/terms-of-use.html"
+      ],
+      "input_mode": "local_original_archives",
+      "source_manifest_sha256": "6aa6ec45f950401b27df5bb52ef5664f6bd837805df99f869bb55ced8ae33a0e",
+      "monthly_quality_status": "PASS_WITH_FLAGS",
+      "monthly_quality_warnings": 15,
+      "monthly_rows": 3226,
+      "daily_extension_rows": 23,
+      "reproduced_signals": {
+        "ENTER_LONG": 115,
+        "EXIT_LONG": 115,
+        "HOLD_LONG": 1002,
+        "STAY_FLAT": 1897,
+        "NO_ACTION": 120
+      },
+      "summary_hashes_matched": 6,
+      "fills_simulated": 0,
+      "formal_evaluation": false
+    }
+  ],
+  "negative_control": "corrupted source archive rejected before publishing a result directory",
+  "new_dates_collected": 0,
+  "new_prediction_models_fit": 0,
+  "strategy_net_return_computed": false,
+  "formal_evaluation": false
+}

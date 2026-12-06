@@ -1,6 +1,6 @@
 # Quant Finance: Kalman Filter and Time series based Price-Volume Model
 
-Signature Work research progress snapshot as of 3 December 2026 (Asia/Shanghai). The planned comparison estimates net returns after costs for an AI-agent strategy and the student's Kalman price-volume strategy under common information and execution rules. The student's model takes Bitcoin market bars as inputs to generate trading signals. The formal traded instrument and holding period remain open. [Scope clarification](configs/research_scope_clarification_20261202.json)
+Signature Work research progress snapshot as of 7 December 2026 (Asia/Shanghai). The student is defining a common BTC return-prediction task for the first manuscript draft. The student's quantitative model takes Bitcoin market bars as inputs. The role of after-cost returns and the shared execution rules remain under review. [Earlier scope clarification](configs/research_scope_clarification_20261202.json)
 
 ## Current status
 
@@ -9,6 +9,7 @@ Signature Work research progress snapshot as of 3 December 2026 (Asia/Shanghai).
 | BTC spot preparation | 3,226 Binance BTCUSDT daily bars from January 2018 to October 2026. The pipeline includes quality checks, six candidate price-volume features, next-day open-to-close labels, chronological splits and training-only scaling. |
 | BTC Agent momentum prototype | A five-day close-to-close rule replayed 23 November spot development dates. Five dates lacked the full window, and all 18 valid dates had negative momentum and a flat target. The assumed flat starting state produced zero entry and exit signals. [Replay receipt](evidence/restart_20261009/btc_agent_momentum_replay_20261203/completion.json) |
 | BTC Agent moving-average composite factor | The student-selected 5/20/60/120-day composite produced factor values for all 23 November development dates after warm-up. Eight values were positive, one was zero and 14 were negative. [Receipt](evidence/restart_20261009/btc_agent_ma_composite_development_20261203/completion.json) |
+| BTC archive reproduction | A portable verifier rebuilt the two BTCUSDT inputs from 106 monthly and 23 daily archive pairs and matched all six archived signal output hashes in a clean checkout. Direct public download and local cache modes both passed. [Verification record](evidence/restart_20261009/btc_ma_portable_archive_reproduction_20261207/completion.json) |
 | Polymarket common inputs | 18 BTC threshold event groups, 198 conditions and 396 native tokens. These groups support a separate contract-level development benchmark using an adapted Kalman routine. |
 | Early model outputs | Both methods produced outputs for 135 of 154 cases across 14 early event groups. The agent produced candidate Yes settlement probabilities. Kalman produced next-observed-trade-price proxies. These outputs remain unscored. |
 | Historical Polymarket execution evidence | 159 paired book times were checked for dated execution terms. Zero were admitted under the documented requirements. |
@@ -39,6 +40,22 @@ The [factor specification](configs/btc_agent_ma_composite_v0_1.json) and [offlin
 The [development policy](configs/btc_agent_ma_composite_policy_v0_1.json) uses a long target only when the composite, arrangement, and spacing are all strictly positive. The [replay runner](code/208_replay_btc_agent_ma_composite.py) produced 23 flat targets and zero entry or exit signals from the existing November 1–23 BTCUSDT spot archive. All 23 arrangement scores were negative, including the eight days with positive composite values. The run logged signals and simulated no fills or costs. [Verified replay receipt](evidence/restart_20261009/btc_agent_ma_composite_policy_replay_20261203/completion.json)
 
 The unchanged MA policy was then replayed on all locally archived BTCUSDT UTC bars from 1 January 2018 through 23 November 2026. After 120 warm-up days, 3,129 days produced targets. There were 115 entries and 115 exits, with a median of 4 elapsed UTC days per closed signal position. The [holding-period script](code/209_summarize_btc_agent_ma_holding_periods.py) pairs the signal transitions. [Full-archive replay receipt](evidence/restart_20261009/btc_agent_ma_full_archive_replay_20261203/completion.json)
+
+### Reproduce the BTC signal replay from a fresh checkout
+
+From the repository root, use Python 3.11 or later with `certifi` installed. Verification used Python 3.13.1 and certifi 2026.10.23.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install certifi
+sw_output=$(mktemp -d)
+.venv/bin/python -I -B code/reproduce_btc_ma_development.py \
+  --download --output-dir "$sw_output/replay"
+```
+
+The [source manifest](configs/btc_ma_development_archives.json) pins the exact Binance Vision BTCUSDT spot daily archive inputs and their published checksums. The repository carries the manifest and code. The verifier fetches the public assets over HTTPS and stops if a source is unavailable or revised. Those with the original files can replace `--download` with `--monthly-cache /path/to/monthly --daily-cache /path/to/daily`. Each cache directory holds the corresponding original ZIP files and their `.CHECKSUM` companions.
+
+The verifier rebuilds and checks the two input CSVs, then compares all six replay output hashes with the archived receipt. The result folder contains `verification.json` and the six files under `signals/`. The run records target positions, signal changes and elapsed days. Data attribution and use are subject to the [Binance Vision dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md).
 
 ## Polymarket execution development
 
