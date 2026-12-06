@@ -1,0 +1,347 @@
+{
+  "stage": "Observed BTCUSDT retrospective validation forecast comparison",
+  "recorded_local_date": "2026-12-07",
+  "prepared_at_utc": "2026-12-06T20:17:06.059502+00:00",
+  "scored_at_utc": "2026-12-06T20:21:44.847404+00:00",
+  "preparation_to_scoring_seconds": 278.788,
+  "protocol": {
+    "run_family": "btc_matched_validation_v1",
+    "market": "Binance Vision BTCUSDT spot",
+    "frequency": "UTC daily",
+    "target": "label_next_oc",
+    "target_definition": "next UTC bar close divided by its open minus one",
+    "prediction_unit": "decimal return",
+    "origin": "theoretical exclusive end of the feature bar",
+    "label_availability_rule": "prior label bar end must be strictly before current origin",
+    "comparison_scope": "retrospective validation, theoretical observation clock",
+    "training_rows": 1820,
+    "validation_rows": 730,
+    "predictors": [
+      "return_oc",
+      "range_pct",
+      "close_location",
+      "momentum_3d",
+      "volatility_5d",
+      "volume_surprise_5d"
+    ],
+    "scaling": "existing train-only scaler, no validation refit",
+    "shared_feature_decimals": 8,
+    "comparison_methods": [
+      "static_ols",
+      "kalman_online",
+      "smollm3_few_shot"
+    ],
+    "references": [
+      "zero_return",
+      "training_mean"
+    ],
+    "kalman": {
+      "process_to_obs_ratio": 0.0125,
+      "robust_z_threshold": 2.75,
+      "min_robust_weight": 0.2
+    },
+    "agent_examples": 12,
+    "agent_example_selection": "uniform rounded positional indices over TRAIN including both endpoints",
+    "agent_scope": "date-blind per-row local SmolLM3 with fixed TRAIN examples, return output in integer bps",
+    "primary_metric": "mean squared error",
+    "secondary_metrics": [
+      "RMSE in bps",
+      "MAE in bps",
+      "MSE skill vs TRAIN mean on the same rows",
+      "prediction coverage"
+    ],
+    "paired_inference": {
+      "method": "Bartlett HAC with actual UTC day offsets",
+      "primary_lag_days": 7,
+      "lags_days": [
+        3,
+        7,
+        14
+      ]
+    },
+    "evaluation": "report available-case, all-method common support, and pairwise support separately; preserve failures and abstentions; no performance-based selection",
+    "test_access": false,
+    "trading_evaluation": "separate future stage under a shared fill and cost protocol"
+  },
+  "training": {
+    "feature_dates_utc": [
+      "2018-01-06",
+      "2022-12-30"
+    ],
+    "rows": 1820,
+    "last_label_end_utc": "2023-01-01T00:00:00+00:00"
+  },
+  "validation": {
+    "feature_dates_utc": [
+      "2023-01-01",
+      "2024-12-30"
+    ],
+    "target_bar_dates_utc": [
+      "2023-01-02",
+      "2024-12-31"
+    ],
+    "common_prediction_rows": 730
+  },
+  "metrics": {
+    "zero_return": {
+      "n": 730,
+      "mse_decimal_squared": 0.0006584176397594905,
+      "rmse_bps": 256.59650031898144,
+      "mae_bps": 177.96221115881067,
+      "mse_skill_vs_training_mean": -0.005387481062361976
+    },
+    "training_mean": {
+      "n": 730,
+      "mse_decimal_squared": 0.0006548894353287162,
+      "rmse_bps": 255.90807633381098,
+      "mae_bps": 177.92711466516366,
+      "mse_skill_vs_training_mean": 0.0
+    },
+    "static_ols": {
+      "n": 730,
+      "mse_decimal_squared": 0.0006550684250188329,
+      "rmse_bps": 255.94304542589802,
+      "mae_bps": 178.22599312496777,
+      "mse_skill_vs_training_mean": -0.0002733128379555083
+    },
+    "kalman_online": {
+      "n": 730,
+      "mse_decimal_squared": 0.0008699253744658387,
+      "rmse_bps": 294.94497359097994,
+      "mae_bps": 214.87185826219851,
+      "mse_skill_vs_training_mean": -0.32835457030878357
+    },
+    "smollm3_few_shot": {
+      "n": 730,
+      "mse_decimal_squared": 0.0007721928154081107,
+      "rmse_bps": 277.8835755146588,
+      "mae_bps": 192.1761672572486,
+      "mse_skill_vs_training_mean": -0.17911936542466145
+    }
+  },
+  "paired_squared_loss_differences": {
+    "kalman_online_minus_static_ols": {
+      "n": 730,
+      "mean_squared_loss_difference_bps2": 21485.694944700568,
+      "intervals": {
+        "3": {
+          "standard_error_bps2": 3634.4173747680056,
+          "ci95_bps2": [
+            14362.236890155276,
+            28609.15299924586
+          ]
+        },
+        "7": {
+          "standard_error_bps2": 3617.07558960564,
+          "ci95_bps2": [
+            14396.226789073513,
+            28575.163100327623
+          ]
+        },
+        "14": {
+          "standard_error_bps2": 3638.4022006155196,
+          "ci95_bps2": [
+            14354.426631494149,
+            28616.963257906988
+          ]
+        }
+      }
+    },
+    "smollm3_few_shot_minus_static_ols": {
+      "n": 730,
+      "mean_squared_loss_difference_bps2": 11712.439038927776,
+      "intervals": {
+        "3": {
+          "standard_error_bps2": 3255.9363723916026,
+          "ci95_bps2": [
+            5330.803749040235,
+            18094.074328815317
+          ]
+        },
+        "7": {
+          "standard_error_bps2": 3231.3269395309085,
+          "ci95_bps2": [
+            5379.038237447196,
+            18045.839840408356
+          ]
+        },
+        "14": {
+          "standard_error_bps2": 3164.781272094499,
+          "ci95_bps2": [
+            5509.467745622558,
+            17915.410332232994
+          ]
+        }
+      }
+    },
+    "smollm3_few_shot_minus_kalman_online": {
+      "n": 730,
+      "mean_squared_loss_difference_bps2": -9773.255905772792,
+      "intervals": {
+        "3": {
+          "standard_error_bps2": 5116.713568042438,
+          "ci95_bps2": [
+            -19802.01449913597,
+            255.5026875903859
+          ]
+        },
+        "7": {
+          "standard_error_bps2": 5205.521857711432,
+          "ci95_bps2": [
+            -19976.0787468872,
+            429.5669353416142
+          ]
+        },
+        "14": {
+          "standard_error_bps2": 5262.129479329028,
+          "ci95_bps2": [
+            -20087.029685257687,
+            540.5178737121023
+          ]
+        }
+      }
+    }
+  },
+  "agent": {
+    "method": "smollm3_3b_train_few_shot_btc_next_utc_day_oc_v1",
+    "model": {
+      "repository": "ggml-org/SmolLM3-3B-GGUF",
+      "revision": "4965cb60b150737b68a0408c36aeefb65078f894",
+      "file": "SmolLM3-Q4_K_M.gguf",
+      "weights_sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+      "engine_archive": "llama-b12721-bin-macos-arm64.tar.gz",
+      "engine_archive_sha256": "e7556f473f84b03dbca8860b00da3cbc98ea5f54e7d30a4690311c5007c38b2e",
+      "engine_server_sha256": "685941b8df982e4e205fd20492f9aaa9418f2d1224ba3d311a686abd0edb0439",
+      "chat_template_sha256": "b9b66f04c64fbb8695cf5b35c37780efd0b8e0829fbfe3e30fafb9f469b7d30e"
+    },
+    "slots": 4,
+    "max_tokens": 32,
+    "temperature": 0,
+    "seed": 17,
+    "configuration": [
+      "--parallel",
+      "4",
+      "--ctx-size",
+      "8192",
+      "--device",
+      "MTL0",
+      "--n-gpu-layers",
+      "all",
+      "--threads",
+      "4",
+      "--jinja",
+      "--offline",
+      "--no-webui",
+      "--no-warmup",
+      "--fit",
+      "off",
+      "--flash-attn",
+      "on",
+      "--batch-size",
+      "512",
+      "--ubatch-size",
+      "256",
+      "--no-context-shift",
+      "--cache-ram",
+      "0",
+      "--verbosity",
+      "5"
+    ],
+    "training_example_dates": [
+      "2018-01-06",
+      "2018-06-20",
+      "2018-12-03",
+      "2019-05-17",
+      "2019-10-29",
+      "2020-04-12",
+      "2020-09-24",
+      "2021-03-09",
+      "2021-08-21",
+      "2022-02-02",
+      "2022-07-18",
+      "2022-12-30"
+    ],
+    "response_status_counts": {
+      "ok": 730
+    },
+    "distinct_forecast_values_bps": {
+      "-1000": 4,
+      "-123": 22,
+      "-120": 35,
+      "-100": 10,
+      "-45": 592,
+      "-15": 4,
+      "-12": 63
+    },
+    "model_release_date": "2025-07-08",
+    "elapsed_http_seconds": {
+      "median": 1.26,
+      "p90": 2.18,
+      "max": 10.065
+    },
+    "tokens": {
+      "prompt_gross": 632869,
+      "prompt_recomputed": 35671,
+      "generated": 5934
+    }
+  },
+  "compute": {
+    "device": "Apple M2, 8 GiB unified memory, local Metal",
+    "python": "3.13.1",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "platform": "macOS-15.4.1-arm64-arm-64bit-Mach-O"
+  },
+  "verification": {
+    "observed_input_reconstruction": "Independently rebuilt six features and next-day labels on the training and validation span from daily bars. Absolute differences stayed below 5e-14.",
+    "clean_statistical_rerun": "Prepared packets and statistical predictions were byte-identical in a fresh temporary checkout containing the needed data and receipts, with the test CSV absent.",
+    "observed_agent_audit": "Compared all 730 source labels, input packets, logged requests and responses, saved forecasts and metric calculations. Every call returned a valid stopped response. Checked request and response hashes and integer basis-point conversion.",
+    "kalman_time_boundary": "Checked that the last admitted label ended strictly before every forecast origin. All 729 immediate predecessor label ends coincided with the next forecast origin and were deferred. Verified immutability under a synthetic future-label perturbation.",
+    "interval_calculation": "Independently verified the Bartlett covariance calculation on artificial data with calendar gaps."
+  },
+  "limits": [
+    "The LLM model was released after the validation span, and its pretraining exposure to this market period has not been ruled out.",
+    "All arms share six observable predictors and forecast dates. Training exposure and update schedules differ. The local LLM is a direct per-row forecasting comparator.",
+    "The validation clock uses theoretical UTC boundaries. This replay provides no evidence about data publication latency, achievable fills or after-cost returns.",
+    "Intervals are pointwise and exploratory. The development comparison does not establish model-family rankings or independent final-test performance."
+  ],
+  "test_csv_read": false,
+  "formal_holdout_scored": false,
+  "prospective_trial_started": false,
+  "trading_returns_computed": false,
+  "paid_api_calls": 0,
+  "orders_sent": 0,
+  "code_and_protocol_hashes": {
+    "211_btc_validation_benchmark.py": "8fc83d8069b45dcb7b2adf05d7dc0fdb82fce2f773cf67fba4de420ae4077881",
+    "configs/btc_matched_validation_v1.json": "0dbadaf1907c9779a97b1bcf80ed6c6781742ba6bd39bf5e70a32f712e8bd8cb",
+    "09_fit_static_baselines.py": "3288a2042cc5481952fad439121d88d5a323da3399be642e0c9286d180530c3d",
+    "research_models.py": "25258e36916d7e02440718297ca4df9ad4242a6a2fecae4800b7b50a4daf4a67",
+    "btc_validation_kalman.py": "a339aa889ccf6c54f2f0db4d1ad28baf9e5c33b5b0e2090c40846ce4e3e6bc66",
+    "btc_validation_local_agent.py": "bc7e67ec694ee306191d54ada8f255fa79fea4c05f1cf95d12856ef0d4bbb82b"
+  },
+  "input_hashes": {
+    "configs/btc_time_split_v1.json": "0a0e075d881f3997ca247510d4a3a68705fe5496c88303d3a647ede6e1c3aaf0",
+    "reports/splits/btc_time_split_v1-summary.json": "20a1f1c1edc7b18f010d2a477a0fc5a0370ebc23fe08f4dfb35e1bbfe38b0c90",
+    "reports/splits/btc_time_split_v1-checks.json": "b6dae1c505dbc36525345b939db76e371292b9b479e046780821fc20ae72e3e4",
+    "07_split_scale_btc.py": "a1f9b79f3fa9db70cdb2a30cbcb7786e9313e4009c1f4b8c61d64de80f07702e",
+    "08_check_btc_time_split.py": "5adb39c125aada11e46edec19bb61a6296a5e3a90f240d4e31a1d67c932631fb",
+    "reports/features/BTCUSDT-1d-2018-01_2026-10-features.json": "bb5627b058d2cfe35f23fe1c43c99e5c8977d563d7ae9aee022fe7d42448fa2b",
+    "reports/quality/BTCUSDT-1d-2018-01_2026-10-download.json": "420b93fe51cb84433f52646caeb9b59dcdd1508c09bc2d9359b1905ba2ef1337",
+    "reports/features/BTCUSDT-1d-2018-01_2026-10-feature-checks.json": "9520ce271c803afc0ac4c0315f037242c29c9ba844bc813a7ccb9298cfe6daef",
+    "data/splits/btc_time_split_v1/scaler.json": "545e670f2b58a4b69063c969e7b7ef5ee5269961e28b17bb9ee33bf506ac951e",
+    "data/splits/btc_time_split_v1/train.csv": "7640922dd0bb73ec723a5f240cb466c62695a9ad8e18784e276d7fca6c4479a8",
+    "data/splits/btc_time_split_v1/validation.csv": "88170a5f1e5040085b9b0c335ae314bc1efc903b2d151199213a223c16bbead3"
+  },
+  "kalman_kernel_sha256": "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf",
+  "local_artifact_hashes": {
+    "protocol.json": "98976cac26b2d810287f9467f71721dee2700a10957cbd1a7ad316a24f4c51ec",
+    "preparation.json": "7436b70c7e18808b9c976133f85e0d1050f7fe134463da2774abb5fe77b8a4f6",
+    "agent_packets.json": "d8565f1bbbb688a78749c1e3ab22e807fe5b8babdc201a4cc58911c479b2543b",
+    "statistical_predictions.json": "ebd754b887cfedd61fe1c4b003d4bec9dcfc9bc3f77edb5a7d53b69dfe29fec3",
+    "agent_predictions.json": "a73c610bbc94a1f1136320733cc77939b45c99b8185485ba41eeee49874ff9bc",
+    "agent/agent_calls.jsonl": "8d595edb6c45e479e5bd487b3cb1998880934b58fd66c58423d661e53db22b55",
+    "agent/method.json": "e5bf5d1ec0e373122ea1aac93e92b2fb0c2e1c0898295dda0a78957d83340442",
+    "predictions.csv": "d82b94c903990326e99c9a50f5bd266137cb4933a8d3acb27349494754dfbee1",
+    "comparison.json": "40eff28370987b0e9739d47e567cc6f42e147398535f27abce8f8d0a82e399dc"
+  }
+}

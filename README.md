@@ -1,12 +1,13 @@
 # Quant Finance: Kalman Filter and Time series based Price-Volume Model
 
-Signature Work research progress snapshot as of 7 December 2026 (Asia/Shanghai). The student is defining a common BTC return-prediction task for the first manuscript draft. The student's quantitative model takes Bitcoin market bars as inputs. The role of after-cost returns and the shared execution rules remain under review. [Earlier scope clarification](configs/research_scope_clarification_20261202.json)
+Signature Work research progress snapshot as of 7 December 2026 (Asia/Shanghai). The primary research task is to predict the next UTC day's open-to-close BTCUSDT spot return using Bitcoin price and volume bars. After-cost returns belong to a subsequent trading evaluation with shared execution rules. [Validation configuration](configs/btc_matched_validation_v1.json)
 
 ## Current status
 
 | Research work | Verified development status |
 | --- | --- |
 | BTC spot preparation | 3,226 Binance BTCUSDT daily bars from January 2018 to October 2026. The pipeline includes quality checks, six candidate price-volume features, next-day open-to-close labels, chronological splits and training-only scaling. |
+| BTC matched validation | All five forecasts cover the same 730 target bars. The training mean had the lowest error, with fixed OLS close behind. [Results and verification](evidence/restart_20261009/btc_matched_validation_20261207/completion.json) |
 | BTC Agent momentum prototype | A five-day close-to-close rule replayed 23 November spot development dates. Five dates lacked the full window, and all 18 valid dates had negative momentum and a flat target. The assumed flat starting state produced zero entry and exit signals. [Replay receipt](evidence/restart_20261009/btc_agent_momentum_replay_20261203/completion.json) |
 | BTC Agent moving-average composite factor | The student-selected 5/20/60/120-day composite produced factor values for all 23 November development dates after warm-up. Eight values were positive, one was zero and 14 were negative. [Receipt](evidence/restart_20261009/btc_agent_ma_composite_development_20261203/completion.json) |
 | BTC archive reproduction | A portable verifier rebuilt the two BTCUSDT inputs from 106 monthly and 23 daily archive pairs and matched all six archived signal output hashes in a clean checkout. Direct public download and local cache modes both passed. [Verification record](evidence/restart_20261009/btc_ma_portable_archive_reproduction_20261207/completion.json) |
@@ -56,6 +57,36 @@ sw_output=$(mktemp -d)
 The [source manifest](configs/btc_ma_development_archives.json) pins the exact Binance Vision BTCUSDT spot daily archive inputs and their published checksums. The repository carries the manifest and code. The verifier fetches the public assets over HTTPS and stops if a source is unavailable or revised. Those with the original files can replace `--download` with `--monthly-cache /path/to/monthly --daily-cache /path/to/daily`. Each cache directory holds the corresponding original ZIP files and their `.CHECKSUM` companions.
 
 The verifier rebuilds and checks the two input CSVs, then compares all six replay output hashes with the archived receipt. The result folder contains `verification.json` and the six files under `signals/`. The run records target positions, signal changes and elapsed days. Data attribution and use are subject to the [Binance Vision dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md).
+
+## Matched BTC return prediction on the validation period
+
+The [validation configuration](configs/btc_matched_validation_v1.json) compares a fixed OLS model, an online robust Kalman model initialized from that same OLS fit, and a local date-blind few-shot SmolLM3 forecaster. Zero return and the historical training mean are reference forecasts. The 1,820 training rows and 730 validation rows use the same six predictors with training-only scaling. All arms consume predictors rounded to eight decimal places. The horizon is the next UTC open to close and every forecast is scored as a decimal return. Kalman assimilates only earlier validation labels whose bar end strictly precedes the current theoretical forecast origin. SmolLM3 uses 12 fixed, evenly spaced training demonstrations, no validation responses, and its pretrained weights. Its declared integer basis-point output is converted to decimal return. The fixed and online methods use different updating schedules by construction.
+
+The comparison reports validation coverage, MSE, RMSE, MAE and matched-date loss differences with calendar-aware Bartlett HAC intervals. The [NeurIPS checklist](https://neurips.cc/public/guides/PaperChecklist) informs the reporting of settings, uncertainty and compute. [SmolLM3 was released in 2025](https://huggingface.co/blog/smollm3), after the 2023–24 validation period. The LLM results describe this retrospective replay. Prior training overlap cannot be ruled out, and independent forward evidence remains open. The LLM arm provides per-row numeric forecasts without an external tool loop.
+
+| Forecast | RMSE (bp) | MAE (bp) | MSE skill vs. training mean |
+| --- | ---: | ---: | ---: |
+| Zero return | 256.60 | 177.96 | −0.54% |
+| Training mean | 255.91 | 177.93 | 0.00% |
+| Fixed OLS | 255.94 | 178.23 | −0.03% |
+| Online Kalman | 294.94 | 214.87 | −32.84% |
+| SmolLM3 | 277.88 | 192.18 | −17.91% |
+
+The 7-day HAC 95% interval for SmolLM3 minus Kalman in mean squared loss was [−19,976, 430] bp². This interval includes zero. Kalman and SmolLM3 each had higher mean squared loss than fixed OLS. SmolLM3 generated seven distinct values and repeated −45 bp on 592 of 730 dates. The [run receipt](evidence/restart_20261009/btc_matched_validation_20261207/completion.json) records the full numerical results, intervals for 3, 7 and 14 days, and independent checks of the raw responses and statistical rerun. The final test and trading evaluation are pending.
+
+### Rerun against the prepared inputs
+
+Use the same layout as the numbered BTC preparation scripts. In a disposable checkout, copy the three BTC validation configs from `configs/` to `code/configs/`. Supply the prepared `code/data/` and `code/reports/` trees from the documented 03–08 BTC preparation pipeline. The prepared files are verified against their receipts. The benchmark does not open the held-aside test CSV. The validation run used Python 3.13.1, NumPy 2.5.4, pandas 3.1.1 and an Apple M2 with 8 GiB memory.
+
+```bash
+sw_output=$(mktemp -d)
+python3 -I -B code/211_btc_validation_benchmark.py prepare --run-dir "$sw_output/validation" --kernel src/user_kalman_kernel.py
+python3 -I -B code/211_btc_validation_benchmark.py statistical --run-dir "$sw_output/validation" --kernel src/user_kalman_kernel.py
+SW_BTC_AGENT_ASSET_DIR=/path/to/pinned-assets python3 -I -B code/211_btc_validation_benchmark.py agent --run-dir "$sw_output/validation"
+python3 -I -B code/211_btc_validation_benchmark.py score --run-dir "$sw_output/validation"
+```
+
+The local LLM runner expects the pinned [SmolLM3 GGUF revision](https://huggingface.co/ggml-org/SmolLM3-3B-GGUF/tree/4965cb60b150737b68a0408c36aeefb65078f894) and the [llama.cpp b12721](https://github.com/ggml-org/llama.cpp/releases/tag/b12721) macOS arm64 archive. It verifies the original weights, archive, executable and chat-template digests before running isolated prompts over local Metal. Per-row packets and raw responses remain in the run directory. The repository contains the experiment settings and aggregate verification evidence.
 
 ## Polymarket execution development
 

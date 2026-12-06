@@ -1,0 +1,39 @@
+{
+  "experiment_id": "E01_static_reference_v1",
+  "specification_status": "candidate_for_student_review_not_preregistered",
+  "research_role": "Static prediction reference for later matched-feature rolling and Kalman comparisons",
+  "study_title": "Quant Finance: Kalman Filter and Time series based Price-Volume Model",
+  "split_config": "configs/btc_time_split_v1.json",
+  "fit_block": "train",
+  "evaluation_block": "validation",
+  "models": ["zero_return", "training_mean", "static_ols"],
+  "features": ["return_oc", "range_pct", "close_location", "momentum_3d", "volatility_5d", "volume_surprise_5d"],
+  "target": "label_next_oc",
+  "target_definition": "BTCUSDT next UTC day's close/open minus one; decimal return",
+  "factor_set": {
+    "id": "BTC_PV6_v1",
+    "origin": "AI-assisted development definitions for student review",
+    "authentic_original_kalman_factors": false,
+    "frozen_final_factor_selection": false
+  },
+  "market": {"venue": "Binance", "symbol": "BTCUSDT", "product": "spot", "bar_timezone": "UTC", "frequency": "1d"},
+  "estimation": "One training-only OLS fit with intercept; fixed coefficients throughout validation; no hyperparameter search",
+  "preprocessing": "Reuse existing TRAIN-standardized feature values; do not refit scaling on validation",
+  "primary_metric": "mse",
+  "secondary_metrics": ["mae", "rmse", "mse_skill_vs_training_mean"],
+  "paired_loss_definition": "OLS squared prediction error minus benchmark squared prediction error on the same date; negative favors OLS",
+  "coefficient_units": "Decimal predicted return per training-standard-deviation increase in the feature, holding other features fixed",
+  "statistical_inference": "Not specified or performed in E01; retain paired daily losses for a later student-specified dependence-aware analysis",
+  "test_used": false,
+  "trading_returns_computed": false,
+  "source_attribution": "Binance Vision",
+  "data_license": "CC BY-NC-SA 4.0 and associated Binance Vision dataset terms",
+  "data_terms_url": "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md",
+  "limitations": [
+    "Retrospective validation results; inspected historical data are not pristine prospective evidence",
+    "Data-release latency and executable next-open fills are not established",
+    "15 quality warnings across 11 historical dates remain for source review",
+    "This configuration is saved before the run, not externally timestamped preregistration"
+  ],
+  "code_assistance": "AI-assisted implementation; student review, interpretation and disclosure required"
+}
