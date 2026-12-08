@@ -52,6 +52,18 @@ The output `paper_results.json` reports the 104-week main benchmark, the DeepSee
 
 All four rows use the same 104 development weeks. The draft and archived replay give the full table, paired errors and DeepSeek coverage.
 
+### Chronological split sensitivity
+
+Three calendar cutoffs re-estimate the feature scaler and statistical models from the labels available at the respective starting time. The common comparison scores each fit on the same 52 target weeks of 2024. The report also shows each fit's full eligible development period and paired loss differences against fixed and expanding OLS.
+
+```bash
+python -I -B code/226_btc_weekly_split_sensitivity.py \
+  --weekly-csv runs/paper/weekly.csv \
+  --output runs/paper/split_sensitivity.json
+```
+
+The inputs come from the archived development replay above. The statistical analysis uses the [recorded split specification](configs/btc_weekly_split_sensitivity_v1.json) and the original weekly forecast methods. The five LLM comparisons remain in the original development benchmark. [Aggregate results](evidence/restart_20261009/btc_weekly_time_split_robustness_20261209/statistical.json)
+
 ### Generate fresh model forecasts
 
 The reference inference configuration uses Apple Silicon with Metal, five pinned GGUF checkpoints and [llama.cpp b12721 for macOS arm64](https://github.com/ggml-org/llama.cpp/releases/download/b12721/llama-b12721-bin-macos-arm64.tar.gz). Download the listed files at their pinned revisions. Put the five GGUFs in one directory and leave the engine archive compressed.

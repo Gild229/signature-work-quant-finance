@@ -1,0 +1,26 @@
+{
+  "specification": "btc_weekly_development_split_sensitivity_v1",
+  "recorded_before_alternative_scoring_utc": "2026-12-08T17:10:37.697952+00:00",
+  "source_protocol": "btc_weekly_development_v1.json",
+  "source_weekly_sha256": "115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be",
+  "evaluation": "Retrospective development. Fit statistics at each initial cutoff and compare the same 52 calendar target weeks across calibration dates.",
+  "cutoff_choices": "Original cutoff and the first UTC Mondays of 2023 H2 and 2024. These are calendar choices, not selected using alternative forecast scores.",
+  "split_first_target_weeks_utc": [
+    "2023-01-02",
+    "2023-07-03",
+    "2024-01-01"
+  ],
+  "last_target_week_utc": "2024-12-23",
+  "common_first_target_week_utc": "2024-01-01",
+  "expected_common_weeks": 52,
+  "statistical_methods": [
+    "zero",
+    "training_mean",
+    "expanding_mean",
+    "fixed_ols",
+    "expanding_ols",
+    "online_kalman"
+  ],
+  "interval_scope": "Original four-week circular block resampling settings. Intervals are descriptive and unadjusted across these overlapping sensitivity fits.",
+  "scope_limit": "Statistical forecasting sensitivity only. No language-model inference, reserved outcomes or trading evaluation."
+}
