@@ -73,6 +73,8 @@ python run_benchmark.py infer --run-dir runs/fresh \
 
 For a fresh market download, omit `--processed-dir`. Omit `--ablations` to run just the five main models and the DeepSeek order diagnostic. The runner verifies asset hashes and writes `metrics.csv`, `summary.json`, the independent audit and the actual model logs under the chosen run directory. The archived replay is the reference for reproducing the exact numbers in the draft. Fresh inference is separately recorded.
 
+Submission verification rebuilt the 84 public monthly inputs and reproduced both draft tables from a clean checkout. A fresh Apple Silicon inference run matched 931 of 936 archived status-and-prediction records. All five differences came from DeepSeek configurations. [Verification details](results/README.md)
+
 ### Reproduce the weekly strategy prototype
 
 The two proposed strategies map a weighted combination of the common features to long or flat targets. These outputs are signals and holding periods. The prototype has no order execution or fee-adjusted performance.
