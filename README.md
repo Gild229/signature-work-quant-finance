@@ -1,6 +1,6 @@
 # Quant Finance: Kalman Filter and Time series based Price-Volume Model
 
-Yanzhen Liu · Duke Kunshan University Signature Work
+Yanzhen Liu · Duke Kunshan University 
 
 This repository reproduces the first-draft experiments on Binance BTCUSDT spot. Each method predicts the next complete UTC week's Monday-open to Sunday-close return. The completed retrospective development benchmark uses 257 initial training weeks and 104 validation weeks starting 2 January 2023 through 23 December 2024. The 90-week formal historical evaluation has a locked protocol and remains pending.
 
