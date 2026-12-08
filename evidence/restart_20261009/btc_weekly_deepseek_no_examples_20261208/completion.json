@@ -1,0 +1,157 @@
+{
+  "stage": "Retrospective DeepSeek no-example development ablation",
+  "changed_prompt_field": "training_examples set to []",
+  "system_prompt_unchanged": true,
+  "model_id": "deepseek_r1_distill_qwen_1_5b",
+  "model_revision": "3cb4d15544a2a5e07439592b9a0965b6445fbd34",
+  "base_sha256": "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78",
+  "profile_sha256": "e02a5b52578c7022bc0e6987f0bd5e3a103b8289817b7a6e50793d1895f4cee6",
+  "runtime_sha256": "926be28656abdb0f8225dd788b2de7a0e3dd05005bd04708a6f2f47fe9cd3148",
+  "code_sha256": "07a54cc9b99f200f46290f04903c049ed66dd44a49d88ce7fe03a19b56dd765e",
+  "calls_sha256": "b909a6418e6576098844a28ed6dafca6eec4e79cc19f37e29155267c81d99977",
+  "attempted": 104,
+  "status_counts": {
+    "invalid_response": 45,
+    "ok": 59
+  },
+  "common_weeks": 59,
+  "unique_no_example_outputs": 11,
+  "no_example_output_histogram_bps": {
+    "-1224": 2,
+    "-161": 1,
+    "-100": 1,
+    "0": 8,
+    "10000": 1,
+    "12000": 30,
+    "12345": 4,
+    "123456": 7,
+    "12390786": 1,
+    "123456789": 3,
+    "129154239": 1
+  },
+  "number_equal_to_original_demo_value": 0,
+  "changed_vs_original_few_shot_weeks": 59,
+  "metrics_common": {
+    "deepseek_few_shot": {
+      "n": 59,
+      "rmse_bp": 755.0662839073673,
+      "mae_bp": 575.1088724534061,
+      "r2_vs_matched_reference": -0.01956864202780273,
+      "mean_paired_mse_difference_bp_squared": 10942.445067385423,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "deepseek_reversed_examples": {
+      "n": 59,
+      "rmse_bp": 764.2818525978972,
+      "mae_bp": 635.0343178297417,
+      "r2_vs_matched_reference": -0.04460814775319255,
+      "mean_paired_mse_difference_bp_squared": 24944.102184178388,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "zero": {
+      "n": 59,
+      "rmse_bp": 756.5184718668287,
+      "mae_bp": 566.074473454511,
+      "r2_vs_matched_reference": -0.023494202289353838,
+      "mean_paired_mse_difference_bp_squared": 13137.550249426457,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "training_mean": {
+      "n": 59,
+      "rmse_bp": 747.7851616783363,
+      "mae_bp": 571.8979463242548,
+      "r2_vs_matched_reference": 0.0,
+      "mean_paired_mse_difference_bp_squared": 0.0,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "expanding_mean": {
+      "n": 59,
+      "rmse_bp": 748.2893044734889,
+      "mae_bp": 576.7987118238491,
+      "r2_vs_matched_reference": -0.0013488171812634508,
+      "mean_paired_mse_difference_bp_squared": 754.2351631223332,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "fixed_ols": {
+      "n": 59,
+      "rmse_bp": 741.2361843568681,
+      "mae_bp": 568.0555026866833,
+      "r2_vs_matched_reference": 0.01743896571323489,
+      "mean_paired_mse_difference_bp_squared": -9751.5670263665,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "online_kalman": {
+      "n": 59,
+      "rmse_bp": 820.853925850516,
+      "mae_bp": 653.9724742328366,
+      "r2_vs_matched_reference": -0.20497510064460922,
+      "mean_paired_mse_difference_bp_squared": 114618.51955790896,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "deepseek_no_examples": {
+      "n": 59,
+      "rmse_bp": 32562609.76474337,
+      "mae_bp": 8698278.668606106,
+      "r2_vs_matched_reference": -1896202533.9561608,
+      "mean_paired_mse_difference_bp_squared": 1060323554131777.5,
+      "paired_block_95_interval_bp_squared": null
+    }
+  },
+  "no_examples_vs_comparators": {
+    "deepseek_few_shot": {
+      "n": 59,
+      "rmse_bp": 32562609.76474337,
+      "mae_bp": 8698278.668606106,
+      "r2_vs_matched_reference": -1859808605.1031022,
+      "mean_paired_mse_difference_bp_squared": 1060323554120835.1,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "fixed_ols": {
+      "n": 59,
+      "rmse_bp": 32562609.76474337,
+      "mae_bp": 8698278.668606106,
+      "r2_vs_matched_reference": -1929857248.3591733,
+      "mean_paired_mse_difference_bp_squared": 1060323554141529.2,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "online_kalman": {
+      "n": 59,
+      "rmse_bp": 32562609.76474337,
+      "mae_bp": 8698278.668606106,
+      "r2_vs_matched_reference": -1573644577.9973378,
+      "mean_paired_mse_difference_bp_squared": 1060323554017159.0,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "expanding_mean": {
+      "n": 59,
+      "rmse_bp": 32562609.76474337,
+      "mae_bp": 8698278.668606106,
+      "r2_vs_matched_reference": -1893648348.5270474,
+      "mean_paired_mse_difference_bp_squared": 1060323554131023.1,
+      "paired_block_95_interval_bp_squared": null
+    }
+  },
+  "formal_holdout_opened": false,
+  "recorded_at_utc": "2026-12-07T21:07:22.058600+00:00",
+  "first_and_last_week_starts_utc": [
+    "2023-01-02",
+    "2024-12-23"
+  ],
+  "validation_checks": {
+    "requests_independently_verified_only_training_examples_changed": 104,
+    "raw_reply_checksums_independently_verified": 104,
+    "rmse_and_mae_independently_reconciled": true,
+    "unclipped_valid_values_above_10000_bps": 46,
+    "invalid_response_reasons": {
+      "A simple spot return cannot be below -10000 basis points": 45
+    },
+    "matched_subset_gap_policy": "Intervals withheld on nonconsecutive common weeks."
+  },
+  "original_main_benchmark_n": 104,
+  "limits": [
+    "Diagnostic selected after observing development-set example-order sensitivity.",
+    "The original system prompt mentions examples and was kept verbatim with an empty example list.",
+    "Common-support errors apply to the 59 successful output weeks, and 45 weeks remain unscored for the no-example arm.",
+    "No strategy returns, orders, paid APIs, new market downloads or formal holdout access."
+  ]
+}

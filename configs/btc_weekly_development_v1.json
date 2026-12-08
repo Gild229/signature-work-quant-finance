@@ -1,0 +1,27 @@
+{
+  "run_family": "btc_weekly_development_v1",
+  "market": "Binance BTCUSDT spot",
+  "data_start_utc": "2018-01-01",
+  "data_end_utc": "2024-12-31",
+  "first_validation_week": "2023-01-02",
+  "last_validation_week": "2024-12-23",
+  "reserved_start_utc": "2025-01-01",
+  "target": "Next UTC Monday open to Sunday close simple return",
+  "feature_cutoff": "Sunday 23:55 UTC before the target Monday. Daily input ends with the preceding Saturday bar.",
+  "label_timing": "Use label end strictly earlier than the forecast cutoff. Historical bar-end timing is a proxy for availability.",
+  "kalman_process_to_observation_ratio_per_week": 0.0125,
+  "example_count": 8,
+  "example_selection": "Equally spaced row indices over eligible weekly training rows. Selection does not use label values.",
+  "primary_loss": "squared_error",
+  "paired_reference": "training_mean",
+  "development_interval": {"block_weeks": 4, "draws": 4000, "seed": 20261208},
+  "model_ids": [
+    "smollm3_few_shot",
+    "deepseek_r1_distill_qwen_1_5b",
+    "qwen2_5_1_5b_instruct",
+    "smollm2_1_7b_instruct",
+    "phi_3_mini_4k_instruct"
+  ],
+  "example_order_diagnostic": "Reverse the same training examples for the DeepSeek checkpoint on the same validation rows; do not use this diagnostic to select a reported winner.",
+  "scope": "Development-only, no holdout, prospective forecast or strategy P&L."
+}

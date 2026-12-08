@@ -1,27 +1,17 @@
-"""AI-assisted data-ingestion example for student review.
-
-Downloads real Binance spot bars. It does not train a model or backtest a strategy.
-Data attribution: Binance Vision; dataset terms apply (CC BY-NC-SA 4.0).
-"""
+"""Monthly Binance Vision BTCUSDT spot archive ingestion helpers."""
 
 import calendar
 import csv
-import hashlib
 import io
-import json
 import math
 import ssl
-import zipfile
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from urllib.request import Request, urlopen
 
 import certifi
 
 
 SYMBOL = "BTCUSDT"
-MONTH = "2026-10"  # Development sample, not an independent evaluation period.
-ROOT = Path(__file__).resolve().parent
 TERMS = "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md"
 
 
@@ -82,60 +72,3 @@ def parse_bars(csv_text, month):
     if len(output) != expected_days:
         raise ValueError(f"Expected {expected_days} daily bars; received {len(output)}")
     return output, unit
-
-
-def main():
-    name = f"{SYMBOL}-1d-{MONTH}"
-    url = f"https://data.binance.vision/data/spot/monthly/klines/{SYMBOL}/1d/{name}.zip"
-    checksum_bytes = fetch(url + ".CHECKSUM")
-    checksum_parts = checksum_bytes.decode("utf-8").strip().split()
-    if len(checksum_parts) != 2 or checksum_parts[1].lstrip("*") != name + ".zip":
-        raise ValueError("Checksum file does not identify the requested archive")
-    archive_bytes = fetch(url)
-    actual_hash = hashlib.sha256(archive_bytes).hexdigest()
-    if actual_hash.lower() != checksum_parts[0].lower():
-        raise ValueError("Archive does not match the publisher's SHA-256")
-
-    raw = ROOT / "data" / "raw" / "binance"
-    save_unchanged(raw / (name + ".zip"), archive_bytes)
-    save_unchanged(raw / (name + ".zip.CHECKSUM"), checksum_bytes)
-    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
-        if archive.namelist() != [name + ".csv"]:
-            raise ValueError("Unexpected files in ZIP archive")
-        source_csv = archive.read(name + ".csv")
-    save_unchanged(raw / (name + ".csv"), source_csv)
-    bars, timestamp_unit = parse_bars(source_csv.decode("utf-8-sig"), MONTH)
-
-    buffer = io.StringIO(newline="")
-    writer = csv.DictWriter(buffer, fieldnames=list(bars[0]))
-    writer.writeheader()
-    writer.writerows(bars)
-    output = ROOT / "data" / "processed" / (name + ".csv")
-    save_unchanged(output, buffer.getvalue().encode("utf-8"))
-
-    manifest = {
-        "downloaded_at_utc": datetime.now(timezone.utc).isoformat(),
-        "source_url": url, "sha256": actual_hash, "rows": len(bars),
-        "first_date": bars[0]["date"], "last_date": bars[-1]["date"],
-        "source_timestamp_unit": timestamp_unit, "bar_timezone": "UTC",
-        "zero_volume_rows": sum(float(b["volume_btc"]) == 0 for b in bars),
-        "terms_url": TERMS, "attribution": "Binance Vision",
-        "license": "CC BY-NC-SA 4.0 and Binance Vision dataset terms",
-        "use": "data ingestion and development; no model or strategy result",
-        "code_assistance": "AI-assisted; student review pending",
-    }
-    manifest_path = raw / (name + ".manifest.json")
-    if manifest_path.exists():
-        previous = json.loads(manifest_path.read_text(encoding="utf-8"))
-        for key in ("source_url", "sha256", "rows", "first_date", "last_date", "source_timestamp_unit"):
-            if previous.get(key) != manifest[key]:
-                raise ValueError(f"Existing manifest disagrees with the data: {key}")
-    else:
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"Real market data: {len(bars)} daily bars, {bars[0]['date']} to {bars[-1]['date']} (UTC)")
-    print(f"Source checksum, timestamps and basic OHLCV checks passed.\nSaved: {output}")
-    print("Data ingestion only. No model training, backtest or strategy-return result.")
-
-
-if __name__ == "__main__":
-    main()

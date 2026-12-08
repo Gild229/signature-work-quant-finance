@@ -1,0 +1,1277 @@
+{
+  "recorded_at_utc": "2026-12-07T20:53:14.410616+00:00",
+  "local_date": "2026-12-08",
+  "stage": "First BTCUSDT weekly retrospective development benchmark and separate Agent rule replay",
+  "scope": {
+    "run_family": "btc_weekly_development_v1",
+    "market": "Binance BTCUSDT spot",
+    "data_start_utc": "2018-01-01",
+    "data_end_utc": "2024-12-31",
+    "first_validation_week": "2023-01-02",
+    "last_validation_week": "2024-12-23",
+    "reserved_start_utc": "2025-01-01",
+    "target": "Next UTC Monday open to Sunday close simple return",
+    "feature_cutoff": "Sunday 23:55 UTC before the target Monday. Daily input ends with the preceding Saturday bar.",
+    "label_timing": "Use label end strictly earlier than the forecast cutoff. Historical bar-end timing is a proxy for availability.",
+    "kalman_process_to_observation_ratio_per_week": 0.0125,
+    "example_count": 8,
+    "example_selection": "Equally spaced row indices over eligible weekly training rows. Selection does not use label values.",
+    "primary_loss": "squared_error",
+    "paired_reference": "training_mean",
+    "development_interval": {
+      "block_weeks": 4,
+      "draws": 4000,
+      "seed": 20261208
+    },
+    "model_ids": [
+      "smollm3_few_shot",
+      "deepseek_r1_distill_qwen_1_5b",
+      "qwen2_5_1_5b_instruct",
+      "smollm2_1_7b_instruct",
+      "phi_3_mini_4k_instruct"
+    ],
+    "example_order_diagnostic": "Reverse the same training examples for the DeepSeek checkpoint on the same validation rows; do not use this diagnostic to select a reported winner.",
+    "scope": "Development-only, no holdout, prospective forecast or strategy P&L."
+  },
+  "data": {
+    "start_date_utc": "2018-01-01",
+    "end_date_utc": "2024-12-31",
+    "daily_bars": 2557,
+    "weekly_rows": 362,
+    "warmup_weeks_excluded": 3,
+    "first_target_week_start_utc": "2018-01-22",
+    "last_target_week_start_utc": "2024-12-23",
+    "output_sha256": "115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be"
+  },
+  "source_processed_months": [
+    {
+      "path": "BTCUSDT-1d-2018-01.csv",
+      "sha256": "03843f375727b3391964d26a4f76d90b254746d2f2c39c23da0b6dae0e3e9a36",
+      "daily_bars": 31,
+      "start_date_utc": "2018-01-01",
+      "end_date_utc": "2018-01-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-02.csv",
+      "sha256": "1140ff08698ad15f9493d33f002e10d2263fbfdd2d77a9212ed3de6acc12a9be",
+      "daily_bars": 28,
+      "start_date_utc": "2018-02-01",
+      "end_date_utc": "2018-02-28"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-03.csv",
+      "sha256": "ea7e1d5d1b707bc422e4f3decc8c4e97fc40aef307d36bca51226f393393466d",
+      "daily_bars": 31,
+      "start_date_utc": "2018-03-01",
+      "end_date_utc": "2018-03-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-04.csv",
+      "sha256": "996adad994dbae5b96a37153b6630a0df314c57349ca6238790fbdd75df44586",
+      "daily_bars": 30,
+      "start_date_utc": "2018-04-01",
+      "end_date_utc": "2018-04-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-05.csv",
+      "sha256": "d3d50f08e1eeaecaa1b55dfce9b4b89954940fbcf125f3a4605b426d95e21ae7",
+      "daily_bars": 31,
+      "start_date_utc": "2018-05-01",
+      "end_date_utc": "2018-05-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-06.csv",
+      "sha256": "6b75d42d44fbdf4d469b867bb58cf86b5c7653bedc0c0890dffb28d1a25ecb85",
+      "daily_bars": 30,
+      "start_date_utc": "2018-06-01",
+      "end_date_utc": "2018-06-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-07.csv",
+      "sha256": "4c6728dac72b4e2689b079e2c66d5840559591398ea3b53ef3ec54c35956d43b",
+      "daily_bars": 31,
+      "start_date_utc": "2018-07-01",
+      "end_date_utc": "2018-07-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-08.csv",
+      "sha256": "f72d8853aaa7b610266e81ed0872d1a638eefc4ffd8e9b4904fbd4cda93d7c09",
+      "daily_bars": 31,
+      "start_date_utc": "2018-08-01",
+      "end_date_utc": "2018-08-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-09.csv",
+      "sha256": "f174d21e536fe6e855e8a131576ac908ad3c4212412f7352453c581ee74c6f9c",
+      "daily_bars": 30,
+      "start_date_utc": "2018-09-01",
+      "end_date_utc": "2018-09-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-10.csv",
+      "sha256": "1fb0d3beaddb350157ffc680a57ab4e6038c9e235348b63fedc882cf7c6aff2d",
+      "daily_bars": 31,
+      "start_date_utc": "2018-10-01",
+      "end_date_utc": "2018-10-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-11.csv",
+      "sha256": "bc2415a73a7aa2d77c690e818a958e38266357ad0d32d56d8af1242981500bbd",
+      "daily_bars": 30,
+      "start_date_utc": "2018-11-01",
+      "end_date_utc": "2018-11-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2018-12.csv",
+      "sha256": "2b4a8a416cd39f0ca9c13d4c5305aa18d245103692b582bfaf91bd4e843798d7",
+      "daily_bars": 31,
+      "start_date_utc": "2018-12-01",
+      "end_date_utc": "2018-12-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-01.csv",
+      "sha256": "eb037ae1b4ca10c4144fdd3239da619f4adea534a92a010f448cd16476e64383",
+      "daily_bars": 31,
+      "start_date_utc": "2019-01-01",
+      "end_date_utc": "2019-01-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-02.csv",
+      "sha256": "1649af5027fce6255ce9cb8f4ae274f17cd3ab968dd2bae6015b069ff16f4b6b",
+      "daily_bars": 28,
+      "start_date_utc": "2019-02-01",
+      "end_date_utc": "2019-02-28"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-03.csv",
+      "sha256": "c2f92a639bde037e584a2b135cf0dcf88b6483cce259eb05d4731c3256d48c9a",
+      "daily_bars": 31,
+      "start_date_utc": "2019-03-01",
+      "end_date_utc": "2019-03-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-04.csv",
+      "sha256": "8d86f29c20f8556adb5e40c424c761fe5ef7336127bfada759e6491bcf471065",
+      "daily_bars": 30,
+      "start_date_utc": "2019-04-01",
+      "end_date_utc": "2019-04-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-05.csv",
+      "sha256": "1e5e0c7b276e389413d5064dfd102ccfe2778863a1cc528917302643ee1611e8",
+      "daily_bars": 31,
+      "start_date_utc": "2019-05-01",
+      "end_date_utc": "2019-05-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-06.csv",
+      "sha256": "bb043a0687885c88b5b57bb32d62ddd271e84bc1a8674ed88f1d8224896d0948",
+      "daily_bars": 30,
+      "start_date_utc": "2019-06-01",
+      "end_date_utc": "2019-06-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-07.csv",
+      "sha256": "d2dec480148bb5bc1a3cfb2aeec317384e7ff17678cb22a95264371aeff660af",
+      "daily_bars": 31,
+      "start_date_utc": "2019-07-01",
+      "end_date_utc": "2019-07-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-08.csv",
+      "sha256": "ea9e58eab751218c2b3caeba5ba7aad6e54d5eafdfd2df390703a416af90f2e5",
+      "daily_bars": 31,
+      "start_date_utc": "2019-08-01",
+      "end_date_utc": "2019-08-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-09.csv",
+      "sha256": "a455ff0d59c6164ebca6fcc56e814da8bc412aab70a644f34f7e54226d7caf86",
+      "daily_bars": 30,
+      "start_date_utc": "2019-09-01",
+      "end_date_utc": "2019-09-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-10.csv",
+      "sha256": "2f2425e2a3ebe1dad1da97335033813a298e44233c52cab47a5f530c0c5a35ba",
+      "daily_bars": 31,
+      "start_date_utc": "2019-10-01",
+      "end_date_utc": "2019-10-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-11.csv",
+      "sha256": "ed2d50d7b19860a148c34db042d31381de1c34a682002e0f4f94a76e8195f3e9",
+      "daily_bars": 30,
+      "start_date_utc": "2019-11-01",
+      "end_date_utc": "2019-11-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2019-12.csv",
+      "sha256": "aa2ce8617fb1041cdc5b1bf7ba209f40d1ed288fee0270a4dea009ab60f25b17",
+      "daily_bars": 31,
+      "start_date_utc": "2019-12-01",
+      "end_date_utc": "2019-12-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-01.csv",
+      "sha256": "7a74a1e7a568872433db4cf6866c840e814619d9d151bdc1dd6f0dcab6e0ee59",
+      "daily_bars": 31,
+      "start_date_utc": "2020-01-01",
+      "end_date_utc": "2020-01-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-02.csv",
+      "sha256": "19b595e49aa28bf0c98bfc1bb7fbf95fcf2ef17ad7f7734f23743e2f1eab817f",
+      "daily_bars": 29,
+      "start_date_utc": "2020-02-01",
+      "end_date_utc": "2020-02-29"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-03.csv",
+      "sha256": "87e1c475bc705188460a37bcfcfa32dd178a6190d776624b913bc489595c3dc8",
+      "daily_bars": 31,
+      "start_date_utc": "2020-03-01",
+      "end_date_utc": "2020-03-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-04.csv",
+      "sha256": "bfc7fd1b1ee72972d096d573ae1f63da176cf8df4b469ea4f83337e187981df0",
+      "daily_bars": 30,
+      "start_date_utc": "2020-04-01",
+      "end_date_utc": "2020-04-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-05.csv",
+      "sha256": "34b8509ff800f327e48ede9060d4b7f904b5435dc3473ed187fa1d71a7b982ee",
+      "daily_bars": 31,
+      "start_date_utc": "2020-05-01",
+      "end_date_utc": "2020-05-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-06.csv",
+      "sha256": "c4709780313510539a48de53610898275663d65d7d9ed4869dd5d76b4a6e929a",
+      "daily_bars": 30,
+      "start_date_utc": "2020-06-01",
+      "end_date_utc": "2020-06-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-07.csv",
+      "sha256": "d53cfe203b40849a4a5170f0d95d416a79829ffb767c5bdd6f39815f06ebd341",
+      "daily_bars": 31,
+      "start_date_utc": "2020-07-01",
+      "end_date_utc": "2020-07-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-08.csv",
+      "sha256": "d2ecae1ba6f3c08572345fe26a066858b6d22180035a526e4fcf3a944a5c596b",
+      "daily_bars": 31,
+      "start_date_utc": "2020-08-01",
+      "end_date_utc": "2020-08-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-09.csv",
+      "sha256": "9b858f99fd0bff1a1ded20a01829539631995886927d984a3ff2ea2907167969",
+      "daily_bars": 30,
+      "start_date_utc": "2020-09-01",
+      "end_date_utc": "2020-09-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-10.csv",
+      "sha256": "4b43b79fdd05cce2e001df91c8799512ffb5224ee55f0a60c1034e377c1643ae",
+      "daily_bars": 31,
+      "start_date_utc": "2020-10-01",
+      "end_date_utc": "2020-10-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-11.csv",
+      "sha256": "b01762fd267e429861629cd659f64aa27130eadb7066ce1b85695f25964e8469",
+      "daily_bars": 30,
+      "start_date_utc": "2020-11-01",
+      "end_date_utc": "2020-11-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2020-12.csv",
+      "sha256": "41bf9d91672666c9309d164ca356b28c3ea5364a158c93803f7d3bdb14e34169",
+      "daily_bars": 31,
+      "start_date_utc": "2020-12-01",
+      "end_date_utc": "2020-12-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-01.csv",
+      "sha256": "4efead58ca90047f0152fe13c89a9aa2299b9cbd9f788f3898d8b16de0690788",
+      "daily_bars": 31,
+      "start_date_utc": "2021-01-01",
+      "end_date_utc": "2021-01-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-02.csv",
+      "sha256": "a6e3fae1fe4460eb2dad02ba9342a7dfcd1ae42db79911d2540a9ab7a09e4e57",
+      "daily_bars": 28,
+      "start_date_utc": "2021-02-01",
+      "end_date_utc": "2021-02-28"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-03.csv",
+      "sha256": "dc7d28ecfcd5151654e3cc81d133eab60f5d17d223b8bc4113a313673bcbdee1",
+      "daily_bars": 31,
+      "start_date_utc": "2021-03-01",
+      "end_date_utc": "2021-03-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-04.csv",
+      "sha256": "87940830418bce648a67aaa4c23e6a774882e21cba8fdc0648fad080ed9010b1",
+      "daily_bars": 30,
+      "start_date_utc": "2021-04-01",
+      "end_date_utc": "2021-04-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-05.csv",
+      "sha256": "141dc7cc18a3fea5b9799c221d479a2ac5e85f05557f6acbef04bc9b0bd12bdc",
+      "daily_bars": 31,
+      "start_date_utc": "2021-05-01",
+      "end_date_utc": "2021-05-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-06.csv",
+      "sha256": "7c54f10df53a94532f0785bd71f2eb16bb6e800b4075b2fe808ff5c1e6607918",
+      "daily_bars": 30,
+      "start_date_utc": "2021-06-01",
+      "end_date_utc": "2021-06-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-07.csv",
+      "sha256": "aef1f1905447ef0ef69a6aea8b9cadb109a1026de7b706313b781b52de4461fb",
+      "daily_bars": 31,
+      "start_date_utc": "2021-07-01",
+      "end_date_utc": "2021-07-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-08.csv",
+      "sha256": "50988c62e312130373628431700679387c35a9121225449e4814248dc7748a7c",
+      "daily_bars": 31,
+      "start_date_utc": "2021-08-01",
+      "end_date_utc": "2021-08-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-09.csv",
+      "sha256": "3faf525476d90da53f86a90554ffa250fa25093d2eca3c50abed709a8f14b98b",
+      "daily_bars": 30,
+      "start_date_utc": "2021-09-01",
+      "end_date_utc": "2021-09-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-10.csv",
+      "sha256": "27a27866b8d3bb37378e85b3171f2826785c1f4b66577707fabd1db84eb41bbf",
+      "daily_bars": 31,
+      "start_date_utc": "2021-10-01",
+      "end_date_utc": "2021-10-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-11.csv",
+      "sha256": "32780e8905f3eb22bb564b7543dc812b476e6ad367754800c0b42c2e09e20f25",
+      "daily_bars": 30,
+      "start_date_utc": "2021-11-01",
+      "end_date_utc": "2021-11-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2021-12.csv",
+      "sha256": "9d2fead671ccb81dc1f1999b7a50d8412eaaa90f3d0e8b65f3b400446418000b",
+      "daily_bars": 31,
+      "start_date_utc": "2021-12-01",
+      "end_date_utc": "2021-12-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-01.csv",
+      "sha256": "b3f7046fd2b766212614ee2f78d62d654704fb3402b1eae88aa71d9376891518",
+      "daily_bars": 31,
+      "start_date_utc": "2022-01-01",
+      "end_date_utc": "2022-01-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-02.csv",
+      "sha256": "fc69e6faff65c4e1a44e914f75172a913782428d6ce67118f4f9e7aa834bbd40",
+      "daily_bars": 28,
+      "start_date_utc": "2022-02-01",
+      "end_date_utc": "2022-02-28"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-03.csv",
+      "sha256": "966e0d5d652483c77ced4084fba1811c53f7f33dcb85d3f988c6ebdab5ac154b",
+      "daily_bars": 31,
+      "start_date_utc": "2022-03-01",
+      "end_date_utc": "2022-03-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-04.csv",
+      "sha256": "2b7d7deaba597a9ce3cfdb6f217a571f57c524a1b719bcaac56b8f1b21fa53f3",
+      "daily_bars": 30,
+      "start_date_utc": "2022-04-01",
+      "end_date_utc": "2022-04-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-05.csv",
+      "sha256": "c4b96403a1ff1801a0713f817258fce09eff616cb9c7a0e72e951ddac2ed58fa",
+      "daily_bars": 31,
+      "start_date_utc": "2022-05-01",
+      "end_date_utc": "2022-05-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-06.csv",
+      "sha256": "e23bb61127fee6c05a69805bdf231fa54a8e9c86f0443cec52197a7601f96dce",
+      "daily_bars": 30,
+      "start_date_utc": "2022-06-01",
+      "end_date_utc": "2022-06-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-07.csv",
+      "sha256": "1c669abd0dada41596134095aa962a167b6240ba88d0e9ceb195134e6035c073",
+      "daily_bars": 31,
+      "start_date_utc": "2022-07-01",
+      "end_date_utc": "2022-07-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-08.csv",
+      "sha256": "9bbe368959f8e6d4e88830c5a03e8536bb15a621876b975fdc02e1d980b331b0",
+      "daily_bars": 31,
+      "start_date_utc": "2022-08-01",
+      "end_date_utc": "2022-08-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-09.csv",
+      "sha256": "63b39d9c886b29b28562494b0f36c9b78a7b976c211bf77a10f36438e1210183",
+      "daily_bars": 30,
+      "start_date_utc": "2022-09-01",
+      "end_date_utc": "2022-09-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-10.csv",
+      "sha256": "a3fe820f4eba9c776f945c53fa942fbe88434d4ca18f1b8a1eb3a885145c0609",
+      "daily_bars": 31,
+      "start_date_utc": "2022-10-01",
+      "end_date_utc": "2022-10-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-11.csv",
+      "sha256": "d29ca4eb3f9d0c9339b427df4cfd0b941fca53bbfced828c148c0b0a52cde5f6",
+      "daily_bars": 30,
+      "start_date_utc": "2022-11-01",
+      "end_date_utc": "2022-11-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2022-12.csv",
+      "sha256": "cc611665fc39f8285e9fb41ac4dc5db0bc79ca6169d95d11d603d19cb76dfdbb",
+      "daily_bars": 31,
+      "start_date_utc": "2022-12-01",
+      "end_date_utc": "2022-12-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-01.csv",
+      "sha256": "34a67a6b631dc94f271533d675c5f8c88084a18c771cb0ef0d1a772718eeb856",
+      "daily_bars": 31,
+      "start_date_utc": "2023-01-01",
+      "end_date_utc": "2023-01-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-02.csv",
+      "sha256": "7e9baf98d72e3c213886461df42f8849ed7c9374b2b9f04bcf5b96fd13077bf6",
+      "daily_bars": 28,
+      "start_date_utc": "2023-02-01",
+      "end_date_utc": "2023-02-28"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-03.csv",
+      "sha256": "4484d8d45ab39e9e3fec5de8aef7a1734c28fb25ba8e035dcaeeea79987a7f13",
+      "daily_bars": 31,
+      "start_date_utc": "2023-03-01",
+      "end_date_utc": "2023-03-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-04.csv",
+      "sha256": "a7542f91862229fd47180af5e5a55f0b6b55e2e7fe4f251898b2b83913abe807",
+      "daily_bars": 30,
+      "start_date_utc": "2023-04-01",
+      "end_date_utc": "2023-04-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-05.csv",
+      "sha256": "29ce24a2041a4ca5fa31c29a7905fba57a39143d45cfc833747081bc5aaa387f",
+      "daily_bars": 31,
+      "start_date_utc": "2023-05-01",
+      "end_date_utc": "2023-05-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-06.csv",
+      "sha256": "422241386af9065797d751e2ec0106ef88a3f6e3d657a79c7fdca2d630f3cf06",
+      "daily_bars": 30,
+      "start_date_utc": "2023-06-01",
+      "end_date_utc": "2023-06-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-07.csv",
+      "sha256": "0d41a524f9de409c54d1d9dd06ecdd10c55b3261d7fd2e579f321436812c8eec",
+      "daily_bars": 31,
+      "start_date_utc": "2023-07-01",
+      "end_date_utc": "2023-07-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-08.csv",
+      "sha256": "60368c4a3227cbd052ca790f30723a1940a1ff37a693b5dbcacc3d137d414864",
+      "daily_bars": 31,
+      "start_date_utc": "2023-08-01",
+      "end_date_utc": "2023-08-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-09.csv",
+      "sha256": "8d773810cdb5718912f8c4bb89c49268ccf6736b68e1aedc5fe3f73488fe4d12",
+      "daily_bars": 30,
+      "start_date_utc": "2023-09-01",
+      "end_date_utc": "2023-09-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-10.csv",
+      "sha256": "1069fca3e71ef5d6734257558bb28a42289548f3b59d30b6dd46d9763938e74c",
+      "daily_bars": 31,
+      "start_date_utc": "2023-10-01",
+      "end_date_utc": "2023-10-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-11.csv",
+      "sha256": "fc826aa745f0905cedf01882dbadbf88b5c4f5f255fa04ead8a354b2866c9b2a",
+      "daily_bars": 30,
+      "start_date_utc": "2023-11-01",
+      "end_date_utc": "2023-11-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2023-12.csv",
+      "sha256": "e86b9ed94c36d379e7501f822f69817bfb5c310fdfe8ff74678649386e21a09f",
+      "daily_bars": 31,
+      "start_date_utc": "2023-12-01",
+      "end_date_utc": "2023-12-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-01.csv",
+      "sha256": "75267b78c34d1cb0b4808be640e64ab378472298489770b07247fee012e2d1c0",
+      "daily_bars": 31,
+      "start_date_utc": "2024-01-01",
+      "end_date_utc": "2024-01-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-02.csv",
+      "sha256": "35cd51fdf9dfa77c007633833057c1c9dc0ad6b63aa9811f61a6ab0ea704296e",
+      "daily_bars": 29,
+      "start_date_utc": "2024-02-01",
+      "end_date_utc": "2024-02-29"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-03.csv",
+      "sha256": "3db4af2f7f22d4c0bcc3e4cf0f6e91794c7ccb86fad963a33a0e0b0a0768f719",
+      "daily_bars": 31,
+      "start_date_utc": "2024-03-01",
+      "end_date_utc": "2024-03-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-04.csv",
+      "sha256": "6f3518f0bc4b5faf75d790e1ceb3984a011bc79e6bce735ba23dd487eb44338f",
+      "daily_bars": 30,
+      "start_date_utc": "2024-04-01",
+      "end_date_utc": "2024-04-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-05.csv",
+      "sha256": "b356ae193e12683225be9ebf348723895eaf682a58479b18b2b892db426586a4",
+      "daily_bars": 31,
+      "start_date_utc": "2024-05-01",
+      "end_date_utc": "2024-05-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-06.csv",
+      "sha256": "7b3aa000a7381d6724e54ac50b42696e03b7553724eaee7be9018c0d934339a1",
+      "daily_bars": 30,
+      "start_date_utc": "2024-06-01",
+      "end_date_utc": "2024-06-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-07.csv",
+      "sha256": "40270d0953fe4021b2190eba660a062f866a24db256a69357225eae8c375d8a2",
+      "daily_bars": 31,
+      "start_date_utc": "2024-07-01",
+      "end_date_utc": "2024-07-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-08.csv",
+      "sha256": "9e383964a0ed5954d1643d071e4bd76b6bedf9334c0ec154a23a9a010b6bcff7",
+      "daily_bars": 31,
+      "start_date_utc": "2024-08-01",
+      "end_date_utc": "2024-08-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-09.csv",
+      "sha256": "18f8efcd411b64bb1163596ca6c8b5602fc753504ceaf33cbf8ade0247f8e302",
+      "daily_bars": 30,
+      "start_date_utc": "2024-09-01",
+      "end_date_utc": "2024-09-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-10.csv",
+      "sha256": "52f35a31fb13a9404d7ee5a32fddca55c029656e3b2feff32158e14629be28d8",
+      "daily_bars": 31,
+      "start_date_utc": "2024-10-01",
+      "end_date_utc": "2024-10-31"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-11.csv",
+      "sha256": "9237e3fe5d492e9d08e6e8778a57f40fd875c960bb58bbb749d71b5168dea92d",
+      "daily_bars": 30,
+      "start_date_utc": "2024-11-01",
+      "end_date_utc": "2024-11-30"
+    },
+    {
+      "path": "BTCUSDT-1d-2024-12.csv",
+      "sha256": "0aaf76b8c92c352c19bd32bcf2cd320a2262ebf912ce83b3178713b6e08370e0",
+      "daily_bars": 31,
+      "start_date_utc": "2024-12-01",
+      "end_date_utc": "2024-12-31"
+    }
+  ],
+  "source_attribution": "Binance Vision BTCUSDT spot 1d, CC BY-NC-SA 4.0 and Binance dataset terms",
+  "training_weeks": 257,
+  "validation_weeks": 104,
+  "validation_first_and_last_week_starts_utc": [
+    "2023-01-02",
+    "2024-12-23"
+  ],
+  "common_valid_weeks": 104,
+  "llm_forecasts_valid_main": 520,
+  "llm_forecasts_valid_order_diagnostic": 104,
+  "strategy_llm_proposals_valid": 2,
+  "metrics_common": {
+    "zero": {
+      "n": 104,
+      "rmse_bp": 728.2715165795893,
+      "mae_bp": 510.38024028604957,
+      "r2_vs_matched_reference": -0.04096203383884078,
+      "mean_paired_mse_difference_bp_squared": 20870.520057625163,
+      "paired_block_95_interval_bp_squared": [
+        4100.567018658405,
+        38038.30362869886
+      ]
+    },
+    "training_mean": {
+      "n": 104,
+      "rmse_bp": 713.7989085194162,
+      "mae_bp": 510.8763495102777,
+      "r2_vs_matched_reference": 0.0,
+      "mean_paired_mse_difference_bp_squared": 0.0,
+      "paired_block_95_interval_bp_squared": [
+        0.0,
+        0.0
+      ]
+    },
+    "expanding_mean": {
+      "n": 104,
+      "rmse_bp": 712.1143511646314,
+      "mae_bp": 513.3358198382533,
+      "r2_vs_matched_reference": 0.004714407843850021,
+      "mean_paired_mse_difference_bp_squared": -2402.0326688857826,
+      "paired_block_95_interval_bp_squared": [
+        -8429.25588075795,
+        3491.9646650187483
+      ]
+    },
+    "fixed_ols": {
+      "n": 104,
+      "rmse_bp": 722.6096293727933,
+      "mae_bp": 514.289981020289,
+      "r2_vs_matched_reference": -0.02483920322247979,
+      "mean_paired_mse_difference_bp_squared": 12655.79465877576,
+      "paired_block_95_interval_bp_squared": [
+        -5347.022591945963,
+        31301.36253076541
+      ]
+    },
+    "online_kalman": {
+      "n": 104,
+      "rmse_bp": 763.19723948847,
+      "mae_bp": 579.8508288502617,
+      "r2_vs_matched_reference": -0.14319896505248453,
+      "mean_paired_mse_difference_bp_squared": 72961.14455931121,
+      "paired_block_95_interval_bp_squared": [
+        8304.235586236906,
+        130508.73966219912
+      ]
+    },
+    "smollm3_few_shot": {
+      "n": 104,
+      "rmse_bp": 1166.4163312614792,
+      "mae_bp": 902.8109447423412,
+      "r2_vs_matched_reference": -1.6702715230745886,
+      "mean_paired_mse_difference_bp_squared": 851018.1760299784,
+      "paired_block_95_interval_bp_squared": [
+        626978.6613186992,
+        1071910.9358599265
+      ]
+    },
+    "deepseek_r1_distill_qwen_1_5b": {
+      "n": 104,
+      "rmse_bp": 725.1770803372133,
+      "mae_bp": 519.554711289756,
+      "r2_vs_matched_reference": -0.032134701921073594,
+      "mean_paired_mse_difference_bp_squared": 16372.91604289525,
+      "paired_block_95_interval_bp_squared": [
+        4966.1005074425875,
+        30018.475792278845
+      ]
+    },
+    "qwen2_5_1_5b_instruct": {
+      "n": 104,
+      "rmse_bp": 778.828700024609,
+      "mae_bp": 545.9199606024852,
+      "r2_vs_matched_reference": -0.19050749779852816,
+      "mean_paired_mse_difference_bp_squared": 97065.26217851261,
+      "paired_block_95_interval_bp_squared": [
+        43655.90764080408,
+        158193.4819124516
+      ]
+    },
+    "smollm2_1_7b_instruct": {
+      "n": 104,
+      "rmse_bp": 711.7150373794641,
+      "mae_bp": 562.8885735942708,
+      "r2_vs_matched_reference": 0.005830295560192766,
+      "mean_paired_mse_difference_bp_squared": -2970.5873714579143,
+      "paired_block_95_interval_bp_squared": [
+        -64943.33013799227,
+        57566.05567207682
+      ]
+    },
+    "phi_3_mini_4k_instruct": {
+      "n": 104,
+      "rmse_bp": 862.1775131220741,
+      "mae_bp": 613.4710708848675,
+      "r2_vs_matched_reference": -0.4589540843765594,
+      "mean_paired_mse_difference_bp_squared": 233841.18232985446,
+      "paired_block_95_interval_bp_squared": [
+        114445.27452223662,
+        366617.0067163037
+      ]
+    }
+  },
+  "kalman_vs_fixed_ols": {
+    "n": 104,
+    "rmse_bp": 763.19723948847,
+    "mae_bp": 579.8508288502617,
+    "r2_vs_matched_reference": -0.11549105601916576,
+    "mean_paired_mse_difference_bp_squared": 60305.34990053545,
+    "paired_block_95_interval_bp_squared": [
+      -8616.210807531326,
+      121983.87630002391
+    ]
+  },
+  "model_diagnostics": {
+    "smollm3_few_shot": {
+      "status_counts": {
+        "ok": 104
+      },
+      "unique_numeric_outputs": 4,
+      "mode": [
+        -1015,
+        49
+      ],
+      "count_equal_to_any_demonstration": 0,
+      "count_equal_to_last_demonstration": 0
+    },
+    "deepseek_r1_distill_qwen_1_5b": {
+      "status_counts": {
+        "ok": 104
+      },
+      "unique_numeric_outputs": 3,
+      "mode": [
+        56,
+        95
+      ],
+      "count_equal_to_any_demonstration": 95,
+      "count_equal_to_last_demonstration": 95
+    },
+    "qwen2_5_1_5b_instruct": {
+      "status_counts": {
+        "ok": 104
+      },
+      "unique_numeric_outputs": 3,
+      "mode": [
+        -104,
+        101
+      ],
+      "count_equal_to_any_demonstration": 2,
+      "count_equal_to_last_demonstration": 0
+    },
+    "smollm2_1_7b_instruct": {
+      "status_counts": {
+        "ok": 104
+      },
+      "unique_numeric_outputs": 1,
+      "mode": [
+        304,
+        104
+      ],
+      "count_equal_to_any_demonstration": 104,
+      "count_equal_to_last_demonstration": 0
+    },
+    "phi_3_mini_4k_instruct": {
+      "status_counts": {
+        "ok": 104
+      },
+      "unique_numeric_outputs": 7,
+      "mode": [
+        -120,
+        77
+      ],
+      "count_equal_to_any_demonstration": 1,
+      "count_equal_to_last_demonstration": 0
+    }
+  },
+  "llm_runtime_models": {
+    "smollm3_few_shot": {
+      "model_revision": "4965cb60b150737b68a0408c36aeefb65078f894",
+      "weights_sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+      "profile_sha256": "0f5e3a486135ea8d7ec86e1aaed9d151444b4d02adf3129b5b4170dc24902313",
+      "expected_weeks": 104,
+      "verified_runtime": {
+        "chat_template_sha256": "b9b66f04c64fbb8695cf5b35c37780efd0b8e0829fbfe3e30fafb9f469b7d30e",
+        "slots": 4,
+        "context_per_slot": 2048,
+        "chat_template_source": "model_embedded",
+        "device": "MTL0",
+        "weights_sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+        "engine_server_sha256": "685941b8df982e4e205fd20492f9aaa9418f2d1224ba3d311a686abd0edb0439"
+      },
+      "counts": {
+        "ok": 104,
+        "abstained": 0,
+        "invalid_response": 0,
+        "runtime_failure": 0
+      },
+      "artifact_sha256": {
+        "method.json": "cb242e26e28215ba5752bcf1a22abcd6d3a3731c520a3edf49d6dc0d5c6bb7a0",
+        "predictions.json": "b789ef596bed42801e00344a82c1dd8672f1d6e1243461f712da9015da89d461",
+        "calls.jsonl": "c131e25e5899e0091e20b1253f8cbf034f169c4bda2d11682cce7e837a404951"
+      }
+    },
+    "deepseek_r1_distill_qwen_1_5b": {
+      "model_revision": "3cb4d15544a2a5e07439592b9a0965b6445fbd34",
+      "weights_sha256": "f3bdf9cf31dee4b57ae4e455a1cb0d01b5c2c1b50d72d3112141c195506c2840",
+      "profile_sha256": "e02a5b52578c7022bc0e6987f0bd5e3a103b8289817b7a6e50793d1895f4cee6",
+      "expected_weeks": 104,
+      "verified_runtime": {
+        "chat_template_sha256": "b6835114b7303ddd78919a82e4d9f7d8c26ed0d7dfc36beeb12d524f6144eab1",
+        "slots": 4,
+        "context_per_slot": 2048,
+        "chat_template_source": "pinned_override",
+        "device": "MTL0",
+        "weights_sha256": "f3bdf9cf31dee4b57ae4e455a1cb0d01b5c2c1b50d72d3112141c195506c2840",
+        "engine_server_sha256": "685941b8df982e4e205fd20492f9aaa9418f2d1224ba3d311a686abd0edb0439"
+      },
+      "counts": {
+        "ok": 104,
+        "abstained": 0,
+        "invalid_response": 0,
+        "runtime_failure": 0
+      },
+      "artifact_sha256": {
+        "method.json": "813e317bea790d92282ef5bde45c5ee47cdbb1117586b5f15a76d0c6a54ebabd",
+        "predictions.json": "c3894dd3acd41dfaa6b25cc652598ea80be560912bd45928a01959dad4a7c3cd",
+        "calls.jsonl": "d9d402654a55628a3901df7279baf242574ea73d8dd96f7084b867f489a2f998"
+      }
+    },
+    "qwen2_5_1_5b_instruct": {
+      "model_revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "weights_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "profile_sha256": "5693387098a77a380943b0b2c19150ba987ead1a21c57fd24b030c3238f219cc",
+      "expected_weeks": 104,
+      "verified_runtime": {
+        "chat_template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+        "slots": 4,
+        "context_per_slot": 2048,
+        "chat_template_source": "model_embedded",
+        "device": "MTL0",
+        "weights_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+        "engine_server_sha256": "685941b8df982e4e205fd20492f9aaa9418f2d1224ba3d311a686abd0edb0439"
+      },
+      "counts": {
+        "ok": 104,
+        "abstained": 0,
+        "invalid_response": 0,
+        "runtime_failure": 0
+      },
+      "artifact_sha256": {
+        "method.json": "1b1e40f168087c6c81d8fcb76c4796ba59e4e1faf3a0c71cbb4caa392397e810",
+        "predictions.json": "5f483a3924f3ff736ccedbcd0fed5f1efa333abe87c6f490fb702daa531dc7fb",
+        "calls.jsonl": "c33b138e08f8ad2c79b50469e7a684be695e73966d730894f3d8f2f2e0a6af45"
+      }
+    },
+    "smollm2_1_7b_instruct": {
+      "model_revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+      "weights_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+      "profile_sha256": "53783faef203b841d634590bc2938005d8440cdbf20d821a39301627dfcb9306",
+      "expected_weeks": 104,
+      "verified_runtime": {
+        "chat_template_sha256": "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788",
+        "slots": 4,
+        "context_per_slot": 2048,
+        "chat_template_source": "model_embedded",
+        "device": "MTL0",
+        "weights_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+        "engine_server_sha256": "685941b8df982e4e205fd20492f9aaa9418f2d1224ba3d311a686abd0edb0439"
+      },
+      "counts": {
+        "ok": 104,
+        "abstained": 0,
+        "invalid_response": 0,
+        "runtime_failure": 0
+      },
+      "artifact_sha256": {
+        "method.json": "fa15902999d4c7cc24086f568af70c5f30d986c15fa16142e6724ea9351d1701",
+        "predictions.json": "28dd90354222d63b2b2667cb414156e65b975b3627a8d0c415b2292496b7b881",
+        "calls.jsonl": "f912952533da953961d06991d0e4c8c0a80c6f82e08de8d17531bbc807c93fb4"
+      }
+    },
+    "phi_3_mini_4k_instruct": {
+      "model_revision": "a64113399c2f6b8ad3e11c394733a2ddadaa7f33",
+      "weights_sha256": "8a83c7fb9049a9b2e92266fa7ad04933bb53aa1e85136b7b30f1b8000ff2edef",
+      "profile_sha256": "6c9ff0fccfbcfd0ff187bd9e4726ad761d01ad8cfc58aa686643b68956f81f6f",
+      "expected_weeks": 104,
+      "verified_runtime": {
+        "chat_template_sha256": "268b6082ceb7176dc6ed80557a2f7837f9f0339592fbee677d405a553af15f88",
+        "slots": 2,
+        "context_per_slot": 2048,
+        "chat_template_source": "model_embedded",
+        "device": "MTL0",
+        "weights_sha256": "8a83c7fb9049a9b2e92266fa7ad04933bb53aa1e85136b7b30f1b8000ff2edef",
+        "engine_server_sha256": "685941b8df982e4e205fd20492f9aaa9418f2d1224ba3d311a686abd0edb0439"
+      },
+      "counts": {
+        "ok": 104,
+        "abstained": 0,
+        "invalid_response": 0,
+        "runtime_failure": 0
+      },
+      "artifact_sha256": {
+        "method.json": "930c4dd22a29afa7ebbacdb16dcc8060ba9ac8caa2cbb75be0a72b2f126d7de9",
+        "predictions.json": "ef6a6646f051f1edc95e9d291d3e30706a4044211353d66faeaf1c89e6720a47",
+        "calls.jsonl": "551f4cd8b00f2e715c71f0e0cfabe0b8b021eac46a79c59b0e0070f5e620f589"
+      }
+    }
+  },
+  "deepseek_example_order_diagnostic": {
+    "common_numeric_weeks": 104,
+    "changed_numeric_predictions": 104,
+    "original_last_demo_bp": 56,
+    "reversed_last_demo_bp": 304,
+    "original_matches_last_demo": 95,
+    "reversed_matches_last_demo": 104
+  },
+  "strategy_signal_replays": [
+    {
+      "strategy_version": "btc_weekly_agent_three_factor_long_flat_v1",
+      "model_id": "smollm3_few_shot",
+      "weights": {
+        "A": 1,
+        "B": -1,
+        "C": 0
+      },
+      "base_sha256": "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78",
+      "proposal_response_sha256": "e6d20044f363cdafea01658ba42bdcbcd50c1fae2010bc08935cc2c3f00b37ee",
+      "weekly_targets": 104,
+      "long_targets": 83,
+      "flat_targets": 21,
+      "entries": 16,
+      "exits": 16,
+      "fills_processed": 0,
+      "strategy_returns_computed": false
+    },
+    {
+      "strategy_version": "btc_weekly_agent_three_factor_long_flat_v1",
+      "model_id": "deepseek_r1_distill_qwen_1_5b",
+      "weights": {
+        "A": 1,
+        "B": 0,
+        "C": 0
+      },
+      "base_sha256": "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78",
+      "proposal_response_sha256": "b99f8ee470ecf0410b97ad6b43ebb7aaed8a409335aeb680699840f04d192958",
+      "weekly_targets": 104,
+      "long_targets": 55,
+      "flat_targets": 49,
+      "entries": 28,
+      "exits": 28,
+      "fills_processed": 0,
+      "strategy_returns_computed": false
+    }
+  ],
+  "independent_audit": {
+    "scores_verified": 10,
+    "cutoffs_verified": 104,
+    "year_sensitivity": {
+      "2023": {
+        "zero": {
+          "n": 52,
+          "rmse_bp": 730.3608043928177,
+          "mae_bp": 481.02284630461355
+        },
+        "training_mean": {
+          "n": 52,
+          "rmse_bp": 714.7478724586786,
+          "mae_bp": 482.79881471247796
+        },
+        "expanding_mean": {
+          "n": 52,
+          "rmse_bp": 714.0154570886848,
+          "mae_bp": 486.24495709371644
+        },
+        "fixed_ols": {
+          "n": 52,
+          "rmse_bp": 733.043960515372,
+          "mae_bp": 487.2709673427893
+        },
+        "online_kalman": {
+          "n": 52,
+          "rmse_bp": 774.40704889691,
+          "mae_bp": 567.3520468536464
+        },
+        "smollm3_few_shot": {
+          "n": 52,
+          "rmse_bp": 1205.5962632306673,
+          "mae_bp": 900.9335926150403
+        },
+        "deepseek_r1_distill_qwen_1_5b": {
+          "n": 52,
+          "rmse_bp": 735.0794417330126,
+          "mae_bp": 498.2332456451207
+        },
+        "qwen2_5_1_5b_instruct": {
+          "n": 52,
+          "rmse_bp": 770.1460651824312,
+          "mae_bp": 508.65213120976034
+        },
+        "smollm2_1_7b_instruct": {
+          "n": 52,
+          "rmse_bp": 708.3689705348049,
+          "mae_bp": 549.9294696525635
+        },
+        "phi_3_mini_4k_instruct": {
+          "n": 52,
+          "rmse_bp": 846.7487217736515,
+          "mae_bp": 572.3929935977395
+        },
+        "expanding_ols": {
+          "n": 52,
+          "rmse_bp": 730.3020130769422,
+          "mae_bp": 493.88124918659753
+        }
+      },
+      "2024": {
+        "zero": {
+          "n": 52,
+          "rmse_bp": 726.1762176833845,
+          "mae_bp": 539.7376342674855
+        },
+        "training_mean": {
+          "n": 52,
+          "rmse_bp": 712.8486812941526,
+          "mae_bp": 538.9538843080774
+        },
+        "expanding_mean": {
+          "n": 52,
+          "rmse_bp": 710.2081563229788,
+          "mae_bp": 540.4266825827901
+        },
+        "fixed_ols": {
+          "n": 52,
+          "rmse_bp": 712.0224047573988,
+          "mae_bp": 541.3089946977886
+        },
+        "online_kalman": {
+          "n": 52,
+          "rmse_bp": 751.8203078824229,
+          "mae_bp": 592.3496108468771
+        },
+        "smollm3_few_shot": {
+          "n": 52,
+          "rmse_bp": 1125.8737787830519,
+          "mae_bp": 904.6882968696423
+        },
+        "deepseek_r1_distill_qwen_1_5b": {
+          "n": 52,
+          "rmse_bp": 715.1376161511103,
+          "mae_bp": 540.8761769343912
+        },
+        "qwen2_5_1_5b_instruct": {
+          "n": 52,
+          "rmse_bp": 787.4155994441965,
+          "mae_bp": 583.1877899952101
+        },
+        "smollm2_1_7b_instruct": {
+          "n": 52,
+          "rmse_bp": 715.0454464211101,
+          "mae_bp": 575.8476775359779
+        },
+        "phi_3_mini_4k_instruct": {
+          "n": 52,
+          "rmse_bp": 877.3350160807536,
+          "mae_bp": 654.5491481719954
+        },
+        "expanding_ols": {
+          "n": 52,
+          "rmse_bp": 707.156473604107,
+          "mae_bp": 541.7229532375375
+        }
+      }
+    },
+    "expanding_ols_sensitivity": {
+      "scope": "Expanding OLS refits using the same newly matured labels and frozen feature scaler as Kalman.",
+      "expanding_ols_vs_training_mean": {
+        "n": 104,
+        "rmse_bp": 718.822407992555,
+        "mae_bp": 517.8021012120674,
+        "r2_vs_matched_reference": -0.014124920459150703,
+        "mean_paired_mse_difference_bp_squared": 7196.772428705282,
+        "paired_block_95_interval_bp_squared": [
+          -9488.179018629093,
+          24126.56426108351
+        ]
+      },
+      "online_kalman_vs_expanding_ols": {
+        "n": 104,
+        "rmse_bp": 763.19723948847,
+        "mae_bp": 579.8508288502617,
+        "r2_vs_matched_reference": -0.12727627730013258,
+        "mean_paired_mse_difference_bp_squared": 65764.37213060595,
+        "paired_block_95_interval_bp_squared": [
+          4758.495064778312,
+          123363.25832730206
+        ]
+      }
+    }
+  },
+  "baseline_metadata": {
+    "scope": "weekly development-only point forecasts; no fills, strategy returns, or reserved data",
+    "feature_names": [
+      "momentum_7d",
+      "volatility_7d",
+      "volume_surprise_7d"
+    ],
+    "feature_precision_decimal_places": 8,
+    "scaler_mean": [
+      0.006148956362433404,
+      0.034247585616653295,
+      0.0658831879422002
+    ],
+    "scaler_scale": [
+      0.10321794491264318,
+      0.018866823813561393,
+      0.3872783436706787
+    ],
+    "scaler_variance_ddof": 0,
+    "scaler_fit_rule": "Only pre-validation rows with label availability strictly before first cutoff",
+    "common_feature_rule": "All methods receive the same frozen TRAIN-scaled eight-place feature vectors",
+    "first_validation_week": "2023-01-02",
+    "last_validation_week": "2024-12-23",
+    "training_row_count": 257,
+    "validation_row_count": 104,
+    "initial_training_last_target_week": "2022-12-19",
+    "initial_training_max_label_available_after_utc": "2022-12-26T00:00:00+00:00",
+    "pending_pre_validation_target_weeks": [
+      "2022-12-26"
+    ],
+    "pending_boundary_rule": "Excluded from initial scaler and OLS; assimilated online once strictly mature",
+    "kernel_sha256": "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf",
+    "robust_update": false,
+    "initial_coefficients": [
+      0.006594606383852811,
+      0.00863886333030315,
+      0.006051069479935154,
+      -0.0005526172522195408
+    ],
+    "initial_covariance": [
+      [
+        3.89989328962676e-05,
+        -1.7695430546481062e-14,
+        -1.3429045311041763e-14,
+        1.764370525698373e-14
+      ],
+      [
+        -1.7695430546481062e-14,
+        4.044552799185059e-05,
+        4.863659813392234e-06,
+        3.937488849717765e-06
+      ],
+      [
+        -1.3429045311041763e-14,
+        4.863659813392234e-06,
+        5.2947501090602395e-05,
+        -2.5979461368957663e-05
+      ],
+      [
+        1.764370525698373e-14,
+        3.937488849717765e-06,
+        -2.5979461368957663e-05,
+        5.2745961661406584e-05
+      ]
+    ],
+    "initial_state_feature_origin_utc": "2022-12-18T23:55:00+00:00",
+    "initial_state_rule": "TRAIN OLS posterior anchored to the last mature training feature origin",
+    "observation_variance": 0.010022725754340782,
+    "process_variance_per_utc_week": 0.00012528407192925978,
+    "process_to_observation_ratio_per_week": 0.0125,
+    "elapsed_time_rule": "UTC feature-origin weeks; propagate to each matured measurement, update once; forecast projection does not replace posterior",
+    "admission_rule": "label_available_after_utc strictly earlier than issued_at_utc",
+    "training_mean": 0.006594606388315488,
+    "target_unit": "decimal weekly simple return",
+    "latest_allowed_raw_target_day_utc": "2024-12-29",
+    "availability_limitation": "Supplied historical bar-availability timestamps are proxies unless independently supported by receipt evidence",
+    "input_validation_limitation": "This module checks weekly chronology; upstream preparation must establish feature bar provenance and availability"
+  },
+  "tests_artificial": {
+    "dataset": 10,
+    "baselines": 10,
+    "llm_and_scoring": 6,
+    "strategy": 6,
+    "passing": 32
+  },
+  "local_artifact_sha256": {
+    "weekly.csv": "115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be",
+    "base.json": "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78",
+    "summary.json": "bab016c091eed23152d6028827ba96a4416671c127610116c90b81452dc00262",
+    "metrics.csv": "e69ab024b1f72a0381294fb400734fc5076360e68ebb873651337d28c6ec0b1a",
+    "independent_audit.json": "f8b4a9f3a3c0c4eae6c2000ebd0303ef32db210db5d39eea42b53302219e6764"
+  },
+  "code_sha256": {
+    "216_build_btc_weekly_dataset.py": "082400876f76af633485c34e18c43433394b2ad301df31e3726db654477f447f",
+    "217_btc_weekly_development_benchmark.py": "029afe1bf65841a48309056f7cb0e3890b101a1348587801b265eac18a86057c",
+    "218_btc_weekly_agent_strategy.py": "7ae4580bdbe0b316c4d1870f170075bc144710975356543a7fd4f10e44cce676",
+    "219_audit_btc_weekly_benchmark.py": "28c84320af6b2570e5a45db5ab7affe8fe3b2f046250068a63f4ab3be270e19c",
+    "btc_weekly_baselines.py": "23868c35f6fc3787de91dc6a88e0da9400a3c34f9140dcbd6d368b55f860dbed",
+    "btc_weekly_llm.py": "a616868cbfa42a49dea74479cd04257b47b195446af0b996441ea962a4d84804",
+    "btc_weekly_scoring.py": "c7451cd5d41b963e96d5879566c63a32f8cd91e19085ad7c9bbed42aa1bc04da",
+    "btc_weekly_agent_strategy.py": "5e6c0dc44aa825d6f559a4dd8e9d568a07319f95fb571f43d8880adad705fe86"
+  },
+  "limits": [
+    "Historical issuance and label times are theoretical UTC bar boundaries and not measured data receipt timestamps.",
+    "All methods share the current feature vector. Online statistical comparators additionally ingest matured labels while the direct LLM arms retain fixed examples.",
+    "Model corpus exposure to the historical validation interval is not independently ruled out.",
+    "This uses the older 2018–2024 development archive and does not substitute for evaluating the requested recent two-year window.",
+    "The four-week paired bootstrap intervals are dependence-aware development diagnostics without confirmatory multiplicity adjustment.",
+    "The strategy proposal prompts contained only feature definitions. Replay enumerated target positions without assuming fills, costs or net returns."
+  ],
+  "formal_holdout_opened": false,
+  "weekly_prospective_started": false,
+  "new_market_downloads": 0,
+  "orders_sent": 0,
+  "paid_api_calls": 0,
+  "reproduction_from_curated_repository": {
+    "artificial_tests_passed": 32,
+    "weekly_csv_exact_match": true,
+    "statistical_base_json_exact_match": true,
+    "local_llm_ledgers_rechecked": true,
+    "source_range": "2018-01 through 2024-12 only"
+  }
+}

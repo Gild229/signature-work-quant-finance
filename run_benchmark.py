@@ -1,0 +1,113 @@
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parent
+CODE = ROOT / "code"
+DEVELOPMENT = ROOT / "configs/btc_weekly_development_v1.json"
+HOLDOUT = ROOT / "configs/btc_weekly_holdout_protocol_v1.json"
+CATALOG = ROOT / "configs/btc_expanded_validation_v1.json"
+KERNEL = ROOT / "src/user_kalman_kernel.py"
+BENCHMARK = "217_btc_weekly_development_benchmark.py"
+DEEPSEEK = "deepseek_r1_distill_qwen_1_5b"
+
+
+def invoke(script, *args):
+    subprocess.run([sys.executable, "-I", "-B", str(CODE / script), *map(str, args)],
+                   cwd=ROOT, check=True)
+
+
+def prepare(args):
+    run = args.run_dir
+    weekly = run / "weekly.csv"
+    base = run / "base.json"
+    if base.is_file():
+        if not weekly.is_file():
+            raise ValueError(f"{base} requires its matching weekly.csv")
+        return
+    if not weekly.is_file():
+        run.mkdir(parents=True, exist_ok=True)
+        processed = args.processed_dir
+        if processed is None:
+            market = run / "market"
+            invoke("03_download_btc_history.py", "--work-dir", market)
+            processed = market / "data/processed"
+        invoke("216_build_btc_weekly_dataset.py", "--processed-dir", processed,
+               "--start-date", "2018-01-01", "--end-date", "2024-12-31",
+               "--output", weekly, "--summary", run / "data_summary.json")
+    invoke(BENCHMARK, "prepare", "--weekly-csv", weekly, "--run-dir", run,
+           "--protocol", DEVELOPMENT, "--kernel-path", KERNEL)
+
+
+def replay(args):
+    output = args.run_dir / "paper_results.json"
+    if output.exists():
+        raise ValueError(f"Output already exists: {output}. Use a new run directory.")
+    prepare(args)
+    invoke("replay_paper_predictions.py", "--base", args.run_dir / "base.json",
+           "--output", output)
+
+
+def infer(args):
+    run = args.run_dir
+    profile = json.loads(DEVELOPMENT.read_bytes())
+    if (run / profile["model_ids"][0]).exists() or (run / "summary.json").exists():
+        raise ValueError("Fresh inference needs a run directory without existing model outputs.")
+    prepare(args)
+    common = ("--run-dir", run, "--catalog", CATALOG, "--assets-dir", args.assets_dir,
+              "--engine-assets-dir", args.engine_assets_dir)
+    for method in profile["model_ids"]:
+        invoke(BENCHMARK, "model", "--model", method, *common)
+    invoke(BENCHMARK, "model", "--model", DEEPSEEK, "--reverse-examples", *common)
+    invoke(BENCHMARK, "score", "--run-dir", run)
+    invoke("219_audit_btc_weekly_benchmark.py", "--run-dir", run)
+    if args.ablations:
+        variants = ("--baseline-run", run, "--assets-dir", args.assets_dir,
+                    "--engine-assets-dir", args.engine_assets_dir)
+        no_examples = run / "ablation_no_examples"
+        clean = run / "ablation_clean_prompt"
+        invoke("220_replay_btc_weekly_deepseek_no_examples.py", *variants, "--output", no_examples)
+        invoke("221_replay_btc_weekly_deepseek_clean_prompt.py", *variants,
+               "--previous-no-examples", no_examples, "--output", clean)
+        invoke("222_replay_btc_weekly_deepseek_required_integer.py", *variants,
+               "--previous-no-examples", no_examples, "--previous-cleaned", clean,
+               "--output", run / "ablation_required_integer")
+
+
+def preflight(_args):
+    invoke("223_preflight_btc_weekly_holdout.py", "--protocol", HOLDOUT, "--project-root", ROOT)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Reproduce the BTCUSDT weekly research benchmark")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name, action, help_text in (
+        ("prepare", prepare, "Build weekly inputs and statistical forecasts"),
+        ("replay", replay, "Recompute the draft tables from archived numeric forecasts"),
+        ("infer", infer, "Run fresh local inference with the pinned checkpoints"),
+    ):
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument("--run-dir", type=Path, required=True)
+        command.add_argument("--processed-dir", type=Path)
+        command.set_defaults(action=action)
+    inference = commands.choices["infer"]
+    inference.add_argument("--assets-dir", type=Path, required=True)
+    inference.add_argument("--engine-assets-dir", type=Path, required=True)
+    inference.add_argument("--ablations", action="store_true")
+    commands.add_parser("preflight", help="Verify the locked calendar and file hashes").set_defaults(action=preflight)
+    args = parser.parse_args()
+    for name in ("run_dir", "processed_dir", "assets_dir", "engine_assets_dir"):
+        path = getattr(args, name, None)
+        if path is not None:
+            setattr(args, name, path.resolve())
+    try:
+        args.action(args)
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        parser.exit(1, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

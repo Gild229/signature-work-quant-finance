@@ -1,0 +1,139 @@
+{
+  "protocol_id": "btc_weekly_historical_holdout_v1",
+  "protocol_status": "frozen_design_before_reserved_scoring",
+  "market": "Binance BTCUSDT spot",
+  "evaluation": "Protocol-locked historical weekly point forecasts",
+  "reserved_calendar": {
+    "start_utc": "2025-01-01",
+    "end_utc": "2026-09-30",
+    "first_target_week_utc": "2025-01-06",
+    "last_target_week_utc": "2026-09-21",
+    "expected_full_weeks": 90,
+    "target_week": "Complete UTC Monday through Sunday inclusively",
+    "label": "Sunday close divided by Monday open minus one"
+  },
+  "timing": {
+    "issuance": "Sunday 23:55 UTC immediately before the forecast week",
+    "first_and_last_feature_day": "Target Monday minus 15 and minus 2 calendar days",
+    "label_release": "Following Monday 00:00 UTC as archive availability proxy",
+    "admission": "Prior outcome timestamp must be strictly earlier than issuance. For each evaluated week, record the prediction before consuming that week's realized outcome.",
+    "bridge": "The week starting 2024-12-30 crosses the reserved boundary. Omit its outcome from calibration, recursive updates and formal scores. Eligible individual daily feature bars may be used after authorized access.",
+    "historical_data_limit": "The archival clock describes theoretical bar-end availability. It does not establish when a historical forecast was actually emitted or a fill was executable."
+  },
+  "calibration": {
+    "initial_train_first_target_week_utc": "2018-01-22",
+    "initial_train_last_target_week_utc": "2022-12-19",
+    "initial_train_weeks": 257,
+    "features": [
+      "momentum_7d",
+      "volatility_7d",
+      "volume_surprise_7d"
+    ],
+    "scaling": "Original training-only population scale, frozen. Current feature vectors rounded to eight decimal places before forecasting.",
+    "fixed_methods": "Keep the 257-week OLS coefficients and training mean. There is no refit using development validation or reserved outcomes for these fixed methods.",
+    "online_handoff": "Replay the 105 matured, fully pre-reservation weekly outcomes from the existing development archive through the original classical Kalman update before the first formal cutoff. Keep the original observation variance, initial covariance and q/R = 0.0125 per elapsed UTC week. Omit the straddling bridge label. Process gaps through elapsed calendar weeks.",
+    "updating_control": "The expanding mean and expanding OLS ingest the same eligible labels as Kalman and reuse the frozen feature scaler.",
+    "outcomes_can_update": "During later authorized evaluation, only a completed earlier evaluated week with timestamp strictly before the next forecast may update the online or expanding methods. Model choices, features and hyperparameters are frozen for the entire run.",
+    "development_base_sha256": "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78",
+    "development_weekly_fixture_sha256": "115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be",
+    "bound_online_checkpoint_sha256": "25de80d01b26268719d7ed7ac98e9edcdf2d9dc436f676ca11c4c0d0a2420a17",
+    "checkpoint_covariance_clock": "Posterior at the last assimilated feature origin. Propagate once from that origin to the new forecast cutoff."
+  },
+  "method_roster": {
+    "statistical_models": [
+      "zero",
+      "training_mean",
+      "expanding_mean",
+      "fixed_ols",
+      "online_kalman",
+      "expanding_ols"
+    ],
+    "llm_models": [
+      "smollm3_few_shot",
+      "deepseek_r1_distill_qwen_1_5b",
+      "qwen2_5_1_5b_instruct",
+      "smollm2_1_7b_instruct",
+      "phi_3_mini_4k_instruct"
+    ],
+    "llm_configuration": "Original ordered weekly eight-example prompts, fixed model family/artifact pins, templates and decoding from the verified development configuration.",
+    "example_indices_zero_based": [
+      0,
+      37,
+      73,
+      110,
+      146,
+      183,
+      219,
+      256
+    ],
+    "deepseek_prompt_arm": "Original eight examples in their original order. No-example, reversed-order, clean-prompt and mandatory-integer versions remain development diagnostics.",
+    "other_scope": "Strategy-proposal weights and seven-day daily pilot are separate from the weekly point-forecast comparison."
+  },
+  "primary_comparison": {
+    "candidate": "online_kalman",
+    "reference": "fixed_ols",
+    "loss": "mean paired squared error difference in squared basis points",
+    "difference": "(10000 * (kalman_prediction - realized))^2 - (10000 * (fixed_ols_prediction - realized))^2",
+    "sample": "All scheduled weeks with both primary predictions valid and a valid outcome, independent of secondary model coverage.",
+    "interpretation": "Negative favors Kalman. A two-sided 95% interval entirely below zero favors Kalman, entirely above zero favors fixed OLS, and an interval spanning zero leaves the comparison inconclusive. Use descriptive results if the interval is unavailable."
+  },
+  "secondary_comparison": {
+    "historical_reference": "training_mean",
+    "updating_control": "expanding_ols",
+    "metrics": [
+      "RMSE (bp)",
+      "MAE (bp)",
+      "out-of-sample R squared relative to frozen training mean",
+      "valid forecast coverage and exact paired support"
+    ],
+    "support": "Show model-versus-reference paired dates and an all-model common-support view. Secondary comparisons are descriptive."
+  },
+  "paired_interval": {
+    "method": "Two-sided 95 percent percentile circular moving-block bootstrap of paired weekly loss differences",
+    "block_weeks": 4,
+    "draws": 4000,
+    "seed": 20261208,
+    "availability": "Report only with at least eight consecutive valid paired weeks on the UTC calendar. Omit interval for shorter or gapped support."
+  },
+  "forecast_validity": {
+    "status_values": [
+      "ok",
+      "abstained",
+      "invalid_response",
+      "runtime_failure",
+      "missing_input"
+    ],
+    "coverage_denominator": 90,
+    "valid_llm_forecast": "One signed JSON integer return_bps at or above -10000. A null field under the original schema is an abstention. Log one status per scheduled method/week.",
+    "valid_statistical_forecast": "A finite decimal simple return at or above -1.",
+    "outcome": "Use only valid observed next-week open-to-close labels. Keep missing outcomes explicit.",
+    "scoring": "No imputation, clipping or conversion of failures to zero. Preserve accepted extreme positives and record their status as valid. Never replace a rejected first output with a tuned retry."
+  },
+  "research_limits": {
+    "prior_exposure": "Earlier BTC signal-development work used portions of the eventual evaluation calendar and the archived prices are public. The reserved run is a protocol-locked historical test of the weekly numerical forecast configuration, and possible LLM pretraining overlap is unresolved.",
+    "mechanism": "The static versus online contrast includes differences in access to newly matured labels. Expanding OLS is the matched-information sensitivity.",
+    "economic_evaluation": "Fee-inclusive trading returns require a separate execution protocol.",
+    "holdout_access_authorized_by_this_lock": false
+  },
+  "recorded_at_utc": "2026-12-08T00:21:38.721647+00:00",
+  "frozen_artifacts": {
+    "code/216_build_btc_weekly_dataset.py": "082400876f76af633485c34e18c43433394b2ad301df31e3726db654477f447f",
+    "code/217_btc_weekly_development_benchmark.py": "029afe1bf65841a48309056f7cb0e3890b101a1348587801b265eac18a86057c",
+    "code/223_preflight_btc_weekly_holdout.py": "d32b2aead77a350ce377fc33b54aad3ae28fc653661c5142f7e7f12a01722db9",
+    "code/224_score_btc_weekly_holdout.py": "b5feb7719d7d9e6f750dc0c0c3d0de20e9465bea537c337427e83e30d80c442c",
+    "code/225_verify_btc_weekly_calibration.py": "a74e64cc331e59908f7662dbe46f9527eb49407fb169facbe4ad4f53191075e6",
+    "code/btc_validation_expanded_agent.py": "dc81e299d5c783d77bc8f5023a242d3c8e72cc2d4c8038b96635122dfe09d234",
+    "code/btc_validation_local_agent.py": "bc7e67ec694ee306191d54ada8f255fa79fea4c05f1cf95d12856ef0d4bbb82b",
+    "code/btc_validation_kalman.py": "a339aa889ccf6c54f2f0db4d1ad28baf9e5c33b5b0e2090c40846ce4e3e6bc66",
+    "code/btc_weekly_baselines.py": "23868c35f6fc3787de91dc6a88e0da9400a3c34f9140dcbd6d368b55f860dbed",
+    "code/btc_weekly_llm.py": "a616868cbfa42a49dea74479cd04257b47b195446af0b996441ea962a4d84804",
+    "code/btc_weekly_scoring.py": "c7451cd5d41b963e96d5879566c63a32f8cd91e19085ad7c9bbed42aa1bc04da",
+    "src/user_kalman_kernel.py": "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf",
+    "configs/btc_weekly_development_v1.json": "a4c6c05560762ff98fe5062317f1217b8e822845a6dd3e2dc43da83590501606",
+    "configs/btc_expanded_validation_v1.json": "80d500388da7ee2ec2159eccd8173c1fc781381c0d14ea122c0f2d339a10fad0",
+    "configs/deepseek_direct_compat.jinja": "b6835114b7303ddd78919a82e4d9f7d8c26ed0d7dfc36beeb12d524f6144eab1",
+    "evidence/restart_20261009/btc_weekly_development_20261208/completion.json": "ab4c3b14a9838dc4f6f0efa0c848fb5dcff064419c13834d607de03dd7e376a2",
+    "evidence/restart_20261009/btc_weekly_first_draft_reproduction_20261208/verification.json": "b6ee2e57c92ef093721e923bca97090fbcef31be04eecc75876008e441844317",
+    "evidence/restart_20261009/btc_weekly_calibration_lock_20261208/completion.json": "6dade34d960698fe4f7827ab68a0e9e1cfdf24fa728d09a85a492db9931be55f"
+  }
+}

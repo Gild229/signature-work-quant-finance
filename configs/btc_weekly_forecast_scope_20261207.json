@@ -1,0 +1,22 @@
+{
+  "decision_date_asia_shanghai": "2026-12-07",
+  "user_decision": "Issue one forecast per week for the open-to-close return of the next complete week.",
+  "market": "Binance BTCUSDT spot",
+  "week_definition": "Monday 00:00 UTC inclusive to the following Monday 00:00 UTC exclusive",
+  "raw_bar_frequency": "UTC daily",
+  "target_frequency": "weekly",
+  "target_definition": "Sunday daily close / Monday daily open - 1 for the forecast week",
+  "first_draft_data_window_inclusive": ["2024-12-07", "2026-12-06"],
+  "complete_week_starts_inclusive": ["2024-12-09", "2026-11-30"],
+  "complete_calendar_weeks": 104,
+  "previously_reserved_calendar_dates_inclusive": ["2025-01-01", "2026-09-30"],
+  "complete_weeks_intersecting_reserved_dates": 92,
+  "complete_weekly_labels_constructed_outside_reservation": 12,
+  "consecutive_feature_target_pairs_with_one_prior_week": 10,
+  "information_timing": "Record the forecast issuance time and actual availability of completed input bars. The target uses a calendar-week return without an assumed execution fill.",
+  "comparators_for_weekly_benchmark": ["zero return", "weekly training mean", "fixed OLS", "online Kalman", "five local few-shot LLM variants"],
+  "frequency_specific_preparation_pending": ["Final weekly price-volume feature windows and precise availability", "Weekly training and validation coverage", "Training-only scaling, coefficient estimation and Kalman parameters", "Weekly examples and forecast instructions"],
+  "historical_daily_work": "The completed daily scorecards and the launch record for the seven-day daily-forecast pilot provide preliminary daily evidence.",
+  "weekly_models_scored": false,
+  "reserved_candles_retrieved": false
+}

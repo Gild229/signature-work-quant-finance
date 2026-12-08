@@ -1,0 +1,263 @@
+{
+  "stage": "Retrospective DeepSeek no-example prompt cleanup",
+  "base_sha256": "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78",
+  "profile_sha256": "e02a5b52578c7022bc0e6987f0bd5e3a103b8289817b7a6e50793d1895f4cee6",
+  "runtime_sha256": "926be28656abdb0f8225dd788b2de7a0e3dd05005bd04708a6f2f47fe9cd3148",
+  "model_id": "deepseek_r1_distill_qwen_1_5b",
+  "model_revision": "3cb4d15544a2a5e07439592b9a0965b6445fbd34",
+  "previous_no_examples_summary_sha256": "1edadb291b5437e489986be9d684d5e59fd0ef2b7c6c9aff67fa7477d6b63829",
+  "calls_sha256": "824fe273fe36af1f8af4cbc7b8acea48bac8ca08d6147be771c8cc3360dbcedb",
+  "code_sha256": "abf085b3e784e278f35fa328fc555b06929f1c2df9e05126c131e5fb773df1c7",
+  "deleted_sentences": [
+    "Use the examples to estimate the expected return conditional on the current features.",
+    "Do not assume a single example label is the answer."
+  ],
+  "training_examples": [],
+  "status_counts": {
+    "abstained": 90,
+    "ok": 14
+  },
+  "non_ok_reasons": {
+    "abstained": 90
+  },
+  "clean_output_histogram_bp": {
+    "0": 14
+  },
+  "valid_gt_100_percent": 0,
+  "eligible_weeks": 104,
+  "common_weeks": 14,
+  "available_metrics": {
+    "zero": {
+      "coverage": 1.0,
+      "n": 104,
+      "rmse_bp": 728.2715165795893,
+      "mae_bp": 510.38024028604957,
+      "r2_vs_matched_reference": -0.04096203383884078,
+      "mean_paired_mse_difference_bp_squared": 20870.520057625163,
+      "paired_block_95_interval_bp_squared": [
+        4100.567018658405,
+        38038.30362869886
+      ]
+    },
+    "training_mean": {
+      "coverage": 1.0,
+      "n": 104,
+      "rmse_bp": 713.7989085194162,
+      "mae_bp": 510.8763495102777,
+      "r2_vs_matched_reference": 0.0,
+      "mean_paired_mse_difference_bp_squared": 0.0,
+      "paired_block_95_interval_bp_squared": [
+        0.0,
+        0.0
+      ]
+    },
+    "expanding_mean": {
+      "coverage": 1.0,
+      "n": 104,
+      "rmse_bp": 712.1143511646314,
+      "mae_bp": 513.3358198382533,
+      "r2_vs_matched_reference": 0.004714407843850021,
+      "mean_paired_mse_difference_bp_squared": -2402.0326688857826,
+      "paired_block_95_interval_bp_squared": [
+        -8429.25588075795,
+        3491.9646650187483
+      ]
+    },
+    "fixed_ols": {
+      "coverage": 1.0,
+      "n": 104,
+      "rmse_bp": 722.6096293727933,
+      "mae_bp": 514.289981020289,
+      "r2_vs_matched_reference": -0.02483920322247979,
+      "mean_paired_mse_difference_bp_squared": 12655.79465877576,
+      "paired_block_95_interval_bp_squared": [
+        -5347.022591945963,
+        31301.36253076541
+      ]
+    },
+    "online_kalman": {
+      "coverage": 1.0,
+      "n": 104,
+      "rmse_bp": 763.19723948847,
+      "mae_bp": 579.8508288502617,
+      "r2_vs_matched_reference": -0.14319896505248453,
+      "mean_paired_mse_difference_bp_squared": 72961.14455931121,
+      "paired_block_95_interval_bp_squared": [
+        8304.235586236906,
+        130508.73966219912
+      ]
+    },
+    "deepseek_few_shot": {
+      "coverage": 1.0,
+      "n": 104,
+      "rmse_bp": 725.1770803372133,
+      "mae_bp": 519.554711289756,
+      "r2_vs_matched_reference": -0.032134701921073594,
+      "mean_paired_mse_difference_bp_squared": 16372.91604289525,
+      "paired_block_95_interval_bp_squared": [
+        4966.1005074425875,
+        30018.475792278845
+      ]
+    },
+    "deepseek_no_examples_original_prompt": {
+      "coverage": 0.5673076923076923,
+      "n": 59,
+      "rmse_bp": 32562609.76474337,
+      "mae_bp": 8698278.668606106,
+      "r2_vs_matched_reference": -1896202533.9561608,
+      "mean_paired_mse_difference_bp_squared": 1060323554131777.5,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "deepseek_no_examples_clean_prompt": {
+      "coverage": 0.1346153846153846,
+      "n": 14,
+      "rmse_bp": 845.7293708925739,
+      "mae_bp": 676.4923229967044,
+      "r2_vs_matched_reference": -0.010562240244143428,
+      "mean_paired_mse_difference_bp_squared": 7475.767760256726,
+      "paired_block_95_interval_bp_squared": null
+    }
+  },
+  "common_metrics": {
+    "zero": {
+      "n": 14,
+      "rmse_bp": 845.7293708925739,
+      "mae_bp": 676.4923229967044,
+      "r2_vs_matched_reference": -0.010562240244143428,
+      "mean_paired_mse_difference_bp_squared": 7475.767760256726,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "training_mean": {
+      "n": 14,
+      "rmse_bp": 841.2980453026694,
+      "mae_bp": 695.3340555347487,
+      "r2_vs_matched_reference": 0.0,
+      "mean_paired_mse_difference_bp_squared": 0.0,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "expanding_mean": {
+      "n": 14,
+      "rmse_bp": 843.9013829352957,
+      "mae_bp": 704.007477041239,
+      "r2_vs_matched_reference": -0.006198434834812749,
+      "mean_paired_mse_difference_bp_squared": 4387.143090012568,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "fixed_ols": {
+      "n": 14,
+      "rmse_bp": 830.8419904630191,
+      "mae_bp": 701.1354214547839,
+      "r2_vs_matched_reference": 0.02470249032484395,
+      "mean_paired_mse_difference_bp_squared": -17483.987913540528,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "online_kalman": {
+      "n": 14,
+      "rmse_bp": 922.3471979057895,
+      "mae_bp": 803.6522274664969,
+      "r2_vs_matched_reference": -0.2019574833261386,
+      "mean_paired_mse_difference_bp_squared": 142941.95245456946,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "deepseek_few_shot": {
+      "n": 14,
+      "rmse_bp": 855.9316823661867,
+      "mae_bp": 699.632267037299,
+      "r2_vs_matched_reference": -0.03509079035021467,
+      "mean_paired_mse_difference_bp_squared": 24836.643848118685,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "deepseek_no_examples_original_prompt": {
+      "n": 14,
+      "rmse_bp": 32995265.72495441,
+      "mae_bp": 8851041.455298454,
+      "r2_vs_matched_reference": -1538167038.298939,
+      "mean_paired_mse_difference_bp_squared": 1088687559552569.0,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "deepseek_no_examples_clean_prompt": {
+      "n": 14,
+      "rmse_bp": 845.7293708925739,
+      "mae_bp": 676.4923229967044,
+      "r2_vs_matched_reference": -0.010562240244143428,
+      "mean_paired_mse_difference_bp_squared": 7475.767760256726,
+      "paired_block_95_interval_bp_squared": null
+    }
+  },
+  "clean_prompt_vs_each_comparator": {
+    "zero": {
+      "n": 14,
+      "rmse_bp": 845.7293708925739,
+      "mae_bp": 676.4923229967044,
+      "r2_vs_matched_reference": 0.0,
+      "mean_paired_mse_difference_bp_squared": 0.0,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "training_mean": {
+      "n": 14,
+      "rmse_bp": 845.7293708925739,
+      "mae_bp": 676.4923229967044,
+      "r2_vs_matched_reference": -0.010562240244143428,
+      "mean_paired_mse_difference_bp_squared": 7475.767760256726,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "expanding_mean": {
+      "n": 14,
+      "rmse_bp": 845.7293708925739,
+      "mae_bp": 676.4923229967044,
+      "r2_vs_matched_reference": -0.00433692327303925,
+      "mean_paired_mse_difference_bp_squared": 3088.6246702441567,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "fixed_ols": {
+      "n": 14,
+      "rmse_bp": 845.7293708925739,
+      "mae_bp": 676.4923229967044,
+      "r2_vs_matched_reference": -0.03615792126930906,
+      "mean_paired_mse_difference_bp_squared": 24959.75567379725,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "online_kalman": {
+      "n": 14,
+      "rmse_bp": 845.7293708925739,
+      "mae_bp": 676.4923229967044,
+      "r2_vs_matched_reference": 0.15923628392607803,
+      "mean_paired_mse_difference_bp_squared": -135466.18469431272,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "deepseek_few_shot": {
+      "n": 14,
+      "rmse_bp": 845.7293708925739,
+      "mae_bp": 676.4923229967044,
+      "r2_vs_matched_reference": 0.023697003523499682,
+      "mean_paired_mse_difference_bp_squared": -17360.87608786196,
+      "paired_block_95_interval_bp_squared": null
+    },
+    "deepseek_no_examples_original_prompt": {
+      "n": 14,
+      "rmse_bp": 845.7293708925739,
+      "mae_bp": 676.4923229967044,
+      "r2_vs_matched_reference": 0.9999999993430088,
+      "mean_paired_mse_difference_bp_squared": -1088687559545093.2,
+      "paired_block_95_interval_bp_squared": null
+    }
+  },
+  "formal_holdout_opened": false,
+  "recorded_at_utc": "2026-12-07T22:40:10.114257+00:00",
+  "first_and_last_week_starts_utc": [
+    "2023-01-02",
+    "2024-12-23"
+  ],
+  "independent_checks": {
+    "exact_instruction_only_request_differences_checked": 104,
+    "raw_reply_checksums_checked": 104,
+    "coverage_and_available_and_common_rmse_mae_independently_reconciled": true
+  },
+  "limits": [
+    "Exploratory prompt change following the observed example-order and empty-list behavior.",
+    "All-arm comparisons are conditional on 14 jointly available weeks.",
+    "The 90 abstentions are kept as missing forecasts with no imputation.",
+    "The common weeks are nonconsecutive and insufficient for this experiment to state a paired block interval.",
+    "No strategy returns, orders, paid APIs, new market downloads, or formal holdout access."
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "protocol_id": "btc_expanded_validation_v1",
+  "recorded_at_utc": "2026-12-06T23:31:52.180714+00:00",
+  "study_status": "Exploratory extension after observing the original validation result, before collecting outputs for the four new models",
+  "selection_basis": "Fixed open-weight artifacts chosen for device fit, model coverage and documented provenance. No added-model outcomes inspected.",
+  "target": "C_(t+1)/O_(t+1)-1 for the next UTC BTCUSDT spot bar",
+  "base_files": {
+    "agent_packets.json": "d8565f1bbbb688a78749c1e3ab22e807fe5b8babdc201a4cc58911c479b2543b",
+    "predictions.csv": "d82b94c903990326e99c9a50f5bd266137cb4933a8d3acb27349494754dfbee1",
+    "comparison.json": "40eff28370987b0e9739d47e567cc6f42e147398535f27abce8f8d0a82e399dc",
+    "protocol.json": "98976cac26b2d810287f9467f71721dee2700a10957cbd1a7ad316a24f4c51ec"
+  },
+  "expected_date_count": 730,
+  "first_target_date_utc": "2023-01-02",
+  "last_target_date_utc": "2024-12-31",
+  "input_rule": "Reuse frozen packets with six standardized features, 12 fixed training demonstrations and neither a target date nor a realized validation label in the prompt.",
+  "decoding_rule": "Fixed point prediction in integer bp or null. Greedy JSON-constrained direct prediction. Reasoning disabled. Use the native template except for deterministic compatibility repairs verified on synthetic inputs and logged before real prompts. DeepSeek evaluates direct constrained mode.",
+  "retry_rule": "At most one additional identical request for timeout, transport error, HTTP 429 or server 5xx. A valid null, invalid response or generation length limit is not retried.",
+  "evaluation": {
+    "primary_loss": "MSE",
+    "coverage": "All validation days with model-specific statuses and forecast distributions",
+    "matched_dates": "Score each admitted model and the references on the identical intersection of dates. Report model-specific pairwise dates against TRAIN mean, OLS and Kalman.",
+    "fallback": "On any missing or invalid response for an actually attempted model, use the fixed TRAIN mean for a separate full-window operational comparison.",
+    "lags_days": [
+      3,
+      7,
+      14
+    ],
+    "reported_bandwidth_days": 7,
+    "interval_scope": "Exploratory, pointwise, unadjusted. No winning method is selected.",
+    "diagnostics": "Forecast distribution, bias-variance-covariance decomposition and predeclared UTC target year strata (2023 and 2024)."
+  },
+  "test_access": false,
+  "trading_evaluation": false,
+  "models": [
+    {
+      "model_id": "deepseek_r1_distill_qwen_1_5b",
+      "display_name": "DeepSeek-R1-Distill-Qwen-1.5B",
+      "base_model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "model_card": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "repository": "unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF",
+      "revision": "3cb4d15544a2a5e07439592b9a0965b6445fbd34",
+      "model_path": "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf",
+      "weights_sha256": "f3bdf9cf31dee4b57ae4e455a1cb0d01b5c2c1b50d72d3112141c195506c2840",
+      "message_layout": "user_only",
+      "bytes": 1117321312,
+      "chat_template_file": "deepseek_direct_compat.jinja",
+      "embedded_chat_template_sha256": "56a1447ad31926fdc21fb07e56e5642bd9c850c4f52d8c8af7bbe5f079a84f5f",
+      "chat_template_sha256": "b6835114b7303ddd78919a82e4d9f7d8c26ed0d7dfc36beeb12d524f6144eab1"
+    },
+    {
+      "model_id": "qwen2_5_1_5b_instruct",
+      "display_name": "Qwen2.5-1.5B-Instruct",
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "model_card": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+      "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+      "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "model_path": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "weights_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "chat_template_sha256": "4e9918361c284a93880606d182d64da6a9fe97cdc1f5c5a78c1c8840444246fc",
+      "message_layout": "system_user",
+      "bytes": 1117320736,
+      "embedded_chat_template_sha256": "d5495a1e5db0611132a97e46a65dbb64a642a499421228b9c8b93229097fa9a4"
+    },
+    {
+      "model_id": "smollm2_1_7b_instruct",
+      "display_name": "SmolLM2-1.7B-Instruct",
+      "base_model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "model_card": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF",
+      "repository": "HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF",
+      "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+      "model_path": "smollm2-1.7b-instruct-q4_k_m.gguf",
+      "weights_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+      "message_layout": "system_user",
+      "bytes": 1055609536
+    },
+    {
+      "model_id": "phi_3_mini_4k_instruct",
+      "display_name": "Phi-3-mini-4k-instruct",
+      "base_model": "microsoft/Phi-3-mini-4k-instruct",
+      "model_card": "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct-gguf",
+      "repository": "microsoft/Phi-3-mini-4k-instruct-gguf",
+      "revision": "a64113399c2f6b8ad3e11c394733a2ddadaa7f33",
+      "model_path": "Phi-3-mini-4k-instruct-q4.gguf",
+      "weights_sha256": "8a83c7fb9049a9b2e92266fa7ad04933bb53aa1e85136b7b30f1b8000ff2edef",
+      "message_layout": "user_only",
+      "bytes": 2393231072,
+      "startup_timeout_seconds": 180,
+      "slots": 2
+    }
+  ],
+  "compatibility_amendment": {
+    "recorded_at_utc": "2026-12-06T23:40:52.014709+00:00",
+    "initial_protocol_sha256": "c7b76af0bfd6786518e0ed5af447484cbd8596c536ace291240700f9e18566d7",
+    "model_id": "deepseek_r1_distill_qwen_1_5b",
+    "basis": "Native template prepends a thinking marker despite direct decoding settings. Native synthetic check yielded 0 valid of 4; removal of exactly that marker yielded 4 valid of 4. No observed DeepSeek prompt was run before the change. The planned weight, requests and decoding budget are unchanged."
+  },
+  "runtime_provenance_correction": {
+    "recorded_at_utc": "2026-12-07T03:21:55.741776+00:00",
+    "previous_protocol_sha256": "b013c11893b4a71cd66230955f853aaa9f97084b958b57fcc40c0018287431f2",
+    "model_id": "qwen2_5_1_5b_instruct",
+    "basis": "The pinned engine trims the final LF from the native embedded Qwen template. Independent byte comparison verified this was the only difference. No observed forecast had run under that profile. The engine uses the native template without an override."
+  },
+  "runner_recovery": {
+    "recorded_at_utc": "2026-12-07T03:26:57.972445+00:00",
+    "previous_protocol_sha256": "7e827d9c59c46cd50ae2c340691bf56d6bd220ba563f5697a14a08d86a13508d",
+    "model_id": "phi_3_mini_4k_instruct",
+    "prior_runner_sha256": [
+      "e464eb745d01e88729b893e6413fbf914267fd1cf76da9b60e943e04533e5a82"
+    ],
+    "basis": "Two four-slot Phi-3 startup checks expired while loading Metal. Before any observed Phi request, assign two isolated 2048-token slots and extend the startup readiness timeout to 180 seconds. Checkpoint, prompt, JSON schema, generation limit and scoring remain the same."
+  }
+}

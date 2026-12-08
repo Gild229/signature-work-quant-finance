@@ -23,9 +23,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location("btc_month_ingestion", ROOT / "01_download_btc.py")
-one = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(one)
+FIRST_DEVELOPMENT_MONTH = "2018-01"
+LAST_DEVELOPMENT_MONTH = "2024-12"
+DEFAULT_WORK_DIR = ROOT.parent / "work" / "btc_weekly_development_data"
 
 
 def now_utc():
@@ -40,6 +40,8 @@ def month_range(start, end):
         datetime.strptime(value, "%Y-%m")
     if start > end:
         raise ValueError("Start month must not follow end month")
+    if start < FIRST_DEVELOPMENT_MONTH or end > LAST_DEVELOPMENT_MONTH:
+        raise ValueError(f"Only development months {FIRST_DEVELOPMENT_MONTH} through {LAST_DEVELOPMENT_MONTH} are allowed")
     if end >= datetime.now(timezone.utc).strftime("%Y-%m"):
         raise ValueError("Only completed UTC months may be downloaded")
     year, month = map(int, start.split("-"))
@@ -54,16 +56,16 @@ def digest(content):
     return hashlib.sha256(content).hexdigest()
 
 
-def download_month(month):
+def download_month(month, work_dir, ingestion):
     """Validate cached/downloaded bytes before preserving monthly artifacts."""
     name = f"BTCUSDT-1d-{month}"
     url = f"https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/{name}.zip"
-    raw = ROOT / "data" / "raw" / "binance"
+    raw = work_dir / "data" / "raw" / "binance"
     paths = {
         "archive": raw / (name + ".zip"),
         "checksum": raw / (name + ".zip.CHECKSUM"),
         "source_csv": raw / (name + ".csv"),
-        "processed": ROOT / "data" / "processed" / (name + ".csv"),
+        "processed": work_dir / "data" / "processed" / (name + ".csv"),
     }
     fetched = []
     contents = {}
@@ -72,7 +74,7 @@ def download_month(month):
         if paths[kind].exists():
             contents[kind] = paths[kind].read_bytes()
         else:
-            contents[kind] = one.fetch(url + suffix)
+            contents[kind] = ingestion.fetch(url + suffix)
             fetched.append(kind)
             if kind == "archive":
                 archive_downloaded_at = now_utc()
@@ -86,7 +88,7 @@ def download_month(month):
         if archive.namelist() != [name + ".csv"]:
             raise ValueError("ZIP must contain exactly the requested monthly CSV")
         contents["source_csv"] = archive.read(name + ".csv")
-    bars, unit = one.parse_bars(contents["source_csv"].decode("utf-8-sig"), month)
+    bars, unit = ingestion.parse_bars(contents["source_csv"].decode("utf-8-sig"), month)
     buffer = io.StringIO(newline="")
     writer = csv.DictWriter(buffer, fieldnames=list(bars[0]))
     writer.writeheader()
@@ -99,14 +101,13 @@ def download_month(month):
         "source_timestamp_unit": unit, "bar_timezone": "UTC",
         "zero_volume_rows": sum(float(bar["volume_btc"]) == 0 for bar in bars),
         "checked_at_utc": now_utc(), "retrieval": "downloaded" if fetched else "cached",
-        "downloaded_files_this_check": fetched, "terms_url": one.TERMS,
+        "downloaded_files_this_check": fetched, "terms_url": ingestion.TERMS,
         "attribution": "Binance Vision", "license": "CC BY-NC-SA 4.0 and dataset terms",
         "use": "historical development data; no model or strategy-return result",
         "code_assistance": "AI-assisted; student review pending",
     }
     if archive_downloaded_at is not None:
         manifest["downloaded_at_utc"] = archive_downloaded_at
-    # A cache without a manifest has unknown historical download time.
     manifest_path = raw / (name + ".manifest.json")
     if manifest_path.exists():
         previous = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -117,15 +118,15 @@ def download_month(month):
         if path.exists() and path.read_bytes() != contents[kind]:
             raise ValueError(f"Existing file differs; inspect before replacing: {path}")
     for kind, path in paths.items():
-        one.save_unchanged(path, contents[kind])
+        ingestion.save_unchanged(path, contents[kind])
     if not manifest_path.exists():
-        one.save_unchanged(manifest_path, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
+        ingestion.save_unchanged(manifest_path, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
     record = {
         "month": month, "rows": len(bars), "timestamp_unit": unit, "source_url": url,
         "retrieval": "downloaded" if fetched else "cached",
     }
     for kind, path in paths.items():
-        record[kind + "_file"] = path.relative_to(ROOT).as_posix()
+        record[kind + "_file"] = path.relative_to(work_dir).as_posix()
         record[kind + "_sha256"] = digest(contents[kind])
     return record
 
@@ -147,20 +148,25 @@ def save_batch(path, batch):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--start-month", default="2018-01")
-    parser.add_argument("--end-month", default="2026-10")
+    parser.add_argument("--start-month", default=FIRST_DEVELOPMENT_MONTH)
+    parser.add_argument("--end-month", default=LAST_DEVELOPMENT_MONTH)
+    parser.add_argument("--work-dir", type=Path, default=DEFAULT_WORK_DIR)
     args = parser.parse_args(argv)
     try:
         months = month_range(args.start_month, args.end_month)
     except ValueError as error:
         parser.error(str(error))
+    spec = importlib.util.spec_from_file_location("btc_month_ingestion", ROOT / "01_download_btc.py")
+    ingestion = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ingestion)
+    work_dir = args.work_dir.expanduser().resolve()
     expected_days = sum(calendar.monthrange(*map(int, month.split("-")))[1] for month in months)
-    path = ROOT / "reports" / "quality" / f"BTCUSDT-1d-{args.start_month}_{args.end_month}-download.json"
+    path = work_dir / "reports" / "quality" / f"BTCUSDT-1d-{args.start_month}_{args.end_month}-download.json"
     batch = {
         "status": "RUNNING", "start_month": args.start_month, "end_month": args.end_month,
         "expected_months": len(months), "expected_days": expected_days,
         "completed_months": 0, "verified_months_this_run": 0, "months": [],
-        "terms_url": one.TERMS, "attribution": "Binance Vision",
+        "terms_url": ingestion.TERMS, "attribution": "Binance Vision",
         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
         "use": "historical development data; no strategy-return or prospective result",
     }
@@ -172,12 +178,11 @@ def main(argv=None):
         records = previous.get("months", [])
         if [record["month"] for record in records] != months[:len(records)]:
             raise ValueError("Existing batch records are not a chronological prefix")
-        # Keep prior records if a retry fails, preserving their expected hashes.
         batch["months"] = records
     save_batch(path, batch)
     for index, month in enumerate(months):
         try:
-            record = download_month(month)
+            record = download_month(month, work_dir, ingestion)
             if index < len(batch["months"]):
                 old = batch["months"][index]
                 if {k: v for k, v in old.items() if k != "retrieval"} != {

@@ -1,0 +1,53 @@
+{
+  "additional_mature_development_labels": [
+    "2024-12-16",
+    "2024-12-23"
+  ],
+  "brokerage_orders": 0,
+  "checkpoint_total_mature_observations": 362,
+  "completed_at_utc": "2026-12-08T00:20:03.174642+00:00",
+  "development_availability_audits_verified": 104,
+  "development_forecasts_reproduced": 520,
+  "files_sha256": {
+    "checkpoint.json": "25de80d01b26268719d7ed7ac98e9edcdf2d9dc436f676ca11c4c0d0a2420a17",
+    "replay_verification.json": "e4665adae5a91f22637ee993ec4c61d367021c86a8a426e750e4547ca1089462"
+  },
+  "formal_scores": 0,
+  "new_holdout_forecasts": 0,
+  "paid_apis": 0,
+  "reserved_market_rows_read": 0,
+  "runner_sha256": "a74e64cc331e59908f7662dbe46f9527eb49407fb169facbe4ad4f53191075e6",
+  "runtime": {
+    "numpy": "2.5.4",
+    "python": "3.13.1"
+  },
+  "source_receipts": {
+    "base": {
+      "bytes": 145640,
+      "sha256": "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78",
+      "file": "base.json"
+    },
+    "baseline": {
+      "bytes": 11601,
+      "sha256": "23868c35f6fc3787de91dc6a88e0da9400a3c34f9140dcbd6d368b55f860dbed",
+      "file": "btc_weekly_baselines.py"
+    },
+    "helper": {
+      "bytes": 8035,
+      "sha256": "a339aa889ccf6c54f2f0db4d1ad28baf9e5c33b5b0e2090c40846ce4e3e6bc66",
+      "file": "btc_validation_kalman.py"
+    },
+    "kernel": {
+      "bytes": 3714,
+      "sha256": "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf",
+      "file": "user_kalman_kernel.py"
+    },
+    "weekly": {
+      "bytes": 52676,
+      "sha256": "115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be",
+      "file": "weekly.csv"
+    }
+  },
+  "stage": "Development-only original calibration replay and pre-holdout checkpoint",
+  "runner_file": "225_verify_btc_weekly_calibration.py"
+}

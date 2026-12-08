@@ -1,0 +1,45 @@
+{
+  "ablations": {
+    "clean_prompt": {
+      "calls_sha256": "824fe273fe36af1f8af4cbc7b8acea48bac8ca08d6147be771c8cc3360dbcedb",
+      "evaluated_weeks": 104,
+      "response_counts": {
+        "abstained": 90,
+        "ok": 14
+      }
+    },
+    "no_examples": {
+      "calls_sha256": "b909a6418e6576098844a28ed6dafca6eec4e79cc19f37e29155267c81d99977",
+      "evaluated_weeks": 104,
+      "response_counts": {
+        "invalid_response": 45,
+        "ok": 59
+      }
+    },
+    "required_integer": {
+      "calls_sha256": "84d6f81c6536b856c05075ed9604aeab70154b32439b0082bf4d47145eba7c8e",
+      "evaluated_weeks": 104,
+      "response_counts": {
+        "invalid_response": 11,
+        "ok": 93
+      }
+    }
+  },
+  "archived_forecast_models": 5,
+  "archived_main_forecast_records": 520,
+  "archived_order_diagnostic_records": 104,
+  "artifact_sha256": {
+    "base.json": "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78",
+    "independent_audit.json": "f8b4a9f3a3c0c4eae6c2000ebd0303ef32db210db5d39eea42b53302219e6764",
+    "metrics.csv": "e69ab024b1f72a0381294fb400734fc5076360e68ebb873651337d28c6ec0b1a",
+    "summary.json": "bab016c091eed23152d6028827ba96a4416671c127610116c90b81452dc00262",
+    "weekly.csv": "115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be"
+  },
+  "formal_holdout_opened": false,
+  "fresh_inference_calls": 0,
+  "mode": "archive_replay_verification_without_fresh_inference",
+  "scorecards_independently_verified": 10,
+  "source_months_verified": 84,
+  "weekly_cutoffs_independently_verified": 104,
+  "weekly_rows": 362
+}
