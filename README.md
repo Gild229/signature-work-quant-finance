@@ -104,10 +104,4 @@ Repeat in new output folders with `--model smollm3_few_shot` for the other propo
 
 The [formal historical protocol](configs/btc_weekly_holdout_protocol_v1.json) fixes the primary comparison to online Kalman versus fixed OLS on 90 scheduled weeks. The included preflight and scoring tools check protocol pins and accept a recorded ledger. The formal market-data run is pending. The historical calibration verifier and exact raw-response archive verifier require the original local development artifacts.
 
-## Citation and permissions
 
-Cite Yanzhen Liu, *Quant Finance: Kalman Filter and Time series based Price-Volume Model*, Duke Kunshan University Signature Work, first draft, December 2026. The paper draft is supplied separately.
-
-The source market data are credited to Binance Vision. Applicable dataset terms and model licenses are linked in [the data guide](data/README.md) and [the checkpoint catalog](configs/btc_expanded_validation_v1.json). This private academic repository includes the reproduction code and numeric forecasts. Obtain source market files and weights from their providers.
-
-Repository presentation follows the installation, data, running and code-map organization of [Market Regime Council](https://github.com/PEIYUNHUA/Market_Regime_Council).
