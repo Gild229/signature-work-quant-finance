@@ -1,3 +1,4 @@
+# Build weekly return targets and predictors from daily BTCUSDT spot bars.
 import argparse
 import calendar
 import csv

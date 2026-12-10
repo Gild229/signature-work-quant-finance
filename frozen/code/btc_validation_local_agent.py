@@ -1,3 +1,4 @@
+# Run the local SmolLM3 benchmark for next-day BTC return forecasts.
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager

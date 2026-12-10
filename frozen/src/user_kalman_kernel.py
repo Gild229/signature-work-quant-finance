@@ -1,3 +1,4 @@
+# Predict and update Kalman coefficient states and solve covariance systems.
 """Verbatim numerical functions from the user model; see local_sources.json."""
 from __future__ import annotations
 import numpy as np

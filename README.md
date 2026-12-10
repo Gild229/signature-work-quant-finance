@@ -24,6 +24,8 @@ The preflight checks the 90-week calendar and 18 frozen file hashes. It runs wit
 python frozen/run_benchmark.py preflight
 ```
 
+The launcher removes the descriptive source headers in a temporary copy before checking the original source hashes and running the pinned development code.
+
 ## Data
 
 The source is Binance Vision BTCUSDT spot daily bars. The [data guide](data/README.md) gives source months, data access terms, the UTC cutoff, and a worked row from the public ledger. The [development data guide](frozen/data/README.md) describes the source archive layout and daily CSV columns.
@@ -51,7 +53,7 @@ mkdir -p runs/latex
 
 ```sh
 python frozen/run_benchmark.py replay --run-dir runs/development
-python -I -B frozen/code/226_btc_weekly_split_sensitivity.py \
+python frozen/run_benchmark.py split-sensitivity \
   --weekly-csv runs/development/weekly.csv \
   --output runs/development/split_sensitivity.json
 ```
@@ -80,10 +82,10 @@ The archive's `frozen/README.md` lists the exact GGUF revisions and filenames. R
 mkdir -p runs/fresh
 ln -s "$BUNDLE/data" runs/fresh/data
 python code/run_llm.py formal --delivery runs/fresh \
-  --frozen-root "$PWD/frozen" --development "$BUNDLE/development/original" \
+  --frozen-root "$BUNDLE/frozen" --development "$BUNDLE/development/original" \
   --engine-assets "$ENGINE_ASSETS" --expanded-assets "$EXPANDED_ASSETS"
 python code/run_llm.py controls --delivery runs/fresh \
-  --frozen-root "$PWD/frozen" --development "$BUNDLE/development/original" \
+  --frozen-root "$BUNDLE/frozen" --development "$BUNDLE/development/original" \
   --engine-assets "$ENGINE_ASSETS" --expanded-assets "$EXPANDED_ASSETS"
 ```
 

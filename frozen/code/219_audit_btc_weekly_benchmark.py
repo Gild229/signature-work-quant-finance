@@ -1,3 +1,4 @@
+# Audit development forecasts and compare them with an expanding OLS baseline.
 import argparse
 import csv
 from datetime import date, datetime, timedelta

@@ -1,3 +1,4 @@
+# Validate DeepSeek prompt interventions and build their comparison tables.
 import argparse
 from collections import Counter
 from copy import deepcopy

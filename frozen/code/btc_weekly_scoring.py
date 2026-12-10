@@ -1,3 +1,4 @@
+# Compute paired weekly forecast errors and block-bootstrap confidence intervals.
 from collections import Counter
 from datetime import date, timedelta
 from math import isfinite

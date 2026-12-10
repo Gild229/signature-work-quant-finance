@@ -1,3 +1,4 @@
+# Reconstruct and verify weekly forecast calibration from pinned development inputs.
 import argparse
 import csv
 from datetime import UTC, date, datetime, timedelta

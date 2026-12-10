@@ -1,3 +1,4 @@
+# Download, verify, and parse Binance Vision BTCUSDT spot daily bars.
 """Downloads real Binance spot bars. It does not train a model or backtest a strategy.
 Data attribution: Binance Vision; dataset terms apply (CC BY-NC-SA 4.0).
 """

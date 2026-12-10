@@ -1,8 +1,11 @@
+# Run and verify the frozen weekly BTCUSDT research benchmark.
 import argparse
 import json
 from pathlib import Path
+from shutil import copytree, ignore_patterns
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parent
@@ -81,6 +84,23 @@ def preflight(_args):
     invoke("223_preflight_btc_weekly_holdout.py", "--protocol", HOLDOUT, "--project-root", ROOT)
 
 
+def split_sensitivity(args):
+    invoke("226_btc_weekly_split_sensitivity.py", "--weekly-csv", args.weekly_csv,
+           "--output", args.output)
+
+
+def run_from_frozen_snapshot():
+    with TemporaryDirectory(prefix="btc-weekly-") as temporary:
+        frozen = Path(temporary) / "frozen"
+        copytree(ROOT, frozen, ignore=ignore_patterns("__pycache__", "*.pyc"))
+        for directory in ("code", "src"):
+            for path in (frozen / directory).glob("*.py"):
+                source = path.read_bytes()
+                if source.startswith(b"# "):
+                    path.write_bytes(source.partition(b"\n")[2])
+        return subprocess.call([sys.executable, "-I", "-B", str(frozen / "run_benchmark.py"), *sys.argv[1:]])
+
+
 def main():
     parser = argparse.ArgumentParser(description="Reproduce the BTCUSDT weekly research benchmark")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -98,8 +118,12 @@ def main():
     inference.add_argument("--engine-assets-dir", type=Path, required=True)
     inference.add_argument("--ablations", action="store_true")
     commands.add_parser("preflight", help="Verify the locked calendar and file hashes").set_defaults(action=preflight)
+    sensitivity = commands.add_parser("split-sensitivity", help="Evaluate the archived chronological splits")
+    sensitivity.add_argument("--weekly-csv", type=Path, required=True)
+    sensitivity.add_argument("--output", type=Path, required=True)
+    sensitivity.set_defaults(action=split_sensitivity)
     args = parser.parse_args()
-    for name in ("run_dir", "processed_dir", "assets_dir", "engine_assets_dir"):
+    for name in ("run_dir", "processed_dir", "assets_dir", "engine_assets_dir", "weekly_csv", "output"):
         path = getattr(args, name, None)
         if path is not None:
             setattr(args, name, path.resolve())
@@ -110,4 +134,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if (CODE / "223_preflight_btc_weekly_holdout.py").read_bytes().startswith(b"# "):
+        raise SystemExit(run_from_frozen_snapshot())
     main()

@@ -1,3 +1,4 @@
+# Fit and update a Kalman regression for return forecasting.
 from hashlib import sha256
 from pathlib import Path
 

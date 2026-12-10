@@ -1,3 +1,4 @@
+# Validate the historical evaluation calendar and verify frozen artifact hashes.
 import argparse
 from datetime import UTC, date, datetime, time, timedelta
 from hashlib import file_digest, sha256

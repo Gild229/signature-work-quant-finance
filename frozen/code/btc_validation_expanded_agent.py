@@ -1,3 +1,4 @@
+# Run and record local language-model forecasts using configured runtime profiles.
 import argparse
 from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor

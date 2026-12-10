@@ -1,3 +1,4 @@
+# Rebuild the final draft’s historical scores, tables, and figures.
 import argparse
 from pathlib import Path
 from shutil import copyfile

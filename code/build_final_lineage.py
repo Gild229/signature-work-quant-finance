@@ -1,3 +1,4 @@
+# Reconstruct DeepSeek request lineage and receipt timing from archived records.
 import argparse
 from base64 import b64decode
 from collections import Counter

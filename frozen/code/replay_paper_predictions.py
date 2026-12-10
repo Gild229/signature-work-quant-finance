@@ -1,3 +1,4 @@
+# Reproduce development tables from archived weekly forecasts.
 import argparse
 from collections import Counter
 import csv

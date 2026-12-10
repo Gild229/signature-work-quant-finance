@@ -1,3 +1,4 @@
+# Validate and normalize BTCUSDT spot daily bars.
 """Input: the local Binance Vision spot BTCUSDT UTC daily-bar CSV from step 01.
 Keep Binance attribution and its applicable dataset terms with derived files.
 Only whitespace, equivalent numeric/time formats, order and exact duplicates

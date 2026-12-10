@@ -1,3 +1,4 @@
+# Evaluate weekly statistical forecasts across alternative development splits.
 import argparse
 import csv
 from datetime import date, datetime, timedelta

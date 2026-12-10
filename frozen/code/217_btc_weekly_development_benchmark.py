@@ -1,3 +1,4 @@
+# Prepare, run, and score the weekly BTCUSDT development benchmark.
 import argparse
 import csv
 from hashlib import sha256

@@ -1,3 +1,4 @@
+# Replay weekly DeepSeek forecasts with a required integer output.
 import argparse
 from collections import Counter
 import json

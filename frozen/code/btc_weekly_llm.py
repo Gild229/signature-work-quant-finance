@@ -1,3 +1,4 @@
+# Build and validate local language-model requests for weekly return forecasts.
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json

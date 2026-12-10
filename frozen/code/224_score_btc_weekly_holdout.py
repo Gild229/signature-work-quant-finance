@@ -1,3 +1,4 @@
+# Score a recorded weekly forecast ledger using the frozen evaluation protocol.
 import argparse
 from collections import Counter
 from datetime import date, timedelta

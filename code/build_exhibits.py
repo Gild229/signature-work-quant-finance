@@ -1,3 +1,4 @@
+# Build historical forecast tables and figures from the scored ledger.
 import argparse
 from collections import Counter, defaultdict
 import csv

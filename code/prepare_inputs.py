@@ -1,3 +1,4 @@
+# Build historical weekly feature packets and index the verified daily source bars.
 import argparse
 import csv
 from datetime import UTC, date, datetime, timedelta
@@ -19,7 +20,7 @@ import binance_daily_source_v1 as source
 DAY = timedelta(days=1)
 WEEK = timedelta(days=7)
 PROTOCOL_PIN = "d557c12e052ddf99f28a5e8f1e504a709ecf691cb2dbbc71b509c87e7d2ff70b"
-PARSER_PIN = "9f9bdbec539bdc0292608b2bbd20ed4b7c8d13603b23d4770d4bcf9b819330a9"
+PARSER_PIN = "60111d72214a5bdb17596d993e2cb105c8283d542e36c08c567905d71d189c7e"
 FEATURE_NAMES = ("momentum_7d", "volatility_7d", "volume_surprise_7d")
 ARCHIVE_URL = "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d"
 

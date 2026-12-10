@@ -1,3 +1,4 @@
+# Replay weekly DeepSeek forecasts with the original examples removed.
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor

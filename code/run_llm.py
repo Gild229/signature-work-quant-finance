@@ -1,3 +1,4 @@
+# Run local language-model forecasts and DeepSeek prompt controls.
 import argparse
 import base64
 from collections import Counter

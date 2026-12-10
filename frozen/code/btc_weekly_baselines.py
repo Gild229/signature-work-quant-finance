@@ -1,3 +1,4 @@
+# Generate weekly BTC return forecasts from statistical baselines.
 from datetime import date
 from math import isfinite
 

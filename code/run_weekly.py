@@ -1,3 +1,4 @@
+# Replay weekly statistical forecasts and score them alongside archived language-model forecasts.
 import argparse
 from collections import Counter, deque
 import csv

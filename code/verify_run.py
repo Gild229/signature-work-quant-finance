@@ -1,3 +1,4 @@
+# Audit forecast issuance, outcome access, and scoring against retained records.
 import argparse
 from base64 import b64decode
 from collections import Counter
