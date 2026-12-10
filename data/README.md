@@ -4,6 +4,26 @@ The source is the Binance Vision BTCUSDT spot archive at `https://data.binance.v
 
 The 90-week evaluation uses 21 monthly archives from January 2025 through September 2026 and the December 2024 archive for boundary features. The companion evidence archive retains the 22 provider ZIPs, their checksum files, and the original calibration inputs. The 14 completed days used for each feature packet precede the Sunday 23:55 UTC cutoff. The week starting December 30, 2024 crosses the reserved boundary, so its outcome is excluded from model updates and scoring.
 
+## Scoring ledger example
+
+This excerpt shows the first row of the [historical scoring ledger](../paper/ledger.json).
+
+```json
+{
+  "target_week_start_utc": "2025-01-06",
+  "issued_at_utc": "2025-01-05T23:55:00+00:00",
+  "realized_return": -0.038820759018502904,
+  "forecasts": {
+    "online_kalman": {"status": "ok", "prediction_decimal": 0.001165621873405397},
+    "deepseek_r1_distill_qwen_1_5b": {"status": "ok", "prediction_bps": 56}
+  }
+}
+```
+
+`issued_at_utc` is the simulated forecast cutoff. `realized_return` and `prediction_decimal` use simple-return units. Language-model forecasts use integer basis points. The full row has one forecast status for each of the 11 methods.
+
+## Rebuild historical inputs
+
 Set `BUNDLE` to the extracted companion archive root. Rebuild the inputs from a GitHub checkout:
 
 ```sh
