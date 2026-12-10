@@ -2,11 +2,11 @@
 
 Yanzhen Liu, Duke Kunshan University
 
-Signature Work final draft, 10 December 2026
+Signature Work manuscript, 10 December 2026, Rev07
 
-[Final manuscript](paper/report.pdf) · [LaTeX source](paper/report.tex) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
+[Rev07 manuscript (PDF)](paper/report.pdf) · [Rev07 LaTeX source](paper/report.tex) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
 
-The benchmark predicts the Monday-open to Sunday-close return of a complete UTC week on Binance BTCUSDT spot. The final draft compares six statistical methods and five local language models on 104 development weeks and a separate, protocol-locked historical calendar of 90 weeks. On those 90 weeks, Kalman and fixed OLS have RMSEs of 614.82 and 573.67 basis points. The mean paired difference in squared forecast error (Kalman minus fixed OLS) is 48,912.98 squared basis points, with a nominal 95% interval of 3,873.58 to 93,678.72. The 520 prompt-control calls use development weeks. The 450 formal model calls use the historical evaluation calendar.
+The benchmark predicts the Monday-open to Sunday-close return of a complete UTC week on Binance BTCUSDT spot. The manuscript compares six statistical methods and five local language models on 104 development weeks and a separate, protocol-locked historical calendar of 90 weeks. On those 90 weeks, Kalman and fixed OLS have RMSEs of 614.82 and 573.67 basis points. The mean paired difference in squared forecast error (Kalman minus fixed OLS) is 48,912.98 squared basis points, with a nominal 95% interval of 3,873.58 to 93,678.72. The 520 prompt-control calls use development weeks. The 450 formal model calls use the historical evaluation calendar.
 
 ## Installation
 
@@ -62,7 +62,7 @@ The launcher obtains and checksum-verifies 84 monthly Binance Vision files, then
 
 ### Rebuild from archived source records
 
-The companion evidence archive `SW_Weekly_Final_Draft_2026-12-10.zip` contains the historical input ZIPs, calibration files, original model requests and responses, and feature and update audits. Set `BUNDLE` to an absolute path to the extracted archive root, using a working copy for commands that generate files.
+The companion evidence archive `SW_Weekly_Final_Draft_2026-12-10.zip` contains the historical input ZIPs, calibration files, original model requests and responses, and feature and update audits. It also preserves the manuscript snapshot from release `2026-12-10-final-delta-r1` and the corresponding `RELEASE.json` and `SHA256SUMS.txt`. Set `BUNDLE` to an absolute path to the extracted archive root, using a working copy for commands that generate files.
 
 ```sh
 python code/run_weekly.py --bundle "$BUNDLE" --run-dir runs/formal
@@ -102,9 +102,15 @@ These runs make new local model calls. Compare their outputs with the archived f
 | [`frozen/`](frozen/) | Original Kalman kernel, statistical baselines, scorer, prompt configuration, and development replay |
 | [`paper/`](paper/) | Manuscript, exhibits and numerical records used to regenerate the results |
 
-## Final draft files
+## Manuscript and evidence versions
 
-Final manuscript PDF SHA-256 `801c19361d3aad9f3ed254714b730f1913c338350094f36d2c5eb0cacb7f55a9`. Companion archive SHA-256 `bb4c9774824eedd2545f22dcf8191be473c6eca1fdf2d032ce8ec7efbfa750fd`.
+Rev07 revises the related work, forecast methods, evaluation design, historical execution chronology, discussion, and reproducibility appendix. Its tables and figures use the frozen evaluation and archived forecasts described above.
+
+| File | SHA-256 |
+| --- | --- |
+| [Rev07 PDF](paper/report.pdf) | `89242df917b3d287472be82951a4b2b004e001bd3d91b5de8bbbcd54c57372f9` |
+| [Rev07 LaTeX source](paper/report.tex) | `2b6fee01c2aa66c4dd50f4d6f0148a66634561361e31527738dfadb3a2aee5c0` |
+| Companion evidence archive, release `2026-12-10-final-delta-r1` | `bb4c9774824eedd2545f22dcf8191be473c6eca1fdf2d032ce8ec7efbfa750fd` |
 
 ## Data attribution
 
@@ -118,7 +124,7 @@ Market data attribution belongs to Binance Vision. Scoring records and aggregate
   title  = {Weekly {Bitcoin} Return Forecasting: Evaluating {Kalman} Updating
             and Diagnosing Language-Model Forecasts},
   year   = {2026},
-  note   = {Signature Work manuscript, Duke Kunshan University, 10 December draft},
+  note   = {Signature Work manuscript, Duke Kunshan University, 10 December draft, revision 7},
   url    = {https://github.com/Gild229/signature-work-quant-finance}
 }
 ```
