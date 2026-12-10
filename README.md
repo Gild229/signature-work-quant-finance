@@ -2,9 +2,9 @@
 
 Yanzhen Liu, Duke Kunshan University
 
-Signature Work manuscript, 10 December 2026, Rev07
+Signature Work manuscript, 10 December 2026, Rev08
 
-[Rev07 manuscript (PDF)](paper/report.pdf) · [Rev07 LaTeX source](paper/report.tex) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
+[Rev08 manuscript (PDF)](paper/report.pdf) · [Rev08 LaTeX source](paper/report.tex) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
 
 The benchmark predicts the Monday-open to Sunday-close return of a complete UTC week on Binance BTCUSDT spot. The manuscript compares six statistical methods and five local language models on 104 development weeks and a separate, protocol-locked historical calendar of 90 weeks. On those 90 weeks, Kalman and fixed OLS have RMSEs of 614.82 and 573.67 basis points. The mean paired difference in squared forecast error (Kalman minus fixed OLS) is 48,912.98 squared basis points, with a nominal 95% interval of 3,873.58 to 93,678.72. The 520 prompt-control calls use development weeks. The 450 formal model calls use the historical evaluation calendar.
 
@@ -104,12 +104,12 @@ These runs make new local model calls. Compare their outputs with the archived f
 
 ## Manuscript and evidence versions
 
-Rev07 revises the related work, forecast methods, evaluation design, historical execution chronology, discussion, and reproducibility appendix. Its tables and figures use the frozen evaluation and archived forecasts described above.
+Rev08 refines the wording of Section 6.1 and carries forward the earlier revisions to related work, methods, evaluation design, discussion, and reproducibility. Its tables and figures use the frozen evaluation and archived forecasts described above.
 
 | File | SHA-256 |
 | --- | --- |
-| [Rev07 PDF](paper/report.pdf) | `89242df917b3d287472be82951a4b2b004e001bd3d91b5de8bbbcd54c57372f9` |
-| [Rev07 LaTeX source](paper/report.tex) | `2b6fee01c2aa66c4dd50f4d6f0148a66634561361e31527738dfadb3a2aee5c0` |
+| [Rev08 PDF](paper/report.pdf) | `a96647b89c3e64d202e9dbf75636e2641f17d99f28a46b211e156ef05e44545a` |
+| [Rev08 LaTeX source](paper/report.tex) | `16e0f5076af0d4ead45d7d35799a4927481662f1f5a57201d7e1ca4454217cf5` |
 | Companion evidence archive, release `2026-12-10-final-delta-r1` | `bb4c9774824eedd2545f22dcf8191be473c6eca1fdf2d032ce8ec7efbfa750fd` |
 
 ## Data attribution
@@ -124,7 +124,7 @@ Market data attribution belongs to Binance Vision. Scoring records and aggregate
   title  = {Weekly {Bitcoin} Return Forecasting: Evaluating {Kalman} Updating
             and Diagnosing Language-Model Forecasts},
   year   = {2026},
-  note   = {Signature Work manuscript, Duke Kunshan University, 10 December draft, revision 7},
+  note   = {Signature Work manuscript, Duke Kunshan University, 10 December draft, revision 8},
   url    = {https://github.com/Gild229/signature-work-quant-finance}
 }
 ```
