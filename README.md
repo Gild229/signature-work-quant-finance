@@ -1,8 +1,21 @@
-# Quant Finance: Kalman Filter and Time series based Price-Volume Model
+# Weekly Bitcoin Return Forecasting: Evaluating Kalman Updating and Diagnosing Language-Model Forecasts
 
-Yanzhen Liu · Duke Kunshan University 
+Yanzhen Liu, Duke Kunshan University
 
-This repository reproduces the first-draft experiments on Binance BTCUSDT spot. Each method predicts the next complete UTC week's Monday-open to Sunday-close return. The completed retrospective development benchmark uses 257 initial training weeks and 104 validation weeks starting 2 January 2023 through 23 December 2024. The 90-week formal historical evaluation has a locked protocol and remains pending.
+Read the [final manuscript PDF](paper/report.pdf) or compile the [LaTeX source](paper/report.tex) with its bundled exhibits. The benchmark predicts the Monday-open to Sunday-close return of the next complete UTC week on Binance BTCUSDT spot.
+
+## Final research progress
+
+- The development benchmark covers 104 validation weeks using a 257-week initial calibration. The three chronological calibration runs also compare forecasts on 52 common weeks.
+- The protocol-locked historical evaluation covers 90 weeks and 11 methods. All 990 positions were scored. Kalman and fixed OLS have RMSEs of 614.82 and 573.67 bp. The mean paired squared-error difference (Kalman minus fixed OLS) is +48,912.98 bp², with a nominal 95% interval from 3,873.58 to 93,678.72 bp². [Frozen scorer output](paper/formal_score.json)
+- The 520 development-period DeepSeek control calls are separate from the 450 formal LLM calls. Appendix E and the [control receipt map](paper/control_receipt_timing.json) distinguish pre-dispatch metadata creation, client response windows, and summary completion.
+
+The evidence archive `SW_Weekly_Final_Draft_2026-12-10.zip` accompanies the manuscript as a separate research artifact. It includes the original requests and responses, execution and maturity logs, and verification scripts. Its evidence paths are relative to the archive root.
+
+| File | SHA-256 |
+| --- | --- |
+| `paper/report.pdf` | `801c19361d3aad9f3ed254714b730f1913c338350094f36d2c5eb0cacb7f55a9` |
+| `SW_Weekly_Final_Draft_2026-12-10.zip` | `bb4c9774824eedd2545f22dcf8191be473c6eca1fdf2d032ce8ec7efbfa750fd` |
 
 ## Installation
 
@@ -26,7 +39,7 @@ The benchmark needs 84 Binance Vision monthly BTCUSDT spot daily files, from Jan
 
 ## Running
 
-### Recompute the draft tables
+### Recompute the development tables
 
 ```bash
 python run_benchmark.py replay --run-dir runs/paper
@@ -83,7 +96,7 @@ python run_benchmark.py infer --run-dir runs/fresh \
   --ablations
 ```
 
-For a fresh market download, omit `--processed-dir`. Omit `--ablations` to run just the five main models and the DeepSeek order diagnostic. The runner verifies asset hashes and writes `metrics.csv`, `summary.json`, the independent audit and the actual model logs under the chosen run directory. The archived replay is the reference for reproducing the exact numbers in the draft. Fresh inference is separately recorded.
+For a fresh market download, omit `--processed-dir`. Omit `--ablations` to run just the five main models and the DeepSeek order diagnostic. The runner verifies asset hashes and writes `metrics.csv`, `summary.json`, the independent audit and the actual model logs under the chosen run directory. The archived replay reproduces the development-period numbers in the manuscript. Fresh inference is separately recorded.
 
 Submission verification rebuilt the 84 public monthly inputs and reproduced both draft tables from a clean checkout. A fresh Apple Silicon inference run matched 931 of 936 archived status-and-prediction records. All five differences came from DeepSeek configurations. [Verification details](results/README.md)
 
@@ -114,6 +127,4 @@ Repeat in new output folders with `--model smollm3_few_shot` for the other propo
 | [results/](results/) | Numeric forecast records used to reconstruct the draft tables. |
 | [evidence/](evidence/restart_20261009/) | Original aggregate results and verification records. |
 
-The [formal historical protocol](configs/btc_weekly_holdout_protocol_v1.json) fixes the primary comparison to online Kalman versus fixed OLS on 90 scheduled weeks. The included preflight and scoring tools check protocol pins and accept a recorded ledger. The formal market-data run is pending. The historical calibration verifier and exact raw-response archive verifier require the original local development artifacts.
-
-
+The [formal historical protocol](configs/btc_weekly_holdout_protocol_v1.json) fixes the primary comparison to online Kalman versus fixed OLS on 90 scheduled weeks. The included preflight and scorer check the frozen protocol and apply it to a recorded ledger. This repository provides development replay and the final historical score output. The historical calibration verifier and exact raw-response archive verifier require the original local development artifacts.

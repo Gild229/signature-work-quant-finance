@@ -1,0 +1,19 @@
+\begingroup\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method & $n$ & RMSE (bp) & MAE (bp) & $R^2_{\mathrm{ref}}$ & Cov. (\%) \\
+\midrule
+Zero & 90 & 570.96 & 427.16 & 0.0135 & 100.0 \\
+Training mean & 90 & 574.85 & 434.69 & 0.0000 & 100.0 \\
+Expanding mean & 90 & 578.98 & 439.92 & -0.0144 & 100.0 \\
+Fixed OLS & 90 & 573.67 & 431.64 & 0.0041 & 100.0 \\
+Online Kalman & 90 & 614.82 & 464.93 & -0.1439 & 100.0 \\
+Expanding OLS & 90 & 578.18 & 442.44 & -0.0116 & 100.0 \\
+SmolLM3 & 90 & 980.78 & 800.44 & -1.9109 & 100.0 \\
+DeepSeek & 90 & 571.61 & 433.69 & 0.0112 & 100.0 \\
+Qwen2.5 & 90 & 657.55 & 464.65 & -0.3084 & 100.0 \\
+SmolLM2 & 90 & 647.54 & 509.03 & -0.2689 & 100.0 \\
+Phi-3 & 90 & 631.57 & 478.74 & -0.2071 & 100.0 \\
+\bottomrule
+\end{tabular}
+\endgroup

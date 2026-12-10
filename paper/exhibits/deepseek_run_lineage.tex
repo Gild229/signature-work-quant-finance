@@ -1,0 +1,12 @@
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}lYlrrl@{}}
+\toprule
+Run ID & Role & UTC span & RMSE (bp) & Changed & Ledger SHA-256 \\
+\midrule
+D-ARCH & Original benchmark & 7~Dec 20:48:34--20:49:00 & 725.18 & 0 & \texttt{c3894dd3} \\
+D-FRESH & Earlier fresh inference & 8~Dec 01:52:18--01:52:42 & 722.65 & 3 & \texttt{f5a8e49c} \\
+C-BASE & Control reference & 9~Dec 22:04:07--22:04:38 & 725.45 & 2 & \texttt{f52f57eb} \\
+C-REPEAT & Matched control repeat & 9~Dec 22:04:42--22:05:12 & 725.56 & 1 & \texttt{aab1de3c} \\
+\bottomrule
+\end{tabularx}
+\endgroup

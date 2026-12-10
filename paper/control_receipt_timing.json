@@ -1,0 +1,291 @@
+{
+  "calls_rebuilt_from_retained_control_design_code": 520,
+  "earliest_retained_control_design_timestamp_utc": "2026-12-09T22:04:00.868750+00:00",
+  "new_inference_calls": 0,
+  "new_path_digest_receipts": [
+    "query_sign_inversion",
+    "early_examples_reversed",
+    "final_label_sign_inversion"
+  ],
+  "old_path_digest_receipts": [
+    "untouched",
+    "untouched_repeat"
+  ],
+  "per_condition": {
+    "early_examples_reversed": {
+      "call_ledger_sha256": "15d5876b99cd894e3b0316253840088c542cde4e587f1bca14c8e6c129b859c3",
+      "call_log": "controls/early_examples_reversed/calls.jsonl",
+      "condition": "early_examples_reversed",
+      "dispatch_events": 104,
+      "dispatch_ledger_sha256": "d816465325574c7d8c6d37eafe72986833e68a8697df47046b0bfb63cad46166",
+      "dispatch_log": "controls/early_examples_reversed/dispatch.jsonl",
+      "display_condition": "First-seven reorder",
+      "eligible_requests": 104,
+      "exact_runner_path_hash_sampled_at_utc": null,
+      "finish_reason_counts": {
+        "stop": 104
+      },
+      "first_dispatch_utc": "2026-12-09T22:05:47.906992+00:00",
+      "last_response_observed_utc": "2026-12-09T22:06:17.139261+00:00",
+      "manuscript_run_id": "C-ORDER",
+      "method_receipt": "controls/early_examples_reversed/method.json",
+      "method_receipt_sha256": "cad17e850976bcad9f9099eb9b98b6623a4409d0b9bc34d056d915cbe26e24a9",
+      "min_max_tokens": {
+        "completion_tokens": [
+          17,
+          21
+        ],
+        "prompt_tokens": [
+          605,
+          607
+        ]
+      },
+      "planned_positions": 104,
+      "position_ledger_sha256": "c9cf8144f30a642a0b208502b34510462ed580e6b199e77772f1e5cf7d85e3ea",
+      "raw_first_call_records": 104,
+      "raw_http_reply_records": 104,
+      "receipt_created_at_utc": "2026-12-09T22:05:44.578389+00:00",
+      "recorded_runner_path_sha256": "bd8da43856ff1fd4f4c433fa1a649c4d3a611cd39b83c97fe17624bfc0c810a7",
+      "request_fields_changed_by_verified_intervention": [
+        "messages[0].content.training_examples[0:7]"
+      ],
+      "runner_path_sha256_recorded_at_subrun_start": "bd8da43856ff1fd4f4c433fa1a649c4d3a611cd39b83c97fe17624bfc0c810a7",
+      "status_counts": {
+        "abstained": 0,
+        "invalid_response": 0,
+        "missing_input": 0,
+        "ok": 104,
+        "runtime_failure": 0
+      },
+      "summary": "controls/early_examples_reversed/summary.json",
+      "summary_completion_time_utc": "2026-12-09T22:06:17.232053+00:00",
+      "summary_sha256": "1619127d71d6fd5300b7b8daa813ddc6ec1695cc40cb600938137cfe0278026f"
+    },
+    "final_label_sign_inversion": {
+      "call_ledger_sha256": "5cc5a572cc817f8f2f8ffa66585debfb0dbe59a76575fc9bc456a48155974baf",
+      "call_log": "controls/final_label_sign_inversion/calls.jsonl",
+      "condition": "final_label_sign_inversion",
+      "dispatch_events": 104,
+      "dispatch_ledger_sha256": "4bc570d53f289553aeb0729594b64f67979c463b7e7323906223276029382599",
+      "dispatch_log": "controls/final_label_sign_inversion/dispatch.jsonl",
+      "display_condition": "Final-label inversion",
+      "eligible_requests": 104,
+      "exact_runner_path_hash_sampled_at_utc": null,
+      "finish_reason_counts": {
+        "stop": 104
+      },
+      "first_dispatch_utc": "2026-12-09T22:06:20.800899+00:00",
+      "last_response_observed_utc": "2026-12-09T22:06:49.573769+00:00",
+      "manuscript_run_id": "C-LABEL",
+      "method_receipt": "controls/final_label_sign_inversion/method.json",
+      "method_receipt_sha256": "8b903ffefc2eb7155b60cbd4a9c0b1098c5bcf3fbb8184bd45d24178bd1d6172",
+      "min_max_tokens": {
+        "completion_tokens": [
+          19,
+          21
+        ],
+        "prompt_tokens": [
+          605,
+          607
+        ]
+      },
+      "planned_positions": 104,
+      "position_ledger_sha256": "48e8b6e9750f40679746194a8dc1c8ee239f2772de2ab5b34bc1432386a66624",
+      "raw_first_call_records": 104,
+      "raw_http_reply_records": 104,
+      "receipt_created_at_utc": "2026-12-09T22:06:17.237075+00:00",
+      "recorded_runner_path_sha256": "bd8da43856ff1fd4f4c433fa1a649c4d3a611cd39b83c97fe17624bfc0c810a7",
+      "request_fields_changed_by_verified_intervention": [
+        "messages[0].content.training_examples[7].return_bps"
+      ],
+      "runner_path_sha256_recorded_at_subrun_start": "bd8da43856ff1fd4f4c433fa1a649c4d3a611cd39b83c97fe17624bfc0c810a7",
+      "status_counts": {
+        "abstained": 0,
+        "invalid_response": 0,
+        "missing_input": 0,
+        "ok": 104,
+        "runtime_failure": 0
+      },
+      "summary": "controls/final_label_sign_inversion/summary.json",
+      "summary_completion_time_utc": "2026-12-09T22:06:49.667519+00:00",
+      "summary_sha256": "fca28b604be547b948390de57ed58e709afb7019aad010330d889e084bb9a4e7"
+    },
+    "query_sign_inversion": {
+      "call_ledger_sha256": "ba23b472c3653f486577166ba9017d93a756bcda48460b7cb53adb551548943d",
+      "call_log": "controls/query_sign_inversion/calls.jsonl",
+      "condition": "query_sign_inversion",
+      "dispatch_events": 104,
+      "dispatch_ledger_sha256": "618bc37bbf3f6b078dc23b0b6d3c8aeb7007bd1740430fc9fafe1f078f63ebd4",
+      "dispatch_log": "controls/query_sign_inversion/dispatch.jsonl",
+      "display_condition": "Query sign inversion",
+      "eligible_requests": 104,
+      "exact_runner_path_hash_sampled_at_utc": null,
+      "finish_reason_counts": {
+        "stop": 104
+      },
+      "first_dispatch_utc": "2026-12-09T22:05:16.557532+00:00",
+      "last_response_observed_utc": "2026-12-09T22:05:44.478408+00:00",
+      "manuscript_run_id": "C-QUERY",
+      "method_receipt": "controls/query_sign_inversion/method.json",
+      "method_receipt_sha256": "25f2af835f1c74a6a26168661ee2b99bc0b66f12d7fd1b4973aeda01b9ddd55a",
+      "min_max_tokens": {
+        "completion_tokens": [
+          19,
+          21
+        ],
+        "prompt_tokens": [
+          605,
+          607
+        ]
+      },
+      "planned_positions": 104,
+      "position_ledger_sha256": "574e1141397102d65f1ec486e317ac9e9df6b8b858e6c3aa5247c100bbd43afb",
+      "raw_first_call_records": 104,
+      "raw_http_reply_records": 104,
+      "receipt_created_at_utc": "2026-12-09T22:05:12.912249+00:00",
+      "recorded_runner_path_sha256": "bd8da43856ff1fd4f4c433fa1a649c4d3a611cd39b83c97fe17624bfc0c810a7",
+      "request_fields_changed_by_verified_intervention": [
+        "messages[0].content.current_features_to_forecast"
+      ],
+      "runner_path_sha256_recorded_at_subrun_start": "bd8da43856ff1fd4f4c433fa1a649c4d3a611cd39b83c97fe17624bfc0c810a7",
+      "status_counts": {
+        "abstained": 0,
+        "invalid_response": 0,
+        "missing_input": 0,
+        "ok": 104,
+        "runtime_failure": 0
+      },
+      "summary": "controls/query_sign_inversion/summary.json",
+      "summary_completion_time_utc": "2026-12-09T22:05:44.573324+00:00",
+      "summary_sha256": "a0be94623e9774e071c3800e77c0a9b6620fe990c2a3ca855b15ee6c6e96b1c2"
+    },
+    "untouched": {
+      "call_ledger_sha256": "35cac0ca65bfa78eb91bd2aba134bbd9de1546f674cf4b86df4dcf83a39dac4b",
+      "call_log": "controls/untouched/calls.jsonl",
+      "condition": "untouched",
+      "dispatch_events": 104,
+      "dispatch_ledger_sha256": "ee3d8d7937e0005a253bd54fcf706f0480cc292326d0b4e6dc10c92b7fe4015d",
+      "dispatch_log": "controls/untouched/dispatch.jsonl",
+      "display_condition": "Unmodified",
+      "eligible_requests": 104,
+      "exact_runner_path_hash_sampled_at_utc": null,
+      "finish_reason_counts": {
+        "stop": 104
+      },
+      "first_dispatch_utc": "2026-12-09T22:04:07.983129+00:00",
+      "last_response_observed_utc": "2026-12-09T22:04:38.888654+00:00",
+      "manuscript_run_id": "C-BASE",
+      "method_receipt": "controls/untouched/method.json",
+      "method_receipt_sha256": "9e62757c1c10ad97b8fdc7f12f04542d03631f7a7907e405d2a5f355eea08fe3",
+      "min_max_tokens": {
+        "completion_tokens": [
+          19,
+          22
+        ],
+        "prompt_tokens": [
+          605,
+          607
+        ]
+      },
+      "planned_positions": 104,
+      "position_ledger_sha256": "f52f57ebae163dd54e72c7d88e3e9c721cc067e51a8f69c374251e4ffc9e02d1",
+      "raw_first_call_records": 104,
+      "raw_http_reply_records": 104,
+      "receipt_created_at_utc": "2026-12-09T22:04:00.875695+00:00",
+      "recorded_runner_path_sha256": "8edd9c38d6d8800b81e849ea76bdf90de363cdb7a7824a8d550ffb980d88de0e",
+      "request_fields_changed_by_verified_intervention": [],
+      "runner_path_sha256_recorded_at_subrun_start": "8edd9c38d6d8800b81e849ea76bdf90de363cdb7a7824a8d550ffb980d88de0e",
+      "status_counts": {
+        "abstained": 0,
+        "invalid_response": 0,
+        "missing_input": 0,
+        "ok": 104,
+        "runtime_failure": 0
+      },
+      "summary": "controls/untouched/summary.json",
+      "summary_completion_time_utc": "2026-12-09T22:04:38.983748+00:00",
+      "summary_sha256": "5fee887fdc91e162f5f477a3efe4e9ae34f5f3b76ac81b7df5a90ca009699e3c"
+    },
+    "untouched_repeat": {
+      "call_ledger_sha256": "4ccf2cb0d6dfff48d5cafd8fc6d8a4588e3ef51fac9d7e2371be131e3aab0737",
+      "call_log": "controls/untouched_repeat/calls.jsonl",
+      "condition": "untouched_repeat",
+      "dispatch_events": 104,
+      "dispatch_ledger_sha256": "f38319d590410ab641ce40b8dede74d0fae4e7d1a2c70bb51192f44876057145",
+      "dispatch_log": "controls/untouched_repeat/dispatch.jsonl",
+      "display_condition": "Unmodified repeat",
+      "eligible_requests": 104,
+      "exact_runner_path_hash_sampled_at_utc": null,
+      "finish_reason_counts": {
+        "stop": 104
+      },
+      "first_dispatch_utc": "2026-12-09T22:04:42.293869+00:00",
+      "last_response_observed_utc": "2026-12-09T22:05:12.821772+00:00",
+      "manuscript_run_id": "C-REPEAT",
+      "method_receipt": "controls/untouched_repeat/method.json",
+      "method_receipt_sha256": "481791281dd5177182536c712967c605222b4f3fd46cef599eea3940af4a4d44",
+      "min_max_tokens": {
+        "completion_tokens": [
+          19,
+          22
+        ],
+        "prompt_tokens": [
+          605,
+          607
+        ]
+      },
+      "planned_positions": 104,
+      "position_ledger_sha256": "aab1de3c53869d46261150712c2b9988c7cbcebd572793a47fde66c825a0a011",
+      "raw_first_call_records": 104,
+      "raw_http_reply_records": 104,
+      "receipt_created_at_utc": "2026-12-09T22:04:38.987351+00:00",
+      "recorded_runner_path_sha256": "8edd9c38d6d8800b81e849ea76bdf90de363cdb7a7824a8d550ffb980d88de0e",
+      "request_fields_changed_by_verified_intervention": [],
+      "runner_path_sha256_recorded_at_subrun_start": "8edd9c38d6d8800b81e849ea76bdf90de363cdb7a7824a8d550ffb980d88de0e",
+      "status_counts": {
+        "abstained": 0,
+        "invalid_response": 0,
+        "missing_input": 0,
+        "ok": 104,
+        "runtime_failure": 0
+      },
+      "summary": "controls/untouched_repeat/summary.json",
+      "summary_completion_time_utc": "2026-12-09T22:05:12.908160+00:00",
+      "summary_sha256": "349feea88a7b70815d2c8dc8a941bb6de0a1ebeeb5039807069354f1b21c0232"
+    }
+  },
+  "process_identity_limit": "The design timestamp, subrun receipts and captured HTTP calls time the recorded execution events. No independent OS process-launch or source-modification telemetry was retained. The operator provenance note records the preloaded control runner; this replay verifies the archived request bytes, pinned runtime identities and corresponding decoded responses without certifying every action of the historical process.",
+  "process_launch_timestamp_utc": null,
+  "retained_control_source": {
+    "path": "controls/executed_runner.py",
+    "sha256": "8edd9c38d6d8800b81e849ea76bdf90de363cdb7a7824a8d550ffb980d88de0e"
+  },
+  "runner_path_sampled_in_predecessor": {
+    "meaning": "A read of bytes at the launcher pathname on disk during subrun metadata preparation.",
+    "path": "SW_Weekly_Formal_90w_2026-12-10/code/run_llm.py",
+    "rule_in_source": "file_sha(Path(__file__))"
+  },
+  "scope": "Preserved source identity and request/response-level audit for five development control sessions",
+  "source_path_digest_change_observation_utc": {
+    "exact_source_edit_time_utc": null,
+    "first_dispatch_in_first_new_digest_subrun_utc": "2026-12-09T22:05:16.557532+00:00",
+    "first_new_receipt_created_at_utc": "2026-12-09T22:05:12.912249+00:00",
+    "last_old_receipt_created_at_utc": "2026-12-09T22:04:38.987351+00:00",
+    "last_old_summary_completion_time_utc": "2026-12-09T22:05:12.908160+00:00",
+    "qualification": "The last old and first new values are method metadata creation timestamps associated with the sampled path digests. Neither records a response, a precisely timed file hash read, or a source edit. The old-digest repeat method metadata is created before its own first dispatch."
+  },
+  "timestamp_and_digest_field_semantics": {
+    "display_precision": "Appendix timestamps are truncated to milliseconds. This JSON retains log precision.",
+    "first_dispatch_utc": "Minimum dispatch.jsonl.request_started_at_utc, cross-checked by call ID against calls.jsonl.",
+    "last_response_observed_utc": "Maximum calls.jsonl.response_observed_at_utc, recorded by the HTTP client.",
+    "manuscript_run_id": "Short report identifier for the archived condition directory.",
+    "method_receipt": "controls/<condition>/method.json is the identity of the method metadata record.",
+    "receipt_created_at_utc": "method.json.created_at_utc is captured when metadata construction starts, before runner_sha256 is evaluated and before the metadata is written or requests are dispatched. The precise hash read and metadata file write times were not logged.",
+    "recorded_runner_path_sha256": "method.json.runner_sha256 is the sampled digest of Path(__file__) on disk. It does not measure the process's loaded source bytes.",
+    "summary_completion_time_utc": "summary.json.completion_time_utc is captured during summary preparation after the HTTP calls. It precedes writing the summary file. It is verified against the associated logs and the next method metadata time, when there is a next condition."
+  },
+  "updated_formal_source": {
+    "path": "code/run_llm.py",
+    "sha256": "bd8da43856ff1fd4f4c433fa1a649c4d3a611cd39b83c97fe17624bfc0c810a7"
+  }
+}
