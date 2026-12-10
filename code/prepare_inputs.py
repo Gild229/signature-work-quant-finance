@@ -19,7 +19,7 @@ import binance_daily_source_v1 as source
 DAY = timedelta(days=1)
 WEEK = timedelta(days=7)
 PROTOCOL_PIN = "d557c12e052ddf99f28a5e8f1e504a709ecf691cb2dbbc71b509c87e7d2ff70b"
-PARSER_PIN = "8171a88f0ec75bae235eb9e169ec4f444a55733ddb9759a621b9759cc6c077fc"
+PARSER_PIN = "9f9bdbec539bdc0292608b2bbd20ed4b7c8d13603b23d4770d4bcf9b819330a9"
 FEATURE_NAMES = ("momentum_7d", "volatility_7d", "volume_surprise_7d")
 ARCHIVE_URL = "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d"
 

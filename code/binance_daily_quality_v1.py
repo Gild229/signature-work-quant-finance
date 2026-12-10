@@ -1,6 +1,4 @@
-"""AI-assisted BTC data checks for student review; no model or backtest.
-
-Input: the local Binance Vision spot BTCUSDT UTC daily-bar CSV from step 01.
+"""Input: the local Binance Vision spot BTCUSDT UTC daily-bar CSV from step 01.
 Keep Binance attribution and its applicable dataset terms with derived files.
 Only whitespace, equivalent numeric/time formats, order and exact duplicates
 are cleaned. Missing observations and suspicious prices are never filled.

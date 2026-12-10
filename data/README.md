@@ -37,4 +37,6 @@ python code/prepare_inputs.py \
 
 The output includes the forecast-only feature packets, normalized daily bars, date index, data quality screen and source manifest. The preparer checks the compressed source bytes against the provider checksums and handles the transition from milliseconds in December 2024 to microseconds in January 2025. The archive's bar timestamps describe candle intervals. Actual live availability would require independently recorded receipt times.
 
+The rebuilt manifest records the parser and quality-checker hashes used for that run. The companion archive preserves the original manuscript-run manifest.
+
 The [development data guide](../frozen/data/README.md) covers the separate January 2018 to December 2024 development source.

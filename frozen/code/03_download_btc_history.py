@@ -1,6 +1,6 @@
 """Download and validate monthly Binance BTCUSDT daily development data.
 
-AI-assisted code for student review. Data attribution: Binance Vision.
+Data attribution: Binance Vision.
 Terms: https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md
 License: https://creativecommons.org/licenses/by-nc-sa/4.0/
 This is historical data ingestion, not a strategy-return or prospective result.
@@ -104,7 +104,6 @@ def download_month(month, work_dir, ingestion):
         "downloaded_files_this_check": fetched, "terms_url": ingestion.TERMS,
         "attribution": "Binance Vision", "license": "CC BY-NC-SA 4.0 and dataset terms",
         "use": "historical development data; no model or strategy-return result",
-        "code_assistance": "AI-assisted; student review pending",
     }
     if archive_downloaded_at is not None:
         manifest["downloaded_at_utc"] = archive_downloaded_at

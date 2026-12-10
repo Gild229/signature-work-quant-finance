@@ -1,6 +1,4 @@
-"""AI-assisted data-ingestion example for student review.
-
-Downloads real Binance spot bars. It does not train a model or backtest a strategy.
+"""Downloads real Binance spot bars. It does not train a model or backtest a strategy.
 Data attribution: Binance Vision; dataset terms apply (CC BY-NC-SA 4.0).
 """
 
@@ -122,7 +120,6 @@ def main():
         "terms_url": TERMS, "attribution": "Binance Vision",
         "license": "CC BY-NC-SA 4.0 and Binance Vision dataset terms",
         "use": "data ingestion and development; no model or strategy result",
-        "code_assistance": "AI-assisted; student review pending",
     }
     manifest_path = raw / (name + ".manifest.json")
     if manifest_path.exists():
