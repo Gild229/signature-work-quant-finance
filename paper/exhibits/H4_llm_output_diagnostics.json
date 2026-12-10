@@ -1,0 +1,221 @@
+[
+  {
+    "method_id": "smollm3_few_shot",
+    "accepted": 90,
+    "unique": 5,
+    "modes_bps": [
+      -1015
+    ],
+    "mode_count": 53,
+    "mode_share": 0.5888888888888889,
+    "first_demo_label_bp": 304,
+    "last_demo_label_bp": 56,
+    "first_demo_matches": 0,
+    "first_demo_share": 0.0,
+    "last_demo_matches": 0,
+    "last_demo_share": 0.0,
+    "minimum_bp": -1234,
+    "maximum_bp": -101,
+    "distribution": [
+      {
+        "value_bp": -1234,
+        "count": 4
+      },
+      {
+        "value_bp": -1175,
+        "count": 1
+      },
+      {
+        "value_bp": -1015,
+        "count": 53
+      },
+      {
+        "value_bp": -1011,
+        "count": 1
+      },
+      {
+        "value_bp": -101,
+        "count": 31
+      }
+    ],
+    "status_counts": {
+      "ok": 90,
+      "abstained": 0,
+      "invalid_response": 0,
+      "runtime_failure": 0,
+      "missing_input": 0
+    }
+  },
+  {
+    "method_id": "deepseek_r1_distill_qwen_1_5b",
+    "accepted": 90,
+    "unique": 5,
+    "modes_bps": [
+      56
+    ],
+    "mode_count": 79,
+    "mode_share": 0.8777777777777778,
+    "first_demo_label_bp": 304,
+    "last_demo_label_bp": 56,
+    "first_demo_matches": 0,
+    "first_demo_share": 0.0,
+    "last_demo_matches": 79,
+    "last_demo_share": 0.8777777777777778,
+    "minimum_bp": -160,
+    "maximum_bp": 56,
+    "distribution": [
+      {
+        "value_bp": -160,
+        "count": 1
+      },
+      {
+        "value_bp": -128,
+        "count": 1
+      },
+      {
+        "value_bp": -123,
+        "count": 8
+      },
+      {
+        "value_bp": -122,
+        "count": 1
+      },
+      {
+        "value_bp": 56,
+        "count": 79
+      }
+    ],
+    "status_counts": {
+      "ok": 90,
+      "abstained": 0,
+      "invalid_response": 0,
+      "runtime_failure": 0,
+      "missing_input": 0
+    }
+  },
+  {
+    "method_id": "qwen2_5_1_5b_instruct",
+    "accepted": 90,
+    "unique": 4,
+    "modes_bps": [
+      -104
+    ],
+    "mode_count": 86,
+    "mode_share": 0.9555555555555556,
+    "first_demo_label_bp": 304,
+    "last_demo_label_bp": 56,
+    "first_demo_matches": 0,
+    "first_demo_share": 0.0,
+    "last_demo_matches": 0,
+    "last_demo_share": 0.0,
+    "minimum_bp": -583,
+    "maximum_bp": 2181,
+    "distribution": [
+      {
+        "value_bp": -583,
+        "count": 1
+      },
+      {
+        "value_bp": -417,
+        "count": 2
+      },
+      {
+        "value_bp": -104,
+        "count": 86
+      },
+      {
+        "value_bp": 2181,
+        "count": 1
+      }
+    ],
+    "status_counts": {
+      "ok": 90,
+      "abstained": 0,
+      "invalid_response": 0,
+      "runtime_failure": 0,
+      "missing_input": 0
+    }
+  },
+  {
+    "method_id": "smollm2_1_7b_instruct",
+    "accepted": 90,
+    "unique": 2,
+    "modes_bps": [
+      304
+    ],
+    "mode_count": 88,
+    "mode_share": 0.9777777777777777,
+    "first_demo_label_bp": 304,
+    "last_demo_label_bp": 56,
+    "first_demo_matches": 88,
+    "first_demo_share": 0.9777777777777777,
+    "last_demo_matches": 0,
+    "last_demo_share": 0.0,
+    "minimum_bp": 304,
+    "maximum_bp": 311,
+    "distribution": [
+      {
+        "value_bp": 304,
+        "count": 88
+      },
+      {
+        "value_bp": 311,
+        "count": 2
+      }
+    ],
+    "status_counts": {
+      "ok": 90,
+      "abstained": 0,
+      "invalid_response": 0,
+      "runtime_failure": 0,
+      "missing_input": 0
+    }
+  },
+  {
+    "method_id": "phi_3_mini_4k_instruct",
+    "accepted": 90,
+    "unique": 5,
+    "modes_bps": [
+      -120
+    ],
+    "mode_count": 77,
+    "mode_share": 0.8555555555555555,
+    "first_demo_label_bp": 304,
+    "last_demo_label_bp": 56,
+    "first_demo_matches": 0,
+    "first_demo_share": 0.0,
+    "last_demo_matches": 0,
+    "last_demo_share": 0.0,
+    "minimum_bp": -1200,
+    "maximum_bp": 152,
+    "distribution": [
+      {
+        "value_bp": -1200,
+        "count": 6
+      },
+      {
+        "value_bp": -120,
+        "count": 77
+      },
+      {
+        "value_bp": 120,
+        "count": 5
+      },
+      {
+        "value_bp": 150,
+        "count": 1
+      },
+      {
+        "value_bp": 152,
+        "count": 1
+      }
+    ],
+    "status_counts": {
+      "ok": 90,
+      "abstained": 0,
+      "invalid_response": 0,
+      "runtime_failure": 0,
+      "missing_input": 0
+    }
+  }
+]

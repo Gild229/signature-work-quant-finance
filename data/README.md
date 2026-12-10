@@ -1,22 +1,20 @@
-# BTCUSDT development data
+# Historical market inputs
 
-The weekly development benchmark uses Binance Vision BTCUSDT spot daily candles from January 2018 through December 2024. The 84 monthly archives contain 2,557 UTC daily bars. Retrieve the source files under the publisher's dataset terms and CC BY-NC-SA 4.0. Attribute the data to Binance Vision and identify the conversion to the processed CSV schema when sharing permitted adaptations. [Binance Vision dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+The source is the Binance Vision BTCUSDT spot archive at `https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/`. See the [Binance Vision dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md) and [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
-With `certifi` available in the Python environment, run from the repository root.
+The 90-week evaluation uses 21 monthly archives from January 2025 through September 2026 and the December 2024 archive for boundary features. The companion evidence archive retains the 22 provider ZIPs, their checksum files, and the original calibration inputs. The 14 completed days used for each feature packet precede the Sunday 23:55 UTC cutoff. The week starting December 30, 2024 crosses the reserved boundary, so its outcome is excluded from model updates and scoring.
 
-```bash
-python3 -I -B code/03_download_btc_history.py --work-dir /absolute/path/to/market
+Set `BUNDLE` to the extracted companion archive root. Rebuild the inputs from a GitHub checkout:
+
+```sh
+python code/prepare_inputs.py \
+  --protocol frozen/configs/btc_weekly_holdout_protocol_v1.json \
+  --archive-dir "$BUNDLE/data/binance_vision" \
+  --calibration-dir "$BUNDLE/data/calibration" \
+  --checkpoint "$BUNDLE/data/calibration/checkpoint.json" \
+  --output-dir runs/rebuilt_data
 ```
 
-The downloader accepts narrower ranges within the development period via `--start-month` and `--end-month`. It verifies each ZIP against the publisher's SHA-256 before processing and reuses existing ZIP and `.CHECKSUM` pairs. The following paths are relative to `--work-dir`.
+The output includes the forecast-only feature packets, normalized daily bars, date index, data quality screen and source manifest. The preparer checks the compressed source bytes against the provider checksums and handles the transition from milliseconds in December 2024 to microseconds in January 2025. The archive's bar timestamps describe candle intervals. Actual live availability would require independently recorded receipt times.
 
-| Path | Contents |
-|---|---|
-| `data/raw/binance/BTCUSDT-1d-YYYY-MM.zip` and `.zip.CHECKSUM` | Publisher archive and checksum |
-| `data/raw/binance/BTCUSDT-1d-YYYY-MM.csv` and `.manifest.json` | Extracted source CSV and source verification record |
-| `data/processed/BTCUSDT-1d-YYYY-MM.csv` | One row per complete UTC calendar day, sorted in date order |
-| `reports/quality/BTCUSDT-1d-2018-01_2024-12-download.json` | Archive and CSV hashes, day counts, and acquisition status |
-
-The processed header is `date,symbol,exchange,open_time_utc,bar_end_exclusive_utc,open,high,low,close,volume_btc,quote_volume_usdt,trade_count`. `date` is the UTC bar's opening date. The bar runs from that day's midnight to the following midnight, with the end excluded. BTC and USDT are the units for base and quote volume respectively. Bar-end timestamps describe the candle interval.
-
-The [weekly development receipt](../evidence/restart_20261009/btc_weekly_development_20261208/completion.json) pins all 84 processed file hashes and the exact derived `weekly.csv` hash `115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be`. Use `MARKET/data/processed` as the input to the weekly dataset builder, where `MARKET` is the chosen `--work-dir`. The formal historical holdout begins on January 1, 2025 and uses a separate protocol.
+The [development data guide](../frozen/data/README.md) covers the separate January 2018 to December 2024 development source.

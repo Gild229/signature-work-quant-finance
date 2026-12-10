@@ -156,7 +156,10 @@ def replay(base_path):
         for name, digest in RECEIPT_PINS.items()
     }
     documented = receipts["btc_weekly_development_20261208"]
+    archive_only = {"218_btc_weekly_agent_strategy.py", "btc_weekly_agent_strategy.py"}
     for filename, expected in documented["code_sha256"].items():
+        if filename in archive_only and not (CODE / filename).is_file():
+            continue
         checked_bytes(CODE / filename, expected)
     for name, script in (
         ("no_examples", "220_replay_btc_weekly_deepseek_no_examples.py"),
