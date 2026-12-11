@@ -49,6 +49,21 @@ mkdir -p runs/latex
 (cd paper && tectonic --outdir ../runs/latex report.tex)
 ```
 
+### Historical block-length sensitivity
+
+The historical protocol specified a four-week circular moving-block bootstrap. A subsequent sensitivity check repeated the calculation with two- and eight-week blocks, keeping the same 90 paired weeks, 4,000 draws and seed 20261208. The table gives the mean weekly squared-error difference (Kalman minus OLS) and nominal 95% percentile intervals in squared basis points.
+
+| OLS reference | Mean difference | 2-week interval | 4-week interval | 8-week interval |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed OLS | 48,912.98 | [2,804.02, 96,888.87] | [3,873.58, 93,678.72] | [8,793.82, 89,815.07] |
+| Expanding OLS | 43,721.78 | [688.24, 91,239.00] | [3,802.74, 86,625.57] | [9,868.71, 78,660.96] |
+
+All six intervals lie above zero, favoring the OLS reference on these weeks. Run the frozen scoring functions on the public ledger to print the full-precision results as CSV.
+
+```sh
+python code/historical_block_sensitivity.py
+```
+
 ### Replay the 104-week development benchmark
 
 ```sh
