@@ -81,82 +81,82 @@
 \maketitle
 
 \begin{abstract}
-The study asks what forecast accuracy and response sensitivity reveal about weekly BTCUSDT spot returns under a common information cutoff. Six statistical methods and five local language models (LLMs) are compared on 104 development weeks and a protocol-locked 90-week historical calendar. On the historical calendar, online Kalman filtering has a root mean squared error (RMSE) of 614.82 basis points (bp), against 573.67 bp for fixed ordinary least squares. The mean paired squared-error difference (Kalman minus fixed OLS) is 48,912.98 squared bp. The nominal 95\% interval is 3,873.58 to 93,678.72 squared bp. In development, the lowest language-model RMSE is exactly reproduced by an input-independent constant. For DeepSeek, an identical-request repeat changes one of 104 responses. Query sign inversion changes 11 responses. Reversing the first seven demonstrations changes nine. Changing the final example label alone changes 103. Favorable forecast accuracy can accompany constant output. The predictive value of market inputs requires evidence beyond prompt responsiveness.
+Does updating coefficients improve weekly BTCUSDT return forecasts? A language model can score well on the same task by repeating a number. Six statistical methods and five local language models (LLMs) predicted the BTCUSDT spot return from Monday open to Sunday close of the next week, using the same UTC cutoff across 104 development weeks and 90 protocol-locked historical weeks. Over the 90 historical weeks, fixed ordinary least squares (OLS) had a root mean squared error (RMSE) of 573.67 basis points (bp), against 614.82 bp for online Kalman. The weekly squared-error difference, Kalman minus fixed OLS, averaged 48,912.98 squared bp. Its prespecified four-week block bootstrap gave a nominal 95\% interval from 3,873.58 to 93,678.72 squared bp. Both post hoc intervals, with two- and eight-week blocks, also lay above zero. SmolLM2 led the five LLMs on RMSE in the 104-week development sample. A constant duplicated every prediction and every error. Relative to the first unmodified control session (C-BASE) over those 104 weeks, DeepSeek changed one forecast on identical requests, 11 after query-sign reversal, nine after reversing the first seven examples and 103 after flipping only the final label. At the prespecified ratio \(q/R=0.0125\), fixed OLS beat random-walk coefficient updating on weekly BTCUSDT returns. Error rankings alone leave open whether an LLM reads the market inputs or copies an example label.
 \end{abstract}
 
 \section{Introduction}
 
-A numerical forecast may rank well by error even when it is identical across market queries. A recursive model can use legitimately available observations and still yield larger errors than a fixed benchmark. For weekly BTCUSDT return forecasting, the question is what accuracy, sequential updating, and response to changes in the input can each establish under the same market-data cutoff.
+When price and volume distributions shift, coefficient updates can track the change, but fitting noisy returns can raise estimation variance and hurt the forecast. An LLM can score well with nearly invariant answers. Each BTCUSDT return becomes available after the week closes, giving both comparisons the same out-of-sample cutoff. Does a random walk in the coefficients improve on keeping the calibration estimates? When an LLM scores well, does the answer move with the predictors or follow a prompt example?
 
-The statistical analysis evaluates whether the specified Kalman updating rule improves next-week forecast loss. Fixed ordinary least squares (OLS) provides the frozen primary reference, and expanding OLS provides a descriptive comparison using the same newly matured outcomes as Kalman. The language-model analysis keeps the forecast target and current features common and evaluates the recorded forecasts against constant references. Separate DeepSeek controls vary one defined part of the request at a time.
+Fixed OLS is the prespecified primary comparator for Kalman. Expanding OLS admits the same mature returns as the filter, so any difference between them reflects the updating rule under a common information set, with no state-transition noise in OLS. The five quantized local LLMs see the same standardized predictors and eight training examples at the same cutoff. A constant gives the error of repeating one number. For DeepSeek, separate runs on all 104 development weeks change the query feature signs, reverse the first seven examples, or flip the last example's label.
 
-Three findings delimit the interpretation of this benchmark. First, fixed OLS has lower paired squared error than the locked Kalman specification over the 90-week historical evaluation, with a nominal interval above zero for Kalman minus fixed OLS. Second, a constant of $+304$~bp reproduces all 104 development forecasts of the language model with the lowest RMSE. That equality is a direct counterexample to attributing the observed error ranking to week-specific outputs. Third, in this numerical few-shot interface, changing the terminal label changes almost every DeepSeek forecast, while changing the query or the order of earlier demonstrations changes a smaller subset relative to an identical-request repeat. Prior work identifies prompt order and answer biases in few-shot classification. The contribution here is to show why related behavior matters for the interpretation of numerical return forecast errors in a matched, time-ordered benchmark.
+Over 90 protocol-locked historical weeks, mean squared error favored fixed OLS at the prespecified process-variance ratio, and the nominal 95\% block-bootstrap interval for the paired loss difference, Kalman minus fixed OLS, lay wholly above zero. SmolLM2 returned $+304$~bp every week in the 104-week development sample. Its RMSE lead measures how close one demonstration label came to realized returns. Few-shot classifiers have known sensitivities to label bias and example order \citep{zhao2021,lu2022}. With example order and features fixed, flipping DeepSeek's final label to \(-56\)~bp produced \(-56\)~bp on 103 of 104 weeks. Against the first unmodified control session (C-BASE), reversing all query signs changed 11 forecasts and reversing the first seven examples changed nine. Identical requests changed one.
 
 \DraftReserve{8\baselineskip}
 \section{Background and Related Work}
 
-\paragraph{Recursive financial forecast.}
-\citet{bianchi2023} evaluated the comparison between the weekly cryptocurrency return forecast and the historical benchmark. \citet{dangl2012} studied the out-of-sample performance of predictive regression with time-varying coefficients. For BTCUSDT, the empirical comparison evaluates the performance between the random-walk coefficient model and fixed and expanding estimators with common predictor sets and clear outcome-availability rules.
+\paragraph{Recursive financial forecasting.}
+Weekly cryptocurrency forecasts have a natural comparator in the historical benchmark used by \citet{bianchi2023}. A different comparison, studied out of sample by \citet{dangl2012}, lets the coefficients of a predictive regression vary over time. The predictors and cutoff are common to all three BTCUSDT fits, whether the coefficients follow a random walk, stay at their calibration values or are re-estimated by expanding OLS as past returns become available.
 
-\paragraph{Language model and numerical prediction.}
-\citet{gruver2023} expressed the time series as a numerical sequence for zero-shot prediction. \citet{tan2024} evaluated the contribution of language models in three time-series prediction architectures through ablation experiments. The BTCUSDT task provides three standardized price-volume predictors, and the accepted forecast is expressed in integer basis points. The baseline that is not related to the input and the empirical distribution of accepted predictions provide complementary evidence for prediction accuracy and variation.
+\paragraph{Language models and numerical prediction.}
+\citet{gruver2023} turned numerical time series into token sequences for zero-shot forecasts. \citet{tan2024} used ablations to measure what the language model contributed in three time-series prediction architectures. Here the prompt contains three standardized price-volume predictors. Each accepted call returns an integer forecast in basis points. The distribution of accepted forecasts shows how often the model departs from a fixed answer, and a constant benchmark gives the error it would incur by repeating that answer throughout.
 
-\paragraph{The order of the presentation and the deviation of the answer.}
-\citet{zhao2021} recorded the answer preferences in few-shot classification and estimated them through content-free inputs. \citet{lu2022} showed that different arrangements of the same examples lead to changes in classification performance. In the BTCUSDT task, the original complete reversal changes the demonstration positions and the terminal label at the same time. Section~\ref{sec:prompt-controls} reports separate interventions on the query features, the order of the first seven demonstrations, and the terminal label. The archive request comparison checks the fields that remain fixed for each intervention. Numerical benchmarks link these changes to exact constant references, observed forecast distributions, and errors on matched weeks.
+\paragraph{Example order and answer bias.}
+Content-free inputs exposed preferences for particular answers in the few-shot classifiers studied by \citet{zhao2021}, and even with the same examples, their order made a difference to classification performance in \citet{lu2022}. A full reversal moves every example. It also changes which return the model sees last. Section~\ref{sec:prompt-controls} isolates individual prompt changes in a numerical forecasting task.
 
 \paragraph{Scope of the forecast experiment.}
-Financial agent studies address factor design, screening, portfolio coordination and trading decisions \citep{zhao2026,jiang2025,li2025,pei2026,luo2026}. \citet{jang2025} evaluate BTCUSDT market-state forecasts and simulated trading outcomes separately. The present study evaluates weekly return forecasts from a fixed set of numerical inputs. Designs that pool information across several series \citep{epstein2025} address a different source of forecast information.
+Financial-agent studies cover factor design and screening as well as portfolio coordination and trading decisions \citep{zhao2026,jiang2025,li2025,pei2026,luo2026}. \citet{jang2025} assessed BTCUSDT market-state forecasts separately from simulated trades. The outcome here is a weekly return. Pooled forecasts can borrow observations from other series \citep{epstein2025}, whereas every forecast in this experiment uses the same fixed set of numerical BTCUSDT inputs.
 
 \section{Problem Setup}
 
 \subsection{Data, target and information cutoff}
 
-The development dataset comprises 2,557 Binance Vision BTCUSDT spot daily bars from 1 January 2018 through 31 December 2024, obtained from 84 monthly files \citep{binance}. Volume is denominated in BTC. After feature initialization and removal of the incomplete final target week, the sample contains 362 complete rows. These comprise 257 initial training observations, one bridge week beginning 26 December 2022, and 104 development target weeks. For target Monday \(d\), define the target return as
+The 84 monthly Binance Vision files supply 2,557 daily BTCUSDT spot bars, from 1 January 2018 through 31 December 2024 \citep{binance}. Volume is in BTC. Allowing for predictor initialization and dropping the incomplete final week leaves 362 complete observations: 257 for the initial fit, one bridge week starting 26 December 2022, and 104 development targets. For a target week starting on Monday \(d\), the return is
 \begin{equation}
 y_d=\frac{C_{d+6}}{O_d}-1,
 \label{eq:target}
 \end{equation}
-where \(O_d\) is the Monday open and \(C_{d+6}\) is the Sunday close. Dates and times are in UTC. The retrospective forecast cutoff is Sunday at 23:55 UTC, five minutes before the target week starts. The predictors use completed daily bars through Saturday \(d-2\). An update can use \(y_d\) at a forecast cutoff strictly after 00:00 UTC on the Monday following the target week. Historical bar boundaries define the replay clock. Live feed receipt times and executable prices require separate observations.
+where \(O_d\) denotes the Monday open and \(C_{d+6}\) the Sunday close. Dates and times are UTC. The replay issues its forecast on Sunday at 23:55 UTC, five minutes before the week starts, using daily bars only through Saturday \(d-2\). The return \(y_d\) first qualifies for an update at a forecast cutoff strictly after 00:00 UTC on the Monday after the target week. Historical bar boundaries supply the availability times for the replay.
 
-The initial fit uses 257 mature weekly labels for target weeks beginning between 22 January 2018 and 19 December 2022. The label for the week beginning 26 December 2022 matures after the first development forecast and enters the adaptive methods at the first eligible update. The 104 development target weeks begin from 2 January 2023 through 23 December 2024. The bridge label becomes available at 00:00 UTC on 2 January 2023, five minutes after the first development forecast cutoff. Section~\ref{sec:historical-results} reports the historical evaluation and Appendix~\ref{sec:formal-protocol} records its frozen design.
+Calibration uses 257 observed returns for weeks starting from 22 January 2018 through 19 December 2022. The bridge week starts on 26 December 2022. The adaptive methods first admit its return at the eligible update after their initial forecast for the 104 development targets, whose start dates run from 2 January 2023 through 23 December 2024. At 00:00 UTC on 2 January 2023 the bridge return becomes observable, five minutes too late for the first cutoff. Section~\ref{sec:historical-results} gives the historical results under the design frozen in Appendix~\ref{sec:formal-protocol}.
 
 \DraftReserve{17\baselineskip}
 \subsection{Price--volume predictors}
 
-Let \(C_j\), \(O_j\), and \(V_j\) denote the close, open, and BTC-denominated volume on daily date \(j\). Define \(u_j=C_j/C_{j-1}-1\), and let \(\bar u_d\) denote the mean of the seven \(u_j\) through \(d-2\). The inputs measure seven-day momentum, daily-return dispersion, and relative volume change.
+Write \(C_j\), \(O_j\), and \(V_j\) for the close, open, and volume in BTC on day \(j\). The daily return is \(u_j=C_j/C_{j-1}-1\). The seven-day mean, \(\bar u_d\), averages the daily returns \(u_j\) ending on \(d-2\). The three predictors measure momentum over seven days, dispersion of daily returns and the relative change in volume.
 \begin{align}
 M_d &= \frac{C_{d-2}}{O_{d-8}}-1,\\
 S_d &= \left[\frac{1}{6}\sum_{j=d-8}^{d-2}(u_j-\bar u_d)^2\right]^{1/2},\\
 V_d^\ast &= \frac{\displaystyle\sum_{j=d-8}^{d-2}V_j}
                   {\displaystyle\sum_{j=d-15}^{d-9}V_j}-1 .
 \end{align}
-The volume calculation requires a positive denominator. Each feature is standardized using its mean and population standard deviation across the initial 257 training rows. OLS, Kalman filtering and the LLM forecasters use the resulting feature values rounded to eight decimal places. The scaler remains fixed within each evaluation run.
+Relative volume change needs a positive denominator. The scale is set once. For each predictor the mean and population standard deviation come from the initial 257 training values, and the resulting standardized inputs enter OLS, Kalman and the LLMs rounded to eight decimal places.
 
-\paragraph{Worked weekly observation.}
-For the target week 2--8 January 2023, the replay cutoff is 1 January 2023 at 23:55 UTC and the predictor window ends with the 31 December daily bar. The raw predictor values are \(-1.7423\%\), \(0.6802\%\), and \(-6.8724\%\). Applying the training scaler gives \((-0.22837134,-1.45471718,-0.34757258)\). The Monday open and Sunday close are 16,617.17 and 17,127.83 USDT per BTC. The realized return from Equation~\eqref{eq:target} is \(3.0731\%\). It enters the eligible update history at cutoffs strictly after 9 January at 00:00 UTC.
+\paragraph{Worked example of a target week.}
+Consider the week of 2--8 January 2023. At the 1 January 2023 cutoff of 23:55 UTC, the latest predictor bar is 31 December. Before scaling, momentum, dispersion and relative volume change are \(-1.7423\%\), \(0.6802\%\) and \(-6.8724\%\) for that week, which the training means and standard deviations map to \((-0.22837134,-1.45471718,-0.34757258)\). The market opens on Monday at 16,617.17 and closes on Sunday at 17,127.83 USDT per BTC, for a return of \(3.0731\%\) by Equation~\eqref{eq:target}. An adaptive forecast can first use that return at a cutoff strictly after 9 January at 00:00 UTC.
 
 \section{Methodology}
 
 \subsection{Statistical forecasts}
 
-The statistical references include zero return, the fixed initial training mean, the expanding mean of eligible labels, and fixed and expanding OLS. The mean references use historical outcomes available under the same cutoff convention. The regression models use an intercept and the three standardized predictors. Online Kalman filtering starts from the initial OLS estimate. Let \(z_d=(1,\tilde M_d,\tilde S_d,\tilde V_d^\ast)^\top\). The state-space model is
+The simplest statistical forecast is zero. Two others take the mean of historical returns available under the common cutoff: one keeps the initial training mean, and the other expands its sample. Fixed and expanding OLS fit an intercept and the three standardized predictors. The initial OLS estimate supplies the starting coefficients for the online Kalman filter, whose observation and state equations, with \(z_d=(1,\tilde M_d,\tilde S_d,\tilde V_d^\ast)^\top\), are
 \begin{align}
 y_d &= z_d^\top\beta_d+\varepsilon_d,\quad
       \operatorname{Var}(\varepsilon_d)=R,\\
 \beta_d &= \beta_{d-7}+\eta_d,\quad
           \operatorname{Var}(\eta_d)=q I .
 \end{align}
-For the initial design matrix \(Z\), the observation variance \(R\) is the initial OLS residual sum of squares divided by \(257-4\), and the initial coefficient covariance is \(R(Z^\top Z)^{-1}\). The implementation keeps \(R\) and \(q\) fixed within a run. The weekly development configuration specifies \(q/R=0.0125\), inherited from the earlier model defaults \(q=10^{-5}\) and \(R=8\times10^{-4}\). The earlier adapter applied the ratio at daily steps. The weekly implementation applies it per elapsed UTC week and re-estimates \(R\) from weekly training data. The archived weekly estimate is \(R=0.0100227258\), giving \(q=0.0001252841\). The development record provides no weekly tuning criterion for this setting. The sensitivity analysis varies \(q/R\) on an earlier chronological split of the original training sample.
+For the initial design matrix \(Z\), the observation variance \(R\) equals the initial OLS residual sum of squares divided by \(257-4\). This gives an initial coefficient covariance of \(R(Z^\top Z)^{-1}\). Both \(R\) and \(q\) stay fixed during the run. The weekly run uses \(q/R=0.0125\), the ratio implied by the daily defaults (\(q=10^{-5}\), \(R=8\times10^{-4}\)), but applies it per elapsed UTC week after re-estimating \(R\) from weekly training data. The archived fit gives \(R=0.0100227258\) and hence \(q=0.0001252841\). Appendix~\ref{sec:stat-extra} varies \(q/R\) on an earlier chronological split within the original training sample.
 
-Let \(t_j\) be the forecast cutoff for target week \(j\), and let \(a_j\) be the time its outcome becomes observable under the archive timing convention. The initial posterior is anchored to the cutoff for the last mature calibration observation. At cutoff \(t_d\), the filter processes each unused label with \(a_j<t_d\) in chronological order. If the saved state is anchored at \(\tau\), the filter propagates its covariance to \(t_j\) by adding \(((t_j-\tau)/7\text{ days})qI\), applies the classical measurement update with \((z_j,y_j)\), and sets \(\tau=t_j\) \citep{kalman1960}. The archived kernel regularizes each covariance inversion with a diagonal increment of \(10^{-8}\max(1,\overline{\operatorname{diag}(A)})\) for the matrix \(A\) passed to the solver. Propagation to the forecast origin leaves the coefficient mean unchanged under the random-walk specification. The forecast projection leaves the saved posterior at the last measurement's cutoff. Expanding OLS uses the same newly available labels and the same fixed scaler.
+Write \(t_j\) for the issuance cutoff of target week \(j\) and \(a_j\) for the time its return becomes observable in the archive. The initial posterior belongs to the cutoff for the last calibration week with an available outcome. At \(t_d\) the filter takes every unused label satisfying \(a_j<t_d\), oldest first. From a state saved at \(\tau\) it projects the covariance to \(t_j\) by adding \(((t_j-\tau)/7\text{ days})qI\), updates on \((z_j,y_j)\) and resets \(\tau=t_j\) \citep{kalman1960}. Before each covariance inversion the solver adds \(10^{-8}\max(1,\overline{\operatorname{diag}(A)})\) to the diagonal of matrix \(A\). Forecasting leaves the coefficient mean in place and preserves the posterior saved at the cutoff of the last measurement, so the projection itself does not advance the stored state. Expanding OLS takes the same new labels on the same fixed scale.
 
 \DraftReserve{10\baselineskip}
 \subsection{Language-model forecasts}
 
-The five local language models in Table~\ref{tab:weekly-main} all receive three standardized prediction variables and eight examples. Examples are taken from observations 0, 37, 73, 110, 146, 183, 219, and 256 in the training set, using zero-based indices. The return labels of each example are rounded to integer basis points. The calendar date is omitted in the prompt. The regression models use labeled samples that meet the availability rules and retain the original precision of the labels.
+Each of the five local models in Table~\ref{tab:weekly-main} sees three standardized predictors and eight examples. Calendar dates are absent. With indices counted from zero, training observations 0, 37, 73, 110, 146, 183, 219, and 256 supply the prompt examples, whose returns are rounded to integer basis points on the same scale as the requested answer. Regressions use eligible returns at their original precision.
 
 \begin{samepage}
-Each model uses a fixed version of the model weights, dialogue template and inference environment. The temperature of greedy decoding is set to 0, the random seed is set to 17, and the upper limit of output length is 32 tokens. The response format contains only one field, which can be filled in with a signed integer or \texttt{null}. The lower limit of the numerical prediction is \(-10{,}000\) basis points, that is, the theoretical lower limit of a simple spot return is \(-100\%\). The \texttt{null} that conforms to the format is recorded as an abstention. The positive return forecast through verification is scored according to the original value output by the model. The predicted value of the statistical model represents the simple rate of return in the form of continuous decimals.
+Decoding is greedy. For each checkpoint the weights, chat template and inference environment stay the same throughout the run, with temperature set to 0, seed to 17 and the output capped at 32 tokens. The sole response field takes a signed integer or \texttt{null}. The minimum numerical forecast is \(-10{,}000\) basis points, the lower bound of \(-100\%\) on a simple spot return. A valid \texttt{null} means abstention. Scoring keeps accepted forecasts intact, with no truncation or winsorization, and takes statistical forecasts as decimal simple returns at their original precision.
 \end{samepage}
 
 
@@ -165,9 +165,9 @@ Each model uses a fixed version of the model weights, dialogue template and infe
 
 \subsection{Evaluation design}
 
-The development analysis compared forecasts for the common target weeks. The table reports root mean squared error (RMSE) and mean absolute error (MAE) in basis points. The benchmark-relative index is \(R^2_{\mathrm{ref}}=1-\operatorname{MSE}_{\mathrm{model}}/\operatorname{MSE}_{\mathrm{training\ mean}}\), which is evaluated on the same dates. The main comparison is the mean paired difference in squared forecast error between the online Kalman filter and fixed OLS. The calculation is Kalman minus fixed OLS and is expressed in squared basis points. The nominal 95\% percentile intervals use 4,000 circular moving-block bootstrap draws with four-week blocks and seed 20261208. The random-number generator is NumPy \texttt{default\_rng} (PCG64). Each draw selects block start positions uniformly, wraps the indices around the weekly calendar, concatenates the blocks, and truncates the sequence to the original number of paired weeks. Linear interpolation is used for the 2.5th and 97.5th percentiles. The four-week block length is used to account for short-term dependence. Equation (6) of \citet{bianchi2023} uses the same relative-MSFE form with an expanding historical mean. The denominator in the BTCUSDT evaluation is the mean squared error of the fixed training-mean forecast. Appendix~\ref{sec:stat-extra} reports the sensitivity to two-week and eight-week block lengths. The intervals require contiguous paired weeks and are unadjusted across exploratory comparisons.
+Each pair shares a target week. RMSE and mean absolute error (MAE) are in basis points. Relative accuracy, \(R^2_{\mathrm{ref}}=1-\operatorname{MSE}_{\mathrm{model}}/\operatorname{MSE}_{\mathrm{training\ mean}}\), puts the model and the fixed training mean on the same dates before taking their ratio of mean squared errors. For the primary contrast, subtract fixed OLS squared error from Kalman squared error each week and average in squared basis points. The nominal 95\% percentile interval uses 4,000 draws of circular four-week blocks with seed 20261208. NumPy's \texttt{default\_rng} (PCG64) draws each block start uniformly. Blocks wrap around the weekly calendar and join end to end until the draw can be trimmed to the original paired sample size, with linear interpolation giving the 2.5th and 97.5th percentiles. Consecutive weeks within a block retain their short-run dependence. Equation (6) of \citet{bianchi2023} uses this relative squared-error measure with an expanding historical mean. Here the denominator uses the fixed training mean for BTCUSDT. Table~\ref{tab:block-sensitivity} in Appendix~\ref{sec:stat-extra} gives the marginal 95\% intervals for each contrast after resampling contiguous pairs in two- and eight-week blocks.
 
-The coverage rate divides the number of accepted numerical forecasts by all 104 scheduled weeks. A schema-valid \texttt{null} records an abstention. Integers below the return limit are schema-valid and numerically inadmissible. Other invalid outputs and runtime failures are retained as explicit statuses. Each error comparison uses the intersection of weeks with accepted forecasts for the methods being compared and weeks with observed outcomes. This rule maintains the date set used for the main statistical comparison regardless of LLM coverage.
+Coverage counts accepted numbers over all 104 scheduled weeks. A valid \texttt{null} is an abstention. An integer below the simple-return floor satisfies the schema but fails the numerical check, and the ledger separates invalid responses from failures at runtime. A week enters a comparison only when the return is observed and both methods have accepted forecasts. An LLM abstention therefore costs neither Kalman nor fixed OLS a paired week.
 
 \subsection{Main development results}
 
@@ -199,16 +199,16 @@ Phi-3 Mini 4K Instruct & 862.18 & 613.47 & -0.4590 \\
 {\raggedright\footnotesize Each row contains 104 valid forecasts. The target weeks start between 2 January 2023 and 23 December 2024. The original first and last demonstration labels are \(+304\) and \(+56\) bp. The reference for \(R^2_{\mathrm{ref}}\) is the fixed training mean.\par}
 \end{table}
 
-Table~\ref{tab:weekly-main} reports the main forecasts on 104 common weeks. Kalman's mean squared error exceeds fixed OLS by 60,305.35 squared basis points. The nominal 95\% paired interval is \([-8{,}616.21,\allowbreak\,121{,}983.88]\). Expanding OLS attains an RMSE of 718.82 bp using the same newly matured labels as Kalman. Kalman exceeds expanding OLS by 65,764.37 squared basis points. The nominal interval for this exploratory contrast is \([4{,}758.50,\allowbreak\,123{,}363.26]\).
+On the 104 common weeks in Table~\ref{tab:weekly-main}, Kalman averaged 60,305.35 squared basis points more loss than fixed OLS. The nominal 95\% paired interval spans zero: \([-8{,}616.21,\allowbreak\,121{,}983.88]\). Expanding OLS took in the same new returns as Kalman and posted an RMSE of 718.82 bp. Against this updating comparator, Kalman's excess mean squared error was 65,764.37 squared basis points, with a nominal interval of \([4{,}758.50,\allowbreak\,123{,}363.26]\) for the exploratory contrast.
 
-SmolLM2 has the lowest RMSE among the evaluated methods and issues the same \(+304\) bp forecast in every week. Its MAE exceeds that of both mean references. The paired squared-error interval against the fixed training mean includes zero. The constant \(+304\) bp reference has identical errors. The terminal-example reference emits the original prompt's final label, \(+56\) bp, on each week.
+SmolLM2 repeated the first label, \(+304\) bp, every week. Fixing the forecast at \(+304\) bp gives exactly the same weekly errors and shares the lowest RMSE, although both the fixed and expanding means had lower MAE than the model. The paired mean squared error interval against the fixed training mean spans zero. Another constant in Table~\ref{tab:weekly-main} repeats the last label in the original prompt, \(+56\) bp. Original-order DeepSeek scored 725.18 bp on RMSE. The terminal-label constant scored 715.61 bp.
 
 \FloatBarrier
 \DraftReserve{13\baselineskip}
 \par\noindent\begin{minipage}{\linewidth}
 \subsection{DeepSeek prompt sensitivity}
 
-The original development design reverses the eight demonstrations while preserving their content. Three later variants use the same 104 weeks. The first supplies an empty demonstration list and retains the original instructions. The second removes the two sentences about example use. The third removes the abstention instructions and requires an integer through the response schema. The variants share the same checkpoint, market inputs, and remaining decoding settings. These development diagnostics were introduced after inspection of the original behavior.
+DeepSeek saw the same 104 target weeks under five prompt conditions. Two kept all eight demonstrations, in their original order or in reverse. The other three supplied an empty list: the first kept the instructions intact, the second dropped the two sentences about using examples, and the third also dropped the abstention instructions and required an integer response. The checkpoint, market inputs and remaining decoding settings stayed the same.
 \end{minipage}
 
 \begin{table}[!htbp]
@@ -232,16 +232,16 @@ Online Kalman & 104 & 954.63 & 814.29 \\
 \bottomrule
 \end{tabularx}
 \par\smallskip
-{\raggedright\footnotesize Acceptance counts use all 104 scheduled weeks. RMSE and MAE use the same 11 weeks with accepted forecasts from all five DeepSeek conditions. Adding the reversed-order arm leaves the common sample unchanged because it has 104 accepted forecasts. The empty-list variant with the original instructions has exact reported RMSE and MAE of 37,223,661.08 and 11,252,505.34 bp. Accepted positive values enter scoring as emitted. The mandatory-integer version returned 104 integers, of which 11 fell below \(-100\%\). Eighty-six accepted values were \(-1\) bp and seven were \(-100\) bp.\par}
+{\raggedright\footnotesize Acceptance counts use all 104 scheduled weeks. RMSE and MAE use the same 11 weeks with accepted forecasts from all five DeepSeek conditions. With an empty list and the original instructions, RMSE was 37,223,661.08 bp and MAE was 11,252,505.34 bp. The mandatory-integer variant returned 104 integers, of which 11 implied a return below \(-100\%\). Eighty-six accepted values were \(-1\) bp and seven were \(-100\) bp.\par}
 \end{table}
 
-In the original order, 95 of 104 predictions equal the final demonstration label. Reordering changes all 104 forecasts. Each prediction in the reversed condition equals the new final demonstration label of \(+304\) bp. With the empty example list and original instructions, 59 forecasts pass the admissibility check. Removing the example instructions yields 14 valid forecasts of zero and 90 abstentions. Removing the abstention instructions and requiring integer output yields 93 valid forecasts. Of these, 86 are \(-1\) bp and seven are \(-100\) bp.
+In the original order, 95 of 104 answers matched the last label. In reverse order all 104 answers matched the new last label, \(+304\) bp. An empty list still produced 59 admissible forecasts under the original instructions. Dropping the example instructions gave 14 accepted forecasts, all zero, and 90 abstentions. Dropping the abstention instructions as well and requiring an integer raised the accepted count to 93, of which 86 were \(-1\) bp and seven were \(-100\) bp.
 
-Table~\ref{tab:deepseek} scores all configurations on the same 11 weeks. Over the 93 weeks with valid forecasts from the mandatory-integer variant and statistical references, the RMSE values are 751.91 bp for DeepSeek, 732.47 bp for the fixed training mean, 740.36 bp for fixed OLS and 779.92 bp for Kalman. The 11-week and 93-week errors describe their respective matched outcome samples. Appendix~\ref{sec:llm-extra} lists the common dates and reports forecast concentration, response status and the reversed-order result.
+Only 11 weeks enter the joint comparison in Table~\ref{tab:deepseek}. A larger set of 93 dates supports a separate comparison of the mandatory-integer variant with the statistical references: DeepSeek's RMSE was 751.91 bp, against 732.47 bp for the fixed training mean, 740.36 bp for fixed OLS and 779.92 bp for Kalman. The 11 common weeks are a subset of those 93. Appendix~\ref{sec:llm-extra} gives the dates, forecast concentration, response statuses and reversed-order result.
 
 \subsection{Sensitivity to the calibration date}
 
-The time-split analysis starts forecasting on 2 January 2023, 3 July 2023, and 1 January 2024. At each start, the feature scaler, fixed OLS coefficients and initial Kalman state are re-estimated from labels that matured before the first forecast cutoff. The feature definitions, label-availability rule and variance ratio \(q/R=0.0125\) are fixed across runs. The three runs cover 104, 78, and 52 development weeks, respectively, and end at the target week beginning 23 December 2024. Table~\ref{tab:btc-split-sensitivity} uses the shared 52-week calendar from 1 January to 23 December 2024.
+Forecasting began on 2 January 2023, 3 July 2023 or 1 January 2024 in the three time splits. Each start came with its own scaler, fixed OLS fit and initial Kalman state, estimated only from weekly returns available before that run's first cutoff. The feature definitions, maturity rule and variance ratio \(q/R=0.0125\) were common to all three. The runs span 104, 78 and 52 development weeks and end with the target of 23 December 2024. Table~\ref{tab:btc-split-sensitivity} scores the common 52 weeks, from 1 January to 23 December 2024.
 
 \begin{table}[!htbp]
 \centering
@@ -259,22 +259,22 @@ First target week & Mature training weeks & Fixed OLS & Expanding OLS & Kalman \
 \end{tabular}
 \end{table}
 
-Across the three calibration dates, Kalman's RMSE exceeds fixed OLS by 39.80 to 42.98 bp and expanding OLS by 41.52 to 44.66 bp. All six nominal 95\% paired intervals include zero. The analysis evaluates sensitivity to calibration timing within development. The runs use overlapping estimation samples and the same 52 outcomes. Expanding OLS uses the same cumulative mature labels on each common date. With an intercept, ordinary least squares is invariant to a reversible affine transformation of its predictors, up to numerical effects from feature rounding. The three displayed expanding-OLS RMSEs consequently agree.
+Changing the calibration date left Kalman 39.80 to 42.98 bp above fixed OLS and 41.52 to 44.66 bp above expanding OLS on RMSE. All six nominal 95\% paired mean squared error intervals span zero. The estimation samples overlap. Each run faces the same 52 returns, and by any given forecast date expanding OLS has accumulated exactly the same observations in all three runs. With an intercept, shifting and rescaling predictors leaves the OLS forecast intact up to feature rounding. The three expanding-OLS errors agree at the reported precision.
 
 \section{Protocol-Locked Historical Evaluation}
 \label{sec:historical-results}
 
 \subsection{Inputs and execution chronology}
 
-The evaluation is based on 90 full UTC target weeks with start dates from 6 January 2025 to 21 September 2026. The daily archive has 638 reserved-calendar observations and 31 observations from December 2024 for boundary features. All 22 local provider ZIPs were checked against their archived Binance checksums. The regenerated monthly CSVs were identical to the previously processed copies, byte for byte. The time-unit check covers the shift from milliseconds in December 2024 to microseconds in January 2025. The quality screen recorded zero errors, zero warnings and zero missing calendar dates. Each month's hashes and timestamp unit are recorded in the source manifest. The data rebuild reproduces the forecast features, normalized bars, byte-offset index and quality outputs.
+The 90 historical targets are complete UTC weeks starting from 6 January 2025 through 21 September 2026. Building the initial predictors took 31 daily observations from December 2024 in addition to the 638 observations in the reserved period, and all 22 monthly files used in the replay matched their Binance checksums. The quality checks found zero errors, warnings or missing dates. Appendix~\ref{sec:reproducibility} identifies the checksum manifest and rebuild results, and Appendix~\ref{sec:stat-extra} gives the timestamp-unit checks.
 
-Fixed OLS and the fixed training mean keep the original 257-week calibration. The Kalman filter, expanding OLS and expanding mean add the same 105 eligible pre-reservation labels before the first formal cutoff. The handoff includes the development bridge week beginning 26 December 2022. Label updates and scoring exclude the reservation bridge starting 30 December 2024. The restored posterior is anchored at 23:55 UTC on 22 December 2024, and its covariance is projected forward by two elapsed weeks to the initial formal forecast cutoff at 23:55 UTC on 5 January 2025. The outcome for the first formal target week, beginning 6 January 2025, first enters the updates at 23:55 UTC on 19 January, the forecast cutoff for the week beginning 20 January 2025.
+Fixed OLS and the fixed mean kept their 257-week calibration. Before the first historical forecast, Kalman, expanding OLS and the expanding mean took in the same 105 eligible weekly returns, including the development bridge that began on 26 December 2022. One week straddled the boundary. Its start date was 30 December 2024, which put it outside both the update and scoring calendars. From the saved posterior at 23:55 UTC on 22 December 2024, the filter projected its covariance two weeks forward to 23:55 UTC on 5 January 2025. The return for the week of 6 January 2025 entered an update at 23:55 UTC on 19 January, just before the target week of 20 January 2025.
 
-The five LLM runners use a sealed packet of 90 feature vectors and the original eight demonstrations. Each request pairs its target week's feature vector with the eight demonstrations. The checkpoint, quantization, chat template, generation settings and inference engine are pinned for each development arm. Each first HTTP attempt is linked to its original request, response, digests, parsed status and actual run times. In the statistical replay, all 11 forecast statuses are written and synchronized to disk for each week before the outcome accessor reads its opening and closing bars. Previous outcomes are queued until the first cutoff strictly later than their availability timestamps. The update audit keeps each admitted target week, the feature-origin and outcome-availability clocks, elapsed projection time, and the posterior coefficients and covariance. The simulated historical cutoffs and actual run times are kept separately.
+The five LLMs drew from 90 sealed feature vectors. Each request combined its weekly vector with the original eight demonstrations under the checkpoint and quantization used for that model in development, with the same chat template, generation settings and inference engine. The replay wrote all 11 forecast statuses to disk and synchronized them before reading either price bar for the outcome, and kept earlier outcomes in the update queue until the first cutoff strictly after each became available. Appendix~\ref{sec:reproducibility} identifies the request digests and update log.
 
 \subsection{Coverage and primary comparison}
 
-The execution ledger covers 990 planned method--week positions. Of these, 990 were attempted, including 450 actual LLM requests. A realized return is available for 90 weeks. The ledger and Table~\ref{tab:hist-coverage} retain each status, including explicit abstentions, inadmissible responses, runtime failures and missing inputs. Across methods, the ledger contains 0 abstentions, 0 invalid outputs, 0 runtime failures, and 0 missing-input statuses. There are 0 missing outcomes. Every position yields an accepted forecast and an observed outcome. All 450 raw LLM responses end with \texttt{stop}, with at most 22 completion tokens. The frozen scoring executable processes the original 11-arm roster and uses independent denominators for forecast coverage and paired error.
+The calendar called for 990 method--week forecasts. All 990 ran, including 450 LLM requests, and all 90 returns were observable. Table~\ref{tab:hist-coverage} and the ledger count 0 abstentions, 0 invalid responses, 0 runtime failures and 0 missing inputs. With 0 missing outcomes, every position had a score. All 450 LLM replies ended with \texttt{stop}, the longest taking at most 22 completion tokens. For each of the original 11 methods the frozen scorer counts coverage on the full calendar and pairs errors on matched weeks with observed returns.
 
 \begin{table}[!htbp]
 \centering
@@ -283,31 +283,40 @@ The execution ledger covers 990 planned method--week positions. Of these, 990 we
 \footnotesize
 \resizebox{\linewidth}{!}{\input{exhibits/H1_execution_coverage.tex}}
 \par\smallskip
-{\raggedright\footnotesize Tried counts actual numerical executions or HTTP attempts. OK counts accepted forecasts. Abst., Inv., Err., and Miss. denote abstention, invalid response, runtime failure, and missing required input. Outcome counts weeks with valid realized returns. Score counts weeks with an accepted forecast and outcome. Pair counts the subset also scoreable with the frozen training mean.\par}
+{\raggedright\footnotesize Tried counts statistical forecast executions or HTTP attempts. OK counts accepted forecasts. Abst., Inv., Err., and Miss. denote abstention, invalid response, runtime failure, and missing required input. Outcome counts weeks with a valid realized return. Score counts weeks with both an accepted forecast and an observed return. Pair counts the weeks scored for both the method and the frozen training mean.\par}
 \end{table}
 
-The mean Kalman-minus-comparator squared loss is 48,912.98 squared bp over 90 paired weeks. The nominal 95\% interval is \([3,873.58,\,93,678.72]\). The primary interval lies above zero and favors fixed OLS. The development comparison over 104 weeks had a mean loss difference of 60,305.35 squared bp. Its nominal interval included zero. In the matched-information comparison with expanding OLS, the mean Kalman-minus-expanding-OLS squared loss is 43,721.78 squared bp over 90 paired weeks. The nominal 95\% interval is \([3,802.74,\,86,625.57]\). The trajectory in Figure~\ref{fig:hist-loss} displays the weekly differences and their cumulative sum. The largest absolute weekly contribution is 976,502.72 squared bp for the week beginning 3 March 2025. All comparisons use forecast losses in squared basis points.
+Across 90 paired weeks Kalman's mean squared error exceeded fixed OLS by 48,912.98 squared bp. The nominal 95\% interval stayed above zero: \([3,873.58,\,93,678.72]\). On the 104 development weeks the gap was 60,305.35 squared bp, but the corresponding interval crossed zero. Expanding OLS had access to each new return at the same time as Kalman. Kalman averaged 43,721.78 squared bp more loss over their 90 pairs, with a nominal 95\% interval of \([3,802.74,\,86,625.57]\) for this descriptive contrast. Figure~\ref{fig:hist-loss} plots Kalman minus fixed OLS squared error week by week and cumulatively. The week of 3 March 2025 had the largest absolute difference, 976,502.72 squared bp. Both loss contrasts had intervals wholly above zero when the post hoc check resampled the same 90 weeks in two- or eight-week blocks (Table~\ref{tab:hist-paired}).
 
 \begin{table}[!htbp]
 \centering
-\caption{Paired weekly squared-error differences on the historical calendar, in squared basis points.}
+\caption{Mean paired differences in squared forecast error over 90 historical weeks (squared bp). Positive differences favor the OLS comparator.}
 \label{tab:hist-paired}
 \footnotesize
-\resizebox{\linewidth}{!}{\input{exhibits/H2_primary_and_secondary.tex}}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Kalman minus fixed OLS & Kalman minus expanding OLS \\
+\midrule
+Mean difference & 48,912.98 & 43,721.78 \\
+4 weeks (prespecified) & [3,873.58, 93,678.72] & [3,802.74, 86,625.57] \\
+2 weeks (post hoc) & [2,804.02, 96,888.87] & [688.24, 91,239.00] \\
+8 weeks (post hoc) & [8,793.82, 89,815.07] & [9,868.71, 78,660.96] \\
+\bottomrule
+\end{tabular}
 \par\smallskip
-{\raggedright\footnotesize Differences are Kalman minus the named reference. The prespecified interval uses 4,000 four-week circular block draws. The expanding-OLS comparison is descriptive.\par}
+{\raggedright\footnotesize Each nominal 95\% percentile interval uses 4,000 circular moving-block draws of the same 90 paired weekly losses, with the seed reset to 20261208 for each interval. Fixed OLS is the primary comparator. The expanding-OLS comparison is descriptive.\par}
 \end{table}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{exhibits/H1_weekly_and_cumulative_loss.pdf}
-\caption{Frozen primary comparison by target week. The cumulative curve sums the observed paired differences.}
+\caption{Kalman minus fixed OLS squared forecast error by week. The cumulative series adds the weekly differences.}
 \label{fig:hist-loss}
 \end{figure}
 
 \subsection{All methods and forecast behavior}
 
-Table~\ref{tab:hist-method-paired} reports one set of metrics because each method's paired support with the frozen training mean equals the all-method common support in this run. Both views consist of the same 90 target weeks, and their date lists are exported separately with the scores. The zero-return forecast has the lowest observed RMSE at 570.96~bp. Original-order DeepSeek has an RMSE of 571.61~bp. The 0.65~bp gap is a descriptive difference on this calendar.
+Every method supplied a number on the same 90 dates. Table~\ref{tab:hist-method-paired} therefore needs just one score per method, although the scoring files list both the dates paired with the fixed training mean and those common to every method. Zero return had the lowest RMSE, 570.96~bp. Original-order DeepSeek scored 571.61~bp. That left its RMSE 0.65 bp above the zero-return benchmark, and 79 of its 90 forecasts matched the last demonstration label, \(+56\) bp.
 
 \begin{table}[!htbp]
 \centering
@@ -319,7 +328,7 @@ Table~\ref{tab:hist-method-paired} reports one set of metrics because each metho
 {\raggedright\footnotesize Pairing each method with the frozen training-mean forecast and requiring a common outcome across all methods yield the same 90 dates. $R^2_{\mathrm{ref}}$ uses the frozen training-mean forecast as the reference. Coverage is calculated over all 90 scheduled weeks.\par}
 \end{table}
 
-Table~\ref{tab:hist-concentration} records diversity, modal value, agreement with the first and last demonstration labels, and the full accepted range. Figure~\ref{fig:hist-status} shows forecast status by week and the distribution for each LLM. SmolLM2 has 2 distinct accepted forecast values on 90 weeks. Original-order DeepSeek matches the last label in 79 of 90 accepted forecasts. State counts and error comparisons describe the original configurations. Extreme accepted forecasts enter scoring without clipping.
+Table~\ref{tab:hist-concentration} reports each original model's distinct values, mode and range, together with the fractions matching the first and last labels. Figure~\ref{fig:hist-status} pairs the weekly statuses with the distribution of accepted forecasts. SmolLM2 returned \(+304\)~bp throughout development. Its only two forecast values over the 90 historical weeks, \(+304\) and \(+311\)~bp, matched the first and fifth labels in the eight training examples.
 
 \begin{table}[!htbp]
 \centering
@@ -334,25 +343,25 @@ Table~\ref{tab:hist-concentration} records diversity, modal value, agreement wit
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{exhibits/H2_status_and_output_distribution.pdf}
-\caption{Historical execution status and accepted language-model forecasts, including extreme values.}
+\caption{Weekly execution status and the full distribution of accepted historical LLM forecasts, including the extremes.}
 \par\smallskip
-{\raggedright\normalsize Table~\ref{tab:hist-concentration} summarizes concentration. Full counts appear in \path{exhibits/H4_llm_output_diagnostics.json} under \emph{distribution}.\par}
+{\raggedright\normalsize Table~\ref{tab:hist-concentration} summarizes concentration. The complete frequency ledger is in \path{exhibits/H4_llm_output_diagnostics.json}.\par}
 \label{fig:hist-status}
 \end{figure}
 
-Table~\ref{tab:period-comparison} contrasts matched-reference RMSE and scheduled coverage across periods. Table~\ref{tab:period-concentration} compares original LLM concentration. The calendar, observed returns and available output support differ across periods. These tables are descriptive. The execution retained the frozen parameters, method roster, data clock and scorer. The machine-readable deviation log supplies the method-level scope of any non-accepted outputs.
+Table~\ref{tab:period-comparison} uses weeks shared with the fixed training mean for RMSE and the full period calendar for coverage. Table~\ref{tab:period-concentration} gives two measures for each original LLM: how many distinct forecasts it made and the fraction at the mode. The historical replay kept the prespecified parameters, methods, cutoffs and scorer. The deviation log contains no exceptions.
 
 \clearpage
 \par\noindent\begin{minipage}{\linewidth}
 \setlength{\parskip}{5.5pt}
 \section{Development-Sample Prompt Controls}
 \label{sec:prompt-controls}
-The five new DeepSeek sessions use the same 104 development weeks and the original checkpoint, template, decoding settings, and nullable integer schema. The first unmodified session is the reference for all changes in Table~\ref{tab:mechanism}. A second unmodified session repeats the same requests to measure run-to-run variation. These sessions are separate from the earlier five legacy prompt and schema variants, whose common error sample in Table~\ref{tab:deepseek} is 11 nonconsecutive weeks.
+Five DeepSeek sessions ran on the same 104 development weeks with the original checkpoint, template, decoding settings and nullable integer schema. Table~\ref{tab:mechanism} takes the first unmodified session as its reference. Repeating those exact requests measures run-to-run variation. The five configurations in Table~\ref{tab:deepseek} have 11 scorable weeks in common. Here all 104 are scorable.
 
-The query intervention negates all three standardized query features while holding the demonstrations fixed. The order intervention reverses the first seven demonstrations and keeps the final demonstration in place. The label intervention changes the final label from $+56$ to $-56$~bp, holding its example features and position fixed. The actual request payloads and retained runtime settings were verified for every planned comparison. Appendix~\ref{sec:run-provenance} identifies the four unmodified DeepSeek ledgers and documents the scope of the execution-source evidence.
+The market query changed in one intervention: all three standardized features switched sign and the examples stayed in place. Another run reversed the first seven examples, leaving the last untouched. A third switched the last label from $+56$ to $-56$~bp at the same position with the same example features. Across all 312 paired requests, the archived payloads differ from C-BASE only in the field specified for that intervention, and the recorded runtime settings match exactly. Appendix~\ref{sec:run-provenance} identifies the four unmodified DeepSeek records and the launcher source hashes at session setup.
 \end{minipage}
 
-All five sessions return accepted forecasts on all 104 weeks. The unmodified repeat changes one response. Query sign inversion changes 11 and early-example reversal changes nine, yielding 104 forecasts of $+56$~bp in the latter condition. Changing only the terminal label changes 103 responses, each to the intervened value of $-56$~bp. The final-label intervention therefore has the highest changed-response frequency among the specified comparisons.
+Every session returned an accepted number on all 104 weeks. Identical requests changed one forecast. Reversing the query signs changed 11, and reversing the first seven examples changed nine. The reordered prompt produced $+56$~bp on all 104 weeks. Flipping just the final label moved 103 forecasts to its new value of $-56$~bp, the largest count of changes relative to the unmodified run among the four sessions using the same eight examples. Even among unmodified sessions there was some variation: the three repeats differed from the original archive on one to three weeks (Table~\ref{tab:deepseek-lineage}).
 
 \begin{table}[!htbp]
 \centering
@@ -361,10 +370,10 @@ All five sessions return accepted forecasts on all 104 weeks. The unmodified rep
 \footnotesize
 \resizebox{\linewidth}{!}{\input{exhibits/prompt_controls.tex}}
 \par\smallskip
-{\raggedright\footnotesize Changed counts weeks with a different normalized status or a different accepted forecast. Mean absolute shift averages absolute numeric differences relative to the reference over weeks accepted in both sessions. A status change involving an unavailable forecast contributes to Changed and is omitted from the numeric shift. The last columns count forecasts equal to the intervened and original terminal labels.\par}
+{\raggedright\footnotesize Changed counts weeks in which the normalized response status or accepted forecast differed from the reference session. Mean absolute shift is the mean absolute difference between numerical forecasts on weeks accepted in both sessions. A status change involving an unavailable forecast contributes to the count of changes. Only pairs of accepted forecasts contribute to the mean absolute shift. The last two columns count forecasts matching the modified and original final labels, respectively.\par}
 \end{table}
 
-Table~\ref{tab:mechanism-accuracy} scores the five new control sessions on the same 104 weeks. It uses the historical outcomes of the original queries. The interventions serve as diagnostics of response sensitivity. Query sign inversion can take inputs beyond the empirical feature support. The observed changes do not establish that the model uses market information in a way that improves its forecasts.
+Market outcomes stay attached to the original query. A sign flip can take features outside their observed range, but each modified query is scored against the weekly return that followed the original inputs, on the same 104 weeks in all five sessions (Table~\ref{tab:mechanism-accuracy}). Query-sign inversion gave an RMSE of 725.08 bp. The unmodified run scored 725.45 bp and final-label inversion raised RMSE to 745.52 bp.
 
 \begin{table}[!htbp]
 \centering
@@ -378,21 +387,23 @@ Table~\ref{tab:mechanism-accuracy} scores the five new control sessions on the s
 \section{Discussion}
 
 \paragraph{Updating under a common cutoff.}
-Online Kalman filtering has higher RMSE than fixed and expanding OLS in development. The primary fixed-OLS interval includes zero there. On the 90-week historical calendar, the primary interval favors fixed OLS under the frozen features, state transition, and calibration. The descriptive comparison with expanding OLS also has a positive loss difference. Because the two adaptive methods receive the same mature outcomes, that comparison addresses whether the specified Kalman update adds predictive value beyond expanding estimation on those dates. The result concerns one update rule at its inherited process-variance ratio.
+Both OLS fits beat Kalman on development RMSE, although the paired mean squared error interval for Kalman minus fixed OLS crossed zero. The 90 historical weeks gave a clearer result under the frozen features, transition and calibration: the primary interval favored fixed OLS, and expanding OLS had lower mean squared error despite updating on the same returns at the same cutoffs. On the 52-week diagnostic split (Table~\ref{tab:q-sensitivity}), each increase in \(q/R\) raised both dispersion and RMSE. At \(q=0\), RMSE was 812.14 bp against 812.15 bp for expanding OLS. Forecast SD rose from 83.48 bp at \(q=0\) to 236.29 bp at the prespecified ratio (Table~\ref{tab:q-sensitivity}), as the estimation-variance argument in Section 1 would predict.
 
 \paragraph{Interpretation of low forecast error.}
-SmolLM2 forecasts $+304$~bp for all 104 development weeks, so the same constant reproduces every forecast and every loss. The low RMSE describes the observed performance of that value on those outcomes. The ranking reflects the performance of a numerical forecast that stayed constant across market inputs. A low error relative to a training-mean forecast and a sensitivity check answer separate questions. A constant comparator can detect an exact observational equivalence, and a targeted query intervention can test to see if a forecast changes when market features are changed.
+SmolLM2 gave the same answer, $+304$~bp, on all 104 development weeks. Fixing the forecast at that number duplicates every error. Its RMSE measures the distance of realized returns from a constant, so ranking it against the fixed training mean amounts to comparing two constants on the same returns.
 
 \paragraph{Distinguishing responses to prompt parts.}
-DeepSeek's terminal-label intervention changed outputs on 103 of 104 weeks relative to the first unmodified session. The corresponding counts for the identical-request repeat, query sign inversion, and reversal of the first seven demonstrations were one, 11, and nine, respectively. These are the changed-response frequencies from specific sessions of the same model configuration. They distinguish a large response to the shift in the last example label from the smaller responses in the other comparisons. The observed behavior extends the evidence on position and answer preferences to a numerical forecasting interface. It leaves the typical impact over multiple sessions and the predictive value of the market inputs open. The earlier mandatory-integer condition combines the change in abstention wording with the change in response schema.
+With the recorded DeepSeek configuration, changing the sign of the final label produced the most changes relative to the unmodified run, with 103 of 104 weekly forecasts changing to the new label, \(-56\)~bp. Identical requests changed one forecast, query-sign reversal changed 11, and reversing the first seven examples changed nine. Few-shot classification studies trace output changes to demonstration order and label bias \citep{zhao2021,lu2022}. The last example kept its position throughout.
 
 \subsection{Limits of the evidence}
 
-The evidence covers one exchange, one asset pair, one weekly horizon, and the pinned model configurations. Historical bar times are availability proxies. Earlier signal development overlaps the historical calendar, and possible model pretraining exposure remains unresolved. Regression estimates use more labeled observations than the eight demonstrations in the prompts. Table~\ref{tab:deepseek} describes the five legacy prompt and schema variants on 11 nonconsecutive common weeks. Tables~\ref{tab:mechanism} and \ref{tab:mechanism-accuracy} describe the five new control sessions on all 104 development weeks. The controls cover one query intervention, one early-example permutation, one terminal-label intervention and one identical-request repeat. Results apply to those interventions and to the recorded template, quantization, and decoding settings. Prospective forecast performance and economic evaluation require evidence about live availability, execution, and costs.
+The sample covers weekly BTCUSDT spot returns on Binance. Some historical weeks had already been examined in earlier trading-signal work. The archived bar timestamp approximates when the observation became available. Exposure to these weeks during language-model pretraining is unknown. There is also a difference in the historical information the models receive. Each regression uses the observations eligible under its estimation rule at the weekly cutoff, whereas each language-model prompt uses eight training examples throughout the 90-week evaluation.
+
+The five earlier DeepSeek variants all returned accepted forecasts on just 11 common, nonconsecutive weeks (Table~\ref{tab:deepseek}). The five later control sessions share all 104 development weeks (Tables~\ref{tab:mechanism} and \ref{tab:mechanism-accuracy}). The second session repeated the requests from the first. The remaining three sessions each changed one part of the request. They varied the signs of the query features, the order of the first seven examples, or the sign of the last label. With one session per change, each count describes a single run with the recorded template, quantization and decoding settings. A prospective evaluation would require timestamps for input arrival and forecast issuance. Evaluating a trading strategy would also require an execution rule, fill prices and costs.
 
 \section{Conclusion}
 
-On the protocol-locked weekly BTCUSDT calendar, fixed OLS has lower paired squared forecast loss than the tested Kalman specification. The development results show that an exact constant can reproduce the leading language-model RMSE, and the controlled DeepSeek sessions show how strongly a specified last-example label change can alter numerical outputs. Together, these results support reporting simple comparators, common-calendar forecast errors, coverage, and controlled response changes when assessing whether a forecast system uses market inputs.
+Fixed OLS beat online Kalman on mean squared error over the 90 protocol-locked historical weeks at the prespecified process-variance ratio. The paired loss-difference intervals for Kalman minus fixed OLS lay above zero both under the planned four-week bootstrap and under the post hoc two- and eight-week blocks. In the 104-week development sample, SmolLM2 led the five local language models on RMSE with $+304$~bp every week, a sequence of forecasts and errors that a constant reproduces exactly. On those same 104 weeks, changing the final label alone in DeepSeek's eight-example prompt moved 103 answers, against 11 for a query-sign flip, nine for reversing the first seven examples and one for repeating identical requests. Error measures proximity to the realized return. The output distributions show that SmolLM2 returned a constant in development. DeepSeek's paired weekly responses show how often its forecast changed under each intervention.
 
 \begin{thebibliography}{99}
 \raggedright
@@ -491,22 +502,22 @@ Calibrate Before Use: Improving Few-shot Performance of Language Models.
 \section{Reproducibility}
 \label{sec:reproducibility}
 
-The companion archive \path{SW_Weekly_Final_Draft_2026-12-10.zip} includes the archived 10 December release of this manuscript and its LaTeX source. \path{RELEASE.json} records the SHA-256 hashes of the archived PDF and source. \path{SHA256SUMS.txt} lists the archived files and their checksums. The README provides instructions for rebuilding the tables and figures, applying the frozen scorer, and checking the retained calls.
+\path{SW_Weekly_Final_Draft_2026-12-10.zip} is the original frozen evidence archive released on 10 December 2026. \path{RELEASE.json} lists SHA-256 hashes for its PDF and LaTeX source. The README gives the commands to check all files in the archive against \path{SHA256SUMS.txt}, rebuild the tables and figures, run the frozen scorer and verify the stored model calls.
 
 \paragraph{Result sources.}
-The development tables (Tables~\ref{tab:weekly-main} and \ref{tab:deepseek}) are based on the original archived forecasts in \path{development/archived_predictions.csv} and their raw calls in \path{development/original/}. The previous fresh comparison in Appendix~\ref{sec:llm-extra} is based on the separate \path{development/fresh/} logs. Of the 936 legacy positions, 931 match in normalized status and accepted value. The five changes occur across three DeepSeek configurations. The four unmodified DeepSeek sessions are documented in Appendix~\ref{sec:run-provenance}.
+{\setlength{\emergencystretch}{1em}For the 104 development weeks in Tables~\ref{tab:weekly-main} and \ref{tab:deepseek}, \path{development/archived_predictions.csv} records nine LLM forecast series, while separate calculations supply the statistical baselines and constant controls. The raw calls are in \path{development/original/}. Appendix~\ref{sec:llm-extra} compares those records with the separate run in \path{development/fresh/}: response status agreed on all 936 method--week pairs, and the full result, including any accepted forecast value, agreed on 931. The other five pairs had different accepted values across three DeepSeek configurations. Appendix~\ref{sec:run-provenance} identifies the four sessions with the original prompt and settings and reports the timing of all five control sessions in Table~\ref{tab:control-receipt-timing}.\par}
 
 \paragraph{Historical execution and prompt controls.}
 {\setlength{\emergencystretch}{2em}
-The forecast ledger for the 90-week evaluation is \path{ledger.json}. The separate \path{score.json} and \path{execution.jsonl} record scores and execution states. All 450 formal first calls are in \path{llm/}. The five new control sessions comprise 520 calls in \path{controls/}, which produce Tables~\ref{tab:mechanism} and \ref{tab:mechanism-accuracy}. The verifiers recreate and compare the recorded request bytes, parse the recorded responses, and connect them to the normalized forecasts and status records. The week-level forecast seals, outcome reads, and maturity audit are in \path{forecast_seals.jsonl}, \path{outcome_audit.jsonl}, and \path{update_audit.jsonl}. The historical ledger and frozen score were reproduced byte for byte from the bundled inputs and retained LLM forecasts.
+For the 90-week historical evaluation, \path{ledger.json} holds the forecasts, \path{score.json} their scores and \path{execution.jsonl} the status of each attempt. The 450 initial historical model calls sit in \path{llm/}. The five development sessions have their own directory, \path{controls/}. For all 520 calls behind Tables~\ref{tab:mechanism} and \ref{tab:mechanism-accuracy}, verification reconstructed the request byte for byte and checked each recorded status and accepted forecast value against the saved response. Each week has a forecast seal time in \path{forecast_seals.jsonl}, an outcome read time in \path{outcome_audit.jsonl} and a record of the labels admitted for updating in \path{update_audit.jsonl}. Replaying these inputs with the saved LLM forecasts reproduces the historical ledger and frozen scores byte for byte.
 \par}
 
 \paragraph{Statistical reconstruction.}
-The first stand-alone reconstruction of the development analysis obtained a Kalman-minus-fixed-OLS mean difference in squared forecast error of 60,301.97 squared bp. The original stabilized kernel reproduces the archived estimate of 60,305.35 squared bp. Removing only the diagonal increment reproduces the initial reconstruction's values to the reported precision, as shown in Appendix~\ref{sec:stat-extra}. A subsequent separate reconstruction reported agreement to the displayed precision on all six historical statistical rows and both paired comparisons. These reconstructions check numerical agreement. The archived launcher and execution logs document the recorded replay and forecast issuance order.
+On the development weeks, the original calculation with diagonal stabilization puts the mean squared-error difference for Kalman minus fixed OLS at 60,305.35 squared bp (Appendix~\ref{sec:stat-extra}). Without that term, an independent reconstruction gives 60,301.97 squared bp. A second reconstruction recovered the tabulated precision for all six historical statistical methods and both paired contrasts. The launcher and execution logs give the order of forecast issuance.
 
 \subsection{Checkpoints and compute environment}
 
-The development host uses an Apple M2 with Metal device MTL0. Statistical replay uses Python 3.13.1, NumPy 2.5.4 and pandas 3.1.1. The pinned inference engine is llama.cpp build 12721 with four CPU inference threads and 2,048 context tokens per slot. The runtime identifies each GGUF as Q4\_K--Medium. The server disables context shifting and RAM prompt-cache allocation. The request sets \texttt{cache\_prompt=true}. The repository records the prompt, schema, weight digests and adapter flags. Four checkpoints use four slots, and Phi uses two. DeepSeek uses a pinned direct-answer template. Table~\ref{tab:weights} records the elapsed time for each 104-forecast invocation, including setup and teardown.
+The development hardware was an Apple M2, Metal device MTL0. Statistical replay used Python 3.13.1, NumPy 2.5.4 and pandas 3.1.1. For inference, llama.cpp build 12721 ran four CPU threads with a context of 2,048 tokens per slot, and the runtime identified each GGUF as Q4\_K--Medium. Context shifting and RAM prompt-cache allocation were both off, and each request carried the flag \texttt{cache\_prompt=true}. The repository supplies the prompt, schema, weight digests and adapter flags. Four checkpoints ran four slots apiece. Phi ran two slots. DeepSeek used a pinned direct-answer template, and the timings in Table~\ref{tab:weights} cover the full 104-forecast invocation, from setup through teardown.
 
 \begin{table}[!htbp]
 \centering
@@ -536,7 +547,7 @@ GGUF file & Revision & Card license & Seconds \\
 \label{tab:period-comparison}
 \resizebox{\linewidth}{!}{\input{exhibits/H5_development_comparison.tex}}
 \par\smallskip
-{\raggedright\footnotesize RMSE is in basis points. Coverage denominators are 104 and 90 scheduled weeks.\par}
+{\raggedright\footnotesize RMSE is in basis points. The coverage denominator is 104 scheduled weeks in development and 90 in the historical evaluation.\par}
 \end{table}
 
 \begin{table}[!htbp]
@@ -549,59 +560,35 @@ GGUF file & Revision & Card license & Seconds \\
 \section{Frozen Protocol for the Historical Evaluation}
 \label{sec:formal-protocol}
 
-The evaluation specification was frozen on 8 December 2026 at 00:22 UTC before any reserved scoring. The configuration is recorded at commit \texttt{5108a3dd2629f6ff518bd902e8fa7d8071100623}. The configuration SHA-256 is
+\begin{samepage}The specification freeze preceded all reserved-period scoring: 8 December 2026 at 00:22 UTC. Commit \texttt{5108a3dd2629f6ff518bd902e8fa7d8071100623} records the configuration, with SHA-256 digest
 
-\path{d557c12e052ddf99f28a5e8f1e504a709ecf691cb2dbbc71b509c87e7d2ff70b}.
+\path{d557c12e052ddf99f28a5e8f1e504a709ecf691cb2dbbc71b509c87e7d2ff70b}.\par\end{samepage}
 
-The design lock and the artificial fixtures used zero reserved market rows. Earlier signal-development work used a historical archive that overlaps the evaluation calendar. The analysis is a protocol-specified retrospective extension. Pretraining exposure for the checkpoints remains unresolved.
+Zero market observations from the reserved period entered either the design or its artificial-data tests. That specification governs the protocol-locked historical evaluation.
 
-The protocol schedules 90 complete UTC Monday--Sunday target weeks
-within the reserved interval from 1 January 2025 through 30 September
-2026. The first and last target weeks start on 6 January 2025 and
-21 September 2026. The target is the Binance BTCUSDT spot Sunday
-close divided by Monday open minus one. The nominal forecast cutoff
-is Sunday 23:55 UTC before the target week. Price--volume predictors
-use daily bars through Saturday, and only labels whose availability
-times are strictly earlier than the cutoff enter the online updates.
-The week starting 30 December 2024 crosses the reservation boundary.
-Its outcome is excluded from fitting, updates and scoring.
+The reserved calendar runs from 1 January 2025 through 30 September 2026 and contains 90 complete Monday--Sunday weeks in UTC, the first starting on 6 January 2025 and the last on 21 September 2026. The target is a simple Binance BTCUSDT spot return, Sunday close divided by Monday open minus one, and the nominal forecast cutoff falls at 23:55 UTC on the Sunday before the target week opens. Daily predictor bars end on Saturday. Online updates admit a label only once its availability time lies strictly before the cutoff. The week of 30 December 2024 crosses the boundary, so its outcome enters none of the fits, updates or scores.
 
-The primary contrast compares online Kalman with fixed OLS. Their
-initial estimates use the same frozen 257-week calibration. Fixed
-OLS retains its estimated coefficients. Before the first formal
-prediction, Kalman incorporates fully matured pre-reservation labels
-using the same classical updating rule as in development. Expanding
-OLS serves as a matched-information secondary comparison. The
-five language-model arms retain the Sunday 23:55 UTC cutoff, three
-predictors, checkpoint versions and eight ordered training examples.
-The prompts omit calendar dates.
-The other DeepSeek prompt variants remain development diagnostics.
+The primary contrast pits online Kalman against fixed OLS, starting both from the same frozen 257-week calibration. OLS keeps those coefficients. Before its first formal forecast Kalman processes every mature pre-reservation label under the classical update used in development, with expanding OLS as the secondary comparator on exactly that information set. The five LLMs keep the Sunday 23:55 UTC cutoff, three predictors, checkpoint versions and eight ordered training examples. Calendar dates stay out of the prompts. The other DeepSeek variants belong to the development diagnostics.
 
-For target week \(w\), define the paired loss difference
+For each target week \(w\), the two squared errors give the paired loss difference
 \[
 d_w =
   \bigl[10^4(\widehat y_{\mathrm{Kalman},w}-y_w)\bigr]^2
   -
   \bigl[10^4(\widehat y_{\mathrm{OLS},w}-y_w)\bigr]^2 .
 \]
-The primary estimate is the mean of \(d_w\) over weeks with a valid
-outcome and both primary forecasts. A negative estimate favors Kalman.
-The prespecified two-sided 95\% percentile interval uses 4,000
-circular four-week block draws with seed 20261208. An interval is
-reported when the paired weeks are contiguous and number at least eight. This is an operational minimum. At eight weeks, each draw concatenates two four-week blocks.
-Descriptive results include RMSE, MAE, reference-relative forecast
-accuracy and forecast coverage on the scheduled calendar.
+Average \(d_w\) over the weeks with an observed outcome and both primary forecasts. A negative average favors Kalman. The prespecified two-sided 95\% percentile interval uses 4,000 circular four-week block draws with seed 20261208 and requires at least eight contiguous paired weeks. At the eight-week minimum each draw therefore contains just two blocks of four weeks apiece, which together produce a resample of eight observations. The descriptive scores cover RMSE, MAE, forecast accuracy relative to the reference, and coverage on the scheduled calendar.
 
-An accepted LLM forecast is a signed JSON integer in basis points at or above $-10{,}000$. A schema-valid \texttt{null} records an abstention. An accepted statistical forecast is a finite decimal simple return at or above $-1$. Statistical forecasts retain continuous numerical precision and are scaled to basis points only for reporting or scoring. The scorer retains explicit statuses for failures and missing outcomes and uses the exact date support for each comparison. Coverage uses all 90 scheduled weeks. Accepted numeric values enter scoring as recorded.
+An LLM forecast enters the score as a signed JSON integer in basis points with a floor of $-10{,}000$. A valid \texttt{null} counts as abstention. A statistical forecast must be a finite decimal simple return of at least $-1$, kept at continuous precision until conversion to basis points for display or scoring. Each comparison uses the same dates for both methods and retains separate statuses for failures and missing outcomes. Coverage counts all 90 scheduled weeks. Accepted values enter the score exactly as recorded.
 
-The real forecast, status, and scoring outputs from this design are reported in Section~\ref{sec:historical-results}. The preflight and artificial checks are preserved as separate software evidence. A fee-inclusive trading evaluation requires a common execution rule and realized costs.
+Section~\ref{sec:historical-results} gives the historical forecasts, statuses and scores. Separate archive records cover the preflight checks and the artificial-data tests.
 
 \section{Additional statistical diagnostics}
 \label{sec:stat-extra}
 
 \subsection{Process variance on an earlier training split}
 
-This diagnostic was added after the development analysis. The four candidate ratios and the calendar were specified before this calculation. The last 52 target weeks of the original training period begin on 27 December 2021 through 19 December 2022. The earlier 204 mature rows fit the initial scaler and state. The immediately preceding bridge observation enters updates after maturity. Table~\ref{tab:q-sensitivity} reports errors and forecast dispersion without selecting a ratio for the main analysis.
+The diagnostic fixed its four candidate ratios and test dates after development but before running the comparison. It held out the final 52 target weeks of the original training period, with start dates from 27 December 2021 through 19 December 2022. Both the scaler and the initial state use 204 earlier observations with mature returns, and the return for the intervening bridge week enters the updates only when it too has matured. Table~\ref{tab:q-sensitivity} gives error and dispersion for each candidate. The main analysis keeps the original ratio.
 
 \begin{table}[!htbp]
 \centering
@@ -624,7 +611,7 @@ Expanding OLS & 812.15 & 83.46 \\
 {\footnotesize Forecast SD is the population standard deviation over the 52 forecasts.\par}
 \end{table}
 
-Forecast dispersion increases across this grid. The two largest ratios also yield higher RMSEs than the fixed and expanding references on these dates. This pattern is consistent with stronger adaptation amplifying coefficient and forecast movements in this split. With \(q=0\), sequential learning continues because the filter still processes new labels. Removing the numerical stabilization gives agreement with expanding OLS within \(6\times10^{-13}\) bp in this calculation. With stabilization the maximum difference is 0.30 bp. The original weekly value of \(q/R\) remains the configured value for the 90-week retrospective extension.
+Higher process variance spreads out the forecasts. At the two largest ratios, RMSE also rises above both the fixed and expanding references, as expected if stronger adaptation produces larger swings in coefficients and forecasts on this split. The filter still learns from new labels at \(q=0\), and when numerical stabilization is switched off its forecasts agree with those of expanding OLS to within \(6\times10^{-13}\) bp on this split. With stabilization the largest gap is 0.30 bp. The 90-week protocol-locked historical evaluation uses the original weekly \(q/R\).
 
 \subsection{Block length and numerical stabilization}
 
@@ -644,13 +631,13 @@ Block (weeks) & Kalman minus fixed OLS & Kalman minus expanding OLS \\
 \end{tabular}
 \end{table}
 
-The prespecified development block length is four weeks. The fixed-OLS contrast spans zero at two and four weeks and has a small positive lower endpoint at eight weeks. The expanding-OLS interval is positive at all three lengths on the 104-week sample. The sensitivity checks use the same loss series and address interval construction on that sample.
+The development protocol specifies four-week blocks. On the same paired losses, the fixed-OLS contrast gives intervals spanning zero with two- and four-week blocks, but the lower endpoint turns slightly positive with eight. Against expanding OLS, the interval stays positive at all three lengths on the same 104 weeks.
 
-An otherwise identical development replay without diagonal stabilization changes the mean loss difference against fixed OLS from 60,305.349901 to 60,301.973684 squared bp. The four-week interval becomes \([-8{,}619.062468,\allowbreak\,121{,}979.037647]\). The largest point-forecast change is 0.03225 bp. The replay reproduces the original stabilized forecast ledger, and the single numerical change matches the separate reconstruction's reported discrepancy. This numerical comparison checks the reported outputs without establishing source-code identity. The main tables and locked protocol retain the original numerical kernel.
+Diagonal stabilization accounts for the difference at the precision of the independent reconstruction. In an otherwise identical development replay, dropping that term moves the mean loss gap against fixed OLS from 60,305.349901 to 60,301.973684 squared bp and gives a four-week interval of \([-8{,}619.062468,\allowbreak\,121{,}979.037647]\). No individual forecast shifts by more than 0.03225 bp. Restoring the term reproduces the original forecast ledger. The main tables and protocol use the original numerical kernel.
 
 \subsection{Retrospective input boundary checks}
 
-Artificial monthly fixtures check the transition from December 2024 spot timestamps in milliseconds to January 2025 timestamps in microseconds \citep{binance}. Both fixtures normalize to 31 consecutive UTC days, and the parser rejects their opposite-unit versions. The week beginning 30 December 2024 is absent from the scoring calendar and the frozen calibration checkpoint. The protocol excludes it from recursive updates. The real archive boundary and subsequent update timing were verified in the formal evaluation.
+The Binance spot timestamps change units, from milliseconds in December 2024 to microseconds in January 2025 \citep{binance}. Artificial monthly fixtures for both formats normalize to 31 consecutive UTC days, and switching their units makes the parser reject each file. The 30 December 2024 target week is absent from both the scoring calendar and the frozen calibration checkpoint. Its return never enters a recursive update. Checks on the protocol-locked historical evaluation verified the archive boundary and the timing of later updates.
 
 \section{Response status and inference reproducibility}
 \label{sec:llm-extra}
@@ -676,18 +663,18 @@ DeepSeek, integer required & 93 & 0 & 11 & 2 & -1 & 92.5 \\
 \bottomrule
 \end{tabularx}
 \par\smallskip
-{\footnotesize All 104 responses per configuration satisfy the requested JSON schema. The invalid counts are integers below the admissible range. The archived runs recorded zero runtime failures. The final column is the frequency of a modal value among accepted forecasts. SmolLM3 has tied modes.\par}
+{\footnotesize All 104 responses per configuration satisfy the requested JSON schema. Responses counted as invalid contained integers below the admissible range. The archived runs recorded zero runtime failures. The final column is the frequency of a modal value among accepted forecasts. SmolLM3 has tied modes.\par}
 \end{table}
 
-Table~\ref{tab:llm-concentration} uses the scheduled calendar for acceptance counts and the accepted numeric sample for concentration. The common 2023 target Mondays are 16 January, 20 March, 19 June, 14 August, and 9 October. The common 2024 target Mondays are 8 January, 27 May, 15 July, 29 July, 16 September, and 25 November. The accompanying prediction archive gives the per-week accepted, abstained, invalid, or failed status for every arm.
+Each configuration had 104 scheduled Mondays (Table~\ref{tab:llm-concentration}). Only 11 dates carried accepted forecasts for all five earlier DeepSeek variants, of which five fell in 2023, on 16 January, 20 March, 19 June, 14 August and 9 October. In 2024 the six were 8 January, 27 May, 15 July, 29 July, 16 September and 25 November. The method-level records give a status each week, including abstentions and invalid values.
 
 \subsection{Generation records}
 
-The retained original and fresh archives contain 936 requests and responses each. The audit checked the request and response digests and re-parsed the response content against its schema and numeric range. Runtime-reported prompt lengths in the original archive range from 229 to 673 tokens. The largest reported completion is 29 tokens. Every original and fresh response reports \texttt{stop}. These fields document completion behavior at the engine boundary. A controlled change to decoding settings would be required to test sensitivity to the template, decoding policy or token budget.
+Each development run, original and repeat, contains 936 request--response pairs. Both hashes were checked for every pair. Parsing the response again verified its format and range. The server counted between 229 and 673 tokens in the original prompts, and even the longest completion across those requests needed only 29 tokens. Under the same model-specific chat templates, greedy decoding and 32-token limit in both runs, every response had the recorded finish reason \texttt{stop}.
 
 \subsection{Fresh inference discrepancies}
 
-The 936 request digests in the earlier fresh run match the corresponding legacy originals. Five accepted forecasts differ, as listed in Table~\ref{tab:fresh-mismatch}. Three belong to the original-order DeepSeek profile. The other two occur in the empty-list and mandatory-integer conditions. All five occur outside the 11-week common scoring set for the legacy variants. On their respective accepted samples, original-order DeepSeek RMSE changes from 725.18 to 722.65~bp, empty-list RMSE from 32,562,609.76 to 32,562,609.73~bp, and mandatory-integer RMSE from 751.91 to 751.88~bp. The four-session identification in Appendix~\ref{sec:run-provenance} distinguishes the original-order subset of this replay from the later unmodified controls.
+All 936 fresh requests matched their original digests. Five accepted forecasts changed (Table~\ref{tab:fresh-mismatch}): three for original-order DeepSeek and the other two in the empty-list and mandatory-integer conditions. None fell within the 11 dates common to the earlier variants. On each configuration's own accepted weeks, RMSE fell from 725.18 to 722.65~bp for the original order, from 32,562,609.76 to 32,562,609.73~bp for the empty list and from 751.91 to 751.88~bp with an integer required. Appendix~\ref{sec:run-provenance} identifies the four sessions with the original settings, including this original-order comparison and the later unmodified controls.
 
 \begin{table}[!htbp]
 \centering
@@ -713,18 +700,18 @@ DeepSeek, integer required & 2024-06-24 & -1 & -100 \\
 \section{Run-Level Provenance}
 \label{sec:run-provenance}
 
-Table~\ref{tab:deepseek-lineage} identifies four distinct runs of the same unmodified DeepSeek configuration on the 104 target weeks from 2 January 2023 through 23 December 2024. The corresponding request bytes match across all four runs. Each row reports changes relative to the original archive. Table~\ref{tab:mechanism} instead uses the first new unmodified control session as its reference. The full prompt, model, template, and ledger digests, plus the per-week comparisons, are in \path{revision/run_lineage.json}.
+The four runs in Table~\ref{tab:deepseek-lineage} used the unmodified DeepSeek configuration on the same 104 weekly targets, and their request bytes match week for week from 2 January 2023 through 23 December 2024. Changes here are relative to the original archive; Table~\ref{tab:mechanism} takes the first new unmodified control as its reference. The weekly comparisons and full prompt, model, template and ledger digests are in \path{revision/run_lineage.json}.
 
 \begin{localtable}
 \caption{Four unmodified DeepSeek sessions on the same 104 development weeks.}
 \label{tab:deepseek-lineage}
 {\let\texttt\textnormal\input{exhibits/deepseek_run_lineage.tex}}
 \par\smallskip
-{\raggedright\footnotesize Changes compare status or accepted value with the legacy archive. UTC windows for the legacy sessions use the response server's creation field. The two new sessions have recorded client dispatch and receipt times. The listed checksum prefixes identify retained prediction ledgers.\par}
+{\raggedright\footnotesize A change is a difference in response status or accepted value relative to the original archive. UTC windows for the legacy sessions use the response server's creation field. The two new sessions have recorded client dispatch and receipt times. The listed checksum prefixes identify retained prediction ledgers.\par}
 \end{localtable}
 
 \paragraph{Control launcher source receipts.}
-Each session begins constructing its \path{method.json} metadata before any client HTTP dispatch. The launcher records \texttt{created\_at\_utc}, reads the then-current bytes at the launcher path for \texttt{runner\_sha256}, and writes the receipt. The creation time and first dispatch therefore bound the digest read. The exact read and write instants were unrecorded. The raw calls record client dispatch and observed response times. The separate \path{summary.json} completion timestamp follows the final response.
+The retained control source regenerates all 520 archived request payloads byte for byte, and the saved session receipts on the response side confirm every recorded status and every accepted forecast value. Before the first HTTP dispatch the launcher records \texttt{created\_at\_utc}, hashes the launcher file for \texttt{runner\_sha256}, and writes \path{method.json}. Call records time client dispatch and response. The completion time in \path{summary.json} comes after the last reply.
 
 \begin{localtable}
 \caption{Control metadata times and client HTTP windows on 9 December 2026 (UTC).}
@@ -734,9 +721,7 @@ Each session begins constructing its \path{method.json} metadata before any clie
 {\raggedright\footnotesize Each method receipt is the method.json file in the corresponding condition directory under controls/. Times are truncated to milliseconds. The digest prefixes identify the source path sampled during setup. The receipt map supplies full hashes and times.\par}
 \end{localtable}
 
-C-REPEAT records the earlier digest in its 22:04:38.987~UTC setup metadata, before its first request at 22:04:42.293 and final response at 22:05:12.821. Its summary records completion at 22:05:12.908. The first later digest observation belongs to C-QUERY setup at 22:05:12.912, before dispatch at 22:05:16.557. The setup timestamps index the digest observations, and the HTTP windows mark request activity. Full receipt paths and source hashes appear in \path{revision/control_source_identity.json}. The predecessor file's observed modification time is preserved separately as filesystem metadata.
-
-The retained control source reconstructs all 520 request payloads. The response audit verifies status and accepted values. These checks establish the identity of the archived requests and outputs. The exact edit time, process launch time, and source bytes loaded by the historical process remain independently unobserved.
+The C-REPEAT metadata was created at 22:04:38.987~UTC and records the earlier launcher-path digest, sampled during setup before the first dispatch at 22:04:42.293~UTC, the last response at 22:05:12.821~UTC and completion at 22:05:12.908~UTC. The C-QUERY metadata was created at 22:05:12.912~UTC and records the later launcher-path digest, sampled during setup before the first dispatch at 22:05:16.557~UTC. Full receipt paths and source hashes appear in \path{revision/control_source_identity.json}, and the HTTP logs record request and response timing.
 \end{minipage}
 
 \end{document}

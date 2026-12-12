@@ -2,9 +2,9 @@
 
 Yanzhen Liu, Duke Kunshan University
 
-Signature Work manuscript, 10 December 2026, Rev09
+Signature Work manuscript, 12 December 2026, Rev20
 
-[Rev09 manuscript (PDF)](paper/report.pdf) · [Rev09 LaTeX source](paper/report.tex) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
+[Rev20 manuscript (PDF)](paper/report.pdf) · [Rev20 LaTeX source](paper/report.tex) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
 
 The benchmark predicts the Monday-open to Sunday-close return of a complete UTC week on Binance BTCUSDT spot. The manuscript compares six statistical methods and five local language models on 104 development weeks and a separate, protocol-locked historical calendar of 90 weeks. On those 90 weeks, Kalman and fixed OLS have RMSEs of 614.82 and 573.67 basis points. The mean paired difference in squared forecast error (Kalman minus fixed OLS) is 48,912.98 squared basis points, with a nominal 95% interval of 3,873.58 to 93,678.72. The 520 prompt-control calls use development weeks. The 450 formal model calls use the historical evaluation calendar.
 
@@ -34,6 +34,17 @@ The [scoring ledger](paper/ledger.json) and [attempt flags](paper/execution_atte
 
 ## Running
 
+### Check the manuscript after editing
+
+Run the guard after changing `paper/report.tex` or its exhibits. It checks 18 tables, both figures, six historical intervals, key claims, the exact bytes of §8.1 and prose conventions. The second command tests the guard on temporary copies.
+
+```sh
+python3 scripts/verify_btc_weekly_manuscript.py --tex paper/report.tex
+python3 -m unittest -v tests/test_verify_btc_weekly_manuscript.py
+```
+
+The [verification data](paper/verification/) include the Rev15 section digest and table labels, figure hashes, selected audit fields, 520 weekly control predictions and the archived interval record. Both commands run offline after installation.
+
 ### Rebuild historical scores and exhibits
 
 ```sh
@@ -42,11 +53,11 @@ python reproduce.py --output runs/rebuild
 
 This CPU command uses the recorded forecasts and outcomes in the checkout. It writes `score.json` and the historical tables and figures under `runs/rebuild`. Use a new output directory for each run. With the pinned reference environment, `cmp paper/formal_score.json runs/rebuild/score.json` checks byte-for-byte agreement.
 
-To compile the supplied LaTeX with Tectonic and the bundled exhibits:
+The following command reproduces the PDF with Tectonic 0.17.0, the bundled exhibits and the Rev20 build timestamp (12 December 2026 at 00:00 UTC).
 
 ```sh
 mkdir -p runs/latex
-(cd paper && tectonic --outdir ../runs/latex report.tex)
+(cd paper && SOURCE_DATE_EPOCH=1797033600 tectonic --outdir ../runs/latex report.tex)
 ```
 
 ### Historical block-length sensitivity
@@ -64,6 +75,12 @@ All six intervals lie above zero, favoring the OLS reference on these weeks. Run
 python code/historical_block_sensitivity.py
 ```
 
+The independent check recomputes all six intervals directly from the ledger without importing the frozen scorer.
+
+```sh
+python3 scripts/recompute_btc_weekly_intervals.py
+```
+
 ### Replay the 104-week development benchmark
 
 ```sh
@@ -77,7 +94,7 @@ The launcher obtains and checksum-verifies 84 monthly Binance Vision files, then
 
 ### Rebuild from archived source records
 
-The companion evidence archive `SW_Weekly_Final_Draft_2026-12-10.zip` contains the historical input ZIPs, calibration files, original model requests and responses, and feature and update audits. It also preserves the manuscript snapshot from release `2026-12-10-final-delta-r1` and the corresponding `RELEASE.json` and `SHA256SUMS.txt`. Set `BUNDLE` to an absolute path to the extracted archive root, using a working copy for commands that generate files.
+The original companion evidence archive `SW_Weekly_Final_Draft_2026-12-10.zip` contains the historical input ZIPs, calibration files, original model requests and responses, and feature and update audits. It also preserves the manuscript snapshot from release `2026-12-10-final-delta-r1` and the corresponding `RELEASE.json` and `SHA256SUMS.txt`. Set `BUNDLE` to an absolute path to the extracted archive root, using a working copy for commands that generate files.
 
 ```sh
 python code/run_weekly.py --bundle "$BUNDLE" --run-dir runs/formal
@@ -108,9 +125,12 @@ These runs make new local model calls. Compare their outputs with the archived f
 
 ## Code map
 
-| Path | Contents |
+| Path or command | Contents |
 | --- | --- |
 | [`reproduce.py`](reproduce.py) | Score the archived historical forecasts and rebuild the main tables and figures |
+| [`python3 scripts/verify_btc_weekly_manuscript.py --tex paper/report.tex`](scripts/verify_btc_weekly_manuscript.py) | Check the manuscript and exhibits against the archived evidence |
+| [`python3 scripts/recompute_btc_weekly_intervals.py`](scripts/recompute_btc_weekly_intervals.py) | Independently compute the six historical bootstrap intervals |
+| [`python3 -m unittest -v tests/test_verify_btc_weekly_manuscript.py`](tests/test_verify_btc_weekly_manuscript.py) | Test the guard with edits to temporary copies |
 | [`code/run_weekly.py`](code/run_weekly.py) | Recompute historical statistical forecasts and score all methods |
 | [`code/run_llm.py`](code/run_llm.py) | Run the five local checkpoints and the DeepSeek prompt controls |
 | [`code/prepare_inputs.py`](code/prepare_inputs.py) | Rebuild the historical feature packets and normalized daily inputs |
@@ -119,12 +139,12 @@ These runs make new local model calls. Compare their outputs with the archived f
 
 ## Manuscript and evidence versions
 
-Rev09 incorporates the author's edits to the related work, forecast methods, evaluation design, historical execution chronology, discussion, and reproducibility appendix. Its tables and figures use the frozen evaluation and archived forecasts described above.
+Rev20 is the manuscript dated 12 December 2026. Its tables and figures use the frozen evaluation and archived forecasts. The companion archive retains the earlier manuscript snapshot from 10 December. The first two hashes below identify the Rev20 files in this repository.
 
 | File | SHA-256 |
 | --- | --- |
-| [Rev09 PDF](paper/report.pdf) | `a540530344821c514aedeaac95a1360b4a207abdf8029adc8f8e1a01b9058727` |
-| [Rev09 LaTeX source](paper/report.tex) | `03106d14db0522f0a6f08fcbc4a3a8246c03d565b2007132b6a17be2db89bfcb` |
+| [Rev20 PDF](paper/report.pdf) | `36dbec1da23c268e29120d17e19f5508d07f1966865dc67a58d97d57eded3863` |
+| [Rev20 LaTeX source](paper/report.tex) | `6b578737bf97fee29cbba90974df2ee0efc9f926baece5d0420925549ad08d87` |
 | Companion evidence archive, release `2026-12-10-final-delta-r1` | `bb4c9774824eedd2545f22dcf8191be473c6eca1fdf2d032ce8ec7efbfa750fd` |
 
 ## Data attribution
@@ -139,7 +159,7 @@ Market data attribution belongs to Binance Vision. Scoring records and aggregate
   title  = {Weekly {Bitcoin} Return Forecasting: Evaluating {Kalman} Updating
             and Diagnosing Language-Model Forecasts},
   year   = {2026},
-  note   = {Signature Work manuscript, Duke Kunshan University, 10 December draft, revision 9},
+  note   = {Signature Work manuscript, Duke Kunshan University, 12 December 2026, revision 20},
   url    = {https://github.com/Gild229/signature-work-quant-finance}
 }
 ```

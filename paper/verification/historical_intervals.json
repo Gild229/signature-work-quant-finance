@@ -1,0 +1,59 @@
+{
+  "candidate": "online_kalman",
+  "n_paired_weeks": 90,
+  "first_week_utc": "2025-01-06",
+  "last_week_utc": "2026-09-21",
+  "method": "Two-sided 95 percent percentile circular moving-block bootstrap of paired weekly loss differences",
+  "draws": 4000,
+  "seed": 20261208,
+  "prespecified_block_weeks": 4,
+  "post_hoc_block_weeks": [
+    2,
+    8
+  ],
+  "generator": "NumPy default_rng (PCG64), reinitialized per comparison and block length",
+  "numpy_version": "2.5.4",
+  "archive_files_sha256": {
+    "ledger.json": "d9144c310ed164b9680b20dbe4cd1e258c15d3dcbbe8fe26ac44918335b16dcf",
+    "score.json": "5069a0b5c29aec9b2ff8fc9cf5b414af55d1f538df1aa96c0e3de6da0632af30",
+    "frozen/configs/btc_weekly_holdout_protocol_v1.json": "d557c12e052ddf99f28a5e8f1e504a709ecf691cb2dbbc71b509c87e7d2ff70b",
+    "frozen/code/224_score_btc_weekly_holdout.py": "b5feb7719d7d9e6f750dc0c0c3d0de20e9465bea537c337427e83e30d80c442c",
+    "frozen/code/btc_weekly_scoring.py": "c7451cd5d41b963e96d5879566c63a32f8cd91e19085ad7c9bbed42aa1bc04da"
+  },
+  "comparisons": {
+    "fixed_ols": {
+      "mean_difference_bp_squared": 48912.978292010164,
+      "nominal_95_percent_interval_bp_squared": {
+        "2": [
+          2804.0188569660404,
+          96888.87434075474
+        ],
+        "4": [
+          3873.581606303637,
+          93678.72287017523
+        ],
+        "8": [
+          8793.816964766569,
+          89815.06747158387
+        ]
+      }
+    },
+    "expanding_ols": {
+      "mean_difference_bp_squared": 43721.77524827751,
+      "nominal_95_percent_interval_bp_squared": {
+        "2": [
+          688.2435770513011,
+          91239.0005135141
+        ],
+        "4": [
+          3802.744352151596,
+          86625.56648519625
+        ],
+        "8": [
+          9868.714900138259,
+          78660.96205506995
+        ]
+      }
+    }
+  }
+}

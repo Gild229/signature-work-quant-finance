@@ -1,0 +1,406 @@
+{
+  "limits_sha256": "8e7402c45182b660a5cd41ca5fa641ecf10afb883c15cbcae6724d92f19d4f6d",
+  "graphics_sha256": {
+    "exhibits/H1_weekly_and_cumulative_loss.pdf": "995e6e35e1c7bdcfcc1a60e6f81b9591403dd450f58b5574af7313cf197942cc",
+    "exhibits/H2_status_and_output_distribution.pdf": "a94df0c2448c2e05b275c2ffcdc03619d0700f36c0930488588ec93879c78767"
+  },
+  "tables": {
+    "weekly-main": {
+      "inputs": [],
+      "header": [
+        [
+          "Forecast",
+          "RMSE (bp)",
+          "MAE (bp)",
+          "\\(R^2_{\\mathrm{ref}}\\)"
+        ]
+      ],
+      "row_names": [
+        "Zero return",
+        "Fixed training mean",
+        "Expanding mean",
+        "Fixed OLS",
+        "Online Kalman",
+        "Expanding OLS (sensitivity)",
+        "Terminal-label reference (\\(+56\\) bp)",
+        "First-label constant (\\(+304\\) bp)",
+        "SmolLM3-3B",
+        "DeepSeek-R1-Distill-Qwen-1.5B",
+        "Qwen2.5-1.5B-Instruct",
+        "SmolLM2-1.7B-Instruct",
+        "Phi-3 Mini 4K Instruct"
+      ]
+    },
+    "deepseek": {
+      "inputs": [],
+      "header": [
+        [
+          "Configuration",
+          "\\makecellstyle{Accepted forecasts}{(n/104)}",
+          "RMSE (bp)",
+          "MAE (bp)"
+        ]
+      ],
+      "row_names": [
+        "Eight examples, original order",
+        "Eight examples, reversed order",
+        "Empty list, original instructions",
+        "Empty list, example instructions removed",
+        "Clean prompt, mandatory integer",
+        "Zero return",
+        "Fixed training mean",
+        "Fixed OLS",
+        "Online Kalman"
+      ]
+    },
+    "btc-split-sensitivity": {
+      "inputs": [],
+      "header": [
+        [
+          "First target week",
+          "Mature training weeks",
+          "Fixed OLS",
+          "Expanding OLS",
+          "Kalman"
+        ]
+      ],
+      "row_names": [
+        "2023-01-02",
+        "2023-07-03",
+        "2024-01-01"
+      ]
+    },
+    "hist-coverage": {
+      "inputs": [
+        "exhibits/H1_execution_coverage.tex"
+      ],
+      "header": [
+        [
+          "Method",
+          "Plan",
+          "Tried",
+          "OK",
+          "Abst.",
+          "Inv.",
+          "Err.",
+          "Miss.",
+          "Outcome",
+          "Score",
+          "Pair"
+        ]
+      ],
+      "row_names": [
+        "Zero",
+        "Training mean",
+        "Expanding mean",
+        "Fixed OLS",
+        "Online Kalman",
+        "Expanding OLS",
+        "SmolLM3",
+        "DeepSeek",
+        "Qwen2.5",
+        "SmolLM2",
+        "Phi-3"
+      ]
+    },
+    "hist-paired": {
+      "inputs": [],
+      "header": [
+        [
+          "",
+          "Kalman minus fixed OLS",
+          "Kalman minus expanding OLS"
+        ]
+      ],
+      "row_names": [
+        "Mean difference",
+        "4 weeks (prespecified)",
+        "2 weeks (post hoc)",
+        "8 weeks (post hoc)"
+      ]
+    },
+    "hist-method-paired": {
+      "inputs": [
+        "exhibits/H3_paired.tex"
+      ],
+      "header": [
+        [
+          "Method",
+          "$n$",
+          "RMSE (bp)",
+          "MAE (bp)",
+          "$R^2_{\\mathrm{ref}}$",
+          "Cov. (\\%)"
+        ]
+      ],
+      "row_names": [
+        "Zero",
+        "Training mean",
+        "Expanding mean",
+        "Fixed OLS",
+        "Online Kalman",
+        "Expanding OLS",
+        "SmolLM3",
+        "DeepSeek",
+        "Qwen2.5",
+        "SmolLM2",
+        "Phi-3"
+      ]
+    },
+    "hist-concentration": {
+      "inputs": [
+        "exhibits/H4_llm_output_diagnostics.tex"
+      ],
+      "header": [
+        [
+          "Model",
+          "OK",
+          "Unique",
+          "Mode (bp)",
+          "Mode \\%",
+          "First \\%",
+          "Last \\%",
+          "Range (bp)"
+        ]
+      ],
+      "row_names": [
+        "SmolLM3",
+        "DeepSeek",
+        "Qwen2.5",
+        "SmolLM2",
+        "Phi-3"
+      ]
+    },
+    "mechanism": {
+      "inputs": [
+        "exhibits/prompt_controls.tex"
+      ],
+      "header": [
+        [
+          "Condition",
+          "Tried",
+          "OK",
+          "Changed",
+          "Paired",
+          "\\shortstack[r]{Mean absolute\\\\shift (bp)}",
+          "$-56$",
+          "$+56$"
+        ]
+      ],
+      "row_names": [
+        "Unmodified",
+        "Unmodified repeat",
+        "Query sign inversion",
+        "First seven reversed",
+        "Final label sign inversion"
+      ]
+    },
+    "mechanism-accuracy": {
+      "inputs": [
+        "exhibits/prompt_controls_accuracy.tex"
+      ],
+      "header": [
+        [
+          "Condition",
+          "$n$",
+          "RMSE (bp)",
+          "MAE (bp)"
+        ]
+      ],
+      "row_names": [
+        "Unmodified",
+        "Unmodified repeat",
+        "Query sign inversion",
+        "First seven reversed",
+        "Final label sign inversion"
+      ]
+    },
+    "weights": {
+      "inputs": [],
+      "header": [
+        [
+          "GGUF file",
+          "Revision",
+          "Card license",
+          "Seconds"
+        ]
+      ],
+      "row_names": [
+        "\\path{SmolLM3-Q4_K_M.gguf}",
+        "\\path{DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf}",
+        "\\path{qwen2.5-1.5b-instruct-q4_k_m.gguf}",
+        "\\path{smollm2-1.7b-instruct-q4_k_m.gguf}",
+        "\\path{Phi-3-mini-4k-instruct-q4.gguf}"
+      ]
+    },
+    "period-comparison": {
+      "inputs": [
+        "exhibits/H5_development_comparison.tex"
+      ],
+      "header": [
+        [
+          "Method",
+          "$n_D$",
+          "$n_H$",
+          "RMSE$_D$",
+          "RMSE$_H$",
+          "Cov.$_D$ (\\%)",
+          "Cov.$_H$ (\\%)"
+        ]
+      ],
+      "row_names": [
+        "Zero",
+        "Training mean",
+        "Expanding mean",
+        "Fixed OLS",
+        "Online Kalman",
+        "Expanding OLS",
+        "SmolLM3",
+        "DeepSeek",
+        "Qwen2.5",
+        "SmolLM2",
+        "Phi-3"
+      ]
+    },
+    "period-concentration": {
+      "inputs": [
+        "exhibits/H5_development_concentration.tex"
+      ],
+      "header": [
+        [
+          "Method",
+          "Unique$_D$",
+          "Unique$_H$",
+          "Mode$_D$ (\\%)",
+          "Mode$_H$ (\\%)"
+        ]
+      ],
+      "row_names": [
+        "SmolLM3",
+        "DeepSeek",
+        "Qwen2.5",
+        "SmolLM2",
+        "Phi-3"
+      ]
+    },
+    "q-sensitivity": {
+      "inputs": [],
+      "header": [
+        [
+          "\\(q/R\\) or reference",
+          "RMSE (bp)",
+          "Forecast SD (bp)"
+        ]
+      ],
+      "row_names": [
+        "\\(0.0\\)",
+        "\\(0.003125\\)",
+        "\\(0.0125\\)",
+        "\\(0.05\\)",
+        "Fixed OLS",
+        "Expanding OLS"
+      ]
+    },
+    "block-sensitivity": {
+      "inputs": [],
+      "header": [
+        [
+          "Block (weeks)",
+          "Kalman minus fixed OLS",
+          "Kalman minus expanding OLS"
+        ]
+      ],
+      "row_names": [
+        "2",
+        "4",
+        "8"
+      ]
+    },
+    "llm-concentration": {
+      "inputs": [],
+      "header": [
+        [
+          "Configuration",
+          "Accepted",
+          "Abstain",
+          "Invalid",
+          "Unique",
+          "Mode (bp)",
+          "Share (\\%)"
+        ]
+      ],
+      "row_names": [
+        "SmolLM3",
+        "Qwen2.5",
+        "SmolLM2",
+        "Phi-3",
+        "DeepSeek, original order",
+        "DeepSeek, reversed order",
+        "DeepSeek, empty list",
+        "DeepSeek, cleaned prompt",
+        "DeepSeek, integer required"
+      ]
+    },
+    "fresh-mismatch": {
+      "inputs": [],
+      "header": [
+        [
+          "Configuration",
+          "Target Monday",
+          "Archive",
+          "Fresh"
+        ]
+      ],
+      "row_names": [
+        "DeepSeek, original order",
+        "DeepSeek, original order",
+        "DeepSeek, original order",
+        "DeepSeek, empty list",
+        "DeepSeek, integer required"
+      ]
+    },
+    "deepseek-lineage": {
+      "inputs": [
+        "exhibits/deepseek_run_lineage.tex"
+      ],
+      "header": [
+        [
+          "Run ID",
+          "Role",
+          "UTC span",
+          "RMSE (bp)",
+          "Changed",
+          "Ledger SHA-256"
+        ]
+      ],
+      "row_names": [
+        "D-ARCH",
+        "D-FRESH",
+        "C-BASE",
+        "C-REPEAT"
+      ]
+    },
+    "control-receipt-timing": {
+      "inputs": [
+        "exhibits/control_receipt_timing.tex"
+      ],
+      "header": [
+        [
+          "Run",
+          "Condition",
+          "Metadata created",
+          "First dispatch",
+          "Last response",
+          "Path SHA-256"
+        ]
+      ],
+      "row_names": [
+        "C-BASE",
+        "C-REPEAT",
+        "C-QUERY",
+        "C-ORDER",
+        "C-LABEL"
+      ]
+    }
+  }
+}
