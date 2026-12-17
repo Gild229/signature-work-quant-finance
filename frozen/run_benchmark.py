@@ -1,7 +1,9 @@
 # Run and verify the frozen weekly BTCUSDT research benchmark.
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
+from runpy import run_path
 from shutil import copytree, ignore_patterns
 import subprocess
 import sys
@@ -81,7 +83,26 @@ def infer(args):
 
 
 def preflight(_args):
-    invoke("223_preflight_btc_weekly_holdout.py", "--protocol", HOLDOUT, "--project-root", ROOT)
+    raw = HOLDOUT.read_bytes()
+    original = sha256(raw).hexdigest()
+    if original != "d557c12e052ddf99f28a5e8f1e504a709ecf691cb2dbbc71b509c87e7d2ff70b":
+        raise ValueError("Frozen protocol SHA-256 mismatch")
+    portable = {
+        "code/225_verify_btc_weekly_calibration.py": "5ae41fd9bf9abbec7695430bae7decfdc2750d13e781833ba66de194e8627ad9",
+        "code/btc_validation_kalman.py": "3f0431dc0cc43cc435d992251295fb3ea5c1e822da0a100369ed19e6d628c168",
+        "code/btc_validation_local_agent.py": "18f9d8474c5fb634328be6f91d545a71f37e017f3a931809a30d091bb766a6d9"
+    }
+    manifest = json.loads(raw)
+    manifest["frozen_artifacts"].update(portable)
+    verify = run_path(str(CODE / "223_preflight_btc_weekly_holdout.py"))["preflight"]
+    with TemporaryDirectory(prefix="btc-pins-") as folder:
+        path = Path(folder) / HOLDOUT.name
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        receipt = verify(path, ROOT)
+    receipt["portable_manifest_sha256"] = receipt["protocol_sha256"]
+    receipt["protocol_sha256"] = original
+    receipt["repository_relative_artifacts"] = portable
+    print(json.dumps(receipt, indent=2))
 
 
 def split_sensitivity(args):

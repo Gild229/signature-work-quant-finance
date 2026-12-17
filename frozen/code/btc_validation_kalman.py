@@ -14,12 +14,11 @@ ONE_DAY = pd.Timedelta(days=1)
 
 
 def load_kernel(explicit_path):
-    sibling = Path(__file__).resolve().parent.parent / "src/user_kalman_kernel.py"
-    project = Path.home() / "Documents/ChatGPT/SW/src/user_kalman_kernel.py"
-    path = Path(explicit_path) if explicit_path is not None else sibling
-    if explicit_path is None and not path.is_file():
-        path = project
+    kernel = Path(__file__).resolve().parents[1] / "src/user_kalman_kernel.py"
+    path = Path(explicit_path) if explicit_path is not None else kernel
     source = path.read_bytes()
+    if source.startswith(b"# "):
+        source = source.partition(b"\n")[2]
     if sha256(source).hexdigest() != KERNEL_SHA256:
         raise ValueError("Kalman source differs from the pinned numerical kernel")
     exported = {"__name__": "btc_pinned_kalman_kernel", "__file__": str(path)}

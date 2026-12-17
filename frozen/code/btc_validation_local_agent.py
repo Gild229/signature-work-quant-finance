@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 
 
-DEFAULT_ASSETS = (Path.home() / "Documents/ChatGPT/SW/work"
+DEFAULT_ASSETS = (Path(__file__).resolve().parents[2] / "work"
                   / "polymarket_smollm3_runtime_preservation_20261126/assets")
 FEATURE_NAMES = [
     "return_oc", "range_pct", "close_location", "momentum_3d",

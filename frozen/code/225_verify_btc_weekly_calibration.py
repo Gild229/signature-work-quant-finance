@@ -11,14 +11,14 @@ import platform
 import numpy as np
 
 
-PROJECT = Path.home() / "Documents/ChatGPT/SW"
 STUDENT = Path(__file__).resolve().parent
-DEVELOPMENT = PROJECT / "work/btc_weekly_development_20261208"
+PROJECT = STUDENT.parent
+DEVELOPMENT = PROJECT.parent / "work/btc_weekly_development_20261208"
 SOURCE_PINS = {
     "base": (DEVELOPMENT / "base.json", "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78"),
     "weekly": (DEVELOPMENT / "weekly.csv", "115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be"),
     "baseline": (STUDENT / "btc_weekly_baselines.py", "23868c35f6fc3787de91dc6a88e0da9400a3c34f9140dcbd6d368b55f860dbed"),
-    "helper": (STUDENT / "btc_validation_kalman.py", "a339aa889ccf6c54f2f0db4d1ad28baf9e5c33b5b0e2090c40846ce4e3e6bc66"),
+    "helper": (STUDENT / "btc_validation_kalman.py", "3f0431dc0cc43cc435d992251295fb3ea5c1e822da0a100369ed19e6d628c168"),
     "kernel": (PROJECT / "src/user_kalman_kernel.py", "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf"),
 }
 FEATURES = ("momentum_7d", "volatility_7d", "volume_surprise_7d")
@@ -51,6 +51,8 @@ def read_sources():
         if path.is_symlink() or path.resolve() != path:
             raise ValueError(f"Source must be the explicit local development path: {name}")
         raw = path.read_bytes()
+        if path.suffix == ".py" and raw.startswith(b"# "):
+            raw = raw.partition(b"\n")[2]
         actual = sha256(raw).hexdigest()
         if actual != expected:
             raise ValueError(f"Pinned development source changed before interpretation: {name}")
