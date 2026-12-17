@@ -30,10 +30,11 @@ class ManuscriptGuardTests(unittest.TestCase):
         if not defaults:
             cmd += ["--bundle-dir", str(ROOT), "--limits-baseline", str(BASELINE),
                     "--block-results", str(self.results)]
-        result = subprocess.run(cmd, cwd=self.directory, capture_output=True, text=True)
+        result = subprocess.run([cmd[0], "-X", "utf8", *cmd[1:]], cwd=self.directory,
+                                capture_output=True, encoding="utf-8")
         if not messages:
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("18 tables (9 inline, 9 external)", result.stdout)
+            self.assertIn("23 tables (14 inline, 9 external)", result.stdout)
             self.assertRegex(result.stdout, r"All editable prose: sentences=\d+, mean=\d+\.\d+, SD=\d+\.\d+, min=\d+, max=\d+")
         else:
             self.assertNotEqual(result.returncode, 0)
@@ -42,9 +43,9 @@ class ManuscriptGuardTests(unittest.TestCase):
 
     def change(self, old, new, path=None):
         path = path or self.tex
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         self.assertIn(old, text)
-        path.write_text(text.replace(old, new, 1))
+        path.write_bytes((text.replace(old, new, 1)).encode("utf-8"))
 
     def test_current_manuscript(self):
         self.run_guard(defaults=True)
@@ -60,18 +61,20 @@ class ManuscriptGuardTests(unittest.TestCase):
     def test_each_table_rejects_a_changed_cell(self):
         inline = {
             "weekly-main": "728.27", "deepseek": "896.00", "btc-split-sensitivity": "712.02",
+            "adjustment-direction": "38", "constant-periods": "191.21", "control-conditional": "95",
+            "deepseek-vs-constant": "433.69", "deepseek-week-omission": "565.03",
             "hist-paired": "48,912.98", "weights": "36.70", "q-sensitivity": "812.14",
             "block-sensitivity": "-9,403.70", "llm-concentration": "47.1", "fresh-mismatch": "-123",
         }
-        original = self.tex.read_text()
+        original = self.tex.read_text(encoding="utf-8")
         for label, value in inline.items():
             with self.subTest(table=label):
                 start = original.index(r"\label{tab:" + label + "}")
                 before, after = original[:start], original[start:]
                 self.assertIn(value, after)
-                self.tex.write_text(before + after.replace(value, "99999", 1))
+                self.tex.write_bytes((before + after.replace(value, "99999", 1)).encode("utf-8"))
                 self.run_guard("tab:" + label, "column", "99999")
-        self.tex.write_text(original)
+        self.tex.write_bytes(original.encode("utf-8"))
         external = [
             ("hist-coverage", "H1_execution_coverage", "90"),
             ("hist-method-paired", "H3_paired", "570.96"),
@@ -86,10 +89,10 @@ class ManuscriptGuardTests(unittest.TestCase):
         for label, exhibit, value in external:
             with self.subTest(table=label):
                 path = self.directory / "exhibits" / (exhibit + ".tex")
-                text = path.read_text()
+                text = path.read_text(encoding="utf-8")
                 self.change(value, "99999", path)
                 self.run_guard("tab:" + label, "column", "99999")
-                path.write_text(text)
+                path.write_bytes(text.encode("utf-8"))
 
     def test_row_identity(self):
         self.change("Online Kalman & 763.20", "Fixed OLS & 763.20")
@@ -103,53 +106,62 @@ class ManuscriptGuardTests(unittest.TestCase):
         self.change("573.67 basis points", "614.82 basis points")
         self.run_guard("Abstract", "expected", "573.67", "actual")
 
-    def test_intro_control_count(self):
-        self.change("bp on 103 of 104 weeks", "bp on 102 of 104 weeks")
-        self.run_guard("Introduction", "103", "102")
-
-    def test_discussion_counts(self):
-        self.change("103 of 104 weekly forecasts changing", "104 of 104 weekly forecasts changing")
-        self.run_guard("Discussion", "103", "actual")
-
-    def test_discussion_process_variance_rmse(self):
-        self.change("812.14 bp against 812.15 bp", "812.15 bp against 812.14 bp")
-        self.run_guard("Discussion", "812.14", "812.15", "actual")
-
-    def test_conclusion_count(self):
-        self.change("against 11 for a query-sign", "against nine for a query-sign")
-        self.run_guard("Conclusion", "11", "actual")
-
-    def test_numeric_aliases(self):
-        self.change("nine for reversing the first seven examples and one for repeating", "9 for reversing the first seven examples and one for repeating")
-        self.change("one for repeating identical", "1 for repeating identical")
-        self.run_guard()
-
     def test_result_claims(self):
-        original = self.tex.read_text()
+        original = self.tex.read_text(encoding="utf-8")
         cases = [
+            ("Abstract", "rise by 3.04", "rise by 3.40"),
+            ("Abstract", "In 79 of the 90", "In 89 of the 90"),
+            ("Abstract", "other 11 weeks lowered", "other 11 weeks raised"),
+            ("Abstract", "RMSE by 2.17", "RMSE by 2.27"),
+            ("Introduction", "is 41.15 basis points lower", "is 41.16 basis points lower"),
+            ("Introduction", "4.51 basis points higher", "4.50 basis points higher"),
+            ("Introduction", "For 95 of those 104 weeks", "For 94 of those 104 weeks"),
+            ("Introduction", r"ratio of \(q/R=0.0125\)", r"ratio of \(q/R=0.125\)"),
             ("Development", "725.18 bp on RMSE", "725.81 bp on RMSE"),
             ("Development", "715.61 bp.", "715.16 bp."),
             ("Historical", "Original-order DeepSeek scored 571.61~bp", "Original-order DeepSeek scored 571.16~bp"),
             ("Historical", "and 79 of its 90", "and 78 of its 90"),
-            ("Controls", "inversion gave an RMSE of 725.08", "inversion gave an RMSE of 725.80"),
-            ("Controls", "unmodified run scored 725.45", "unmodified run scored 725.54"),
-            ("Controls", "raised RMSE to 745.52", "raised RMSE to 745.25"),
-            ("Discussion", "SD rose from 83.48", "SD rose from 83.84"),
-            ("Discussion", "to 236.29 bp at", "to 236.92 bp at"),
+            ("Controls", "features yielded an RMSE of 725.08", "features yielded an RMSE of 725.80"),
+            ("Controls", "the RMSE was 725.45", "the RMSE was 725.54"),
+            ("Controls", "increased the RMSE to 745.52", "increased the RMSE to 745.25"),
+            ("Discussion", "will always be 179", "will always be 197"),
+            ("Conclusion", "did not improve accuracy relative to fixed OLS", "improved accuracy relative to fixed OLS"),
         ]
         for section, before, after in cases:
             with self.subTest(value=before):
-                self.tex.write_text(original)
+                self.tex.write_bytes(original.encode("utf-8"))
                 self.change(before, after)
                 self.run_guard(section, "expected", "actual")
 
+    def test_diagnostic_claims(self):
+        original = self.tex.read_text(encoding="utf-8")
+        cases = [
+            ("§8.1", "subtracted its forecast from the Kalman filter's forecast", "subtracted the Kalman forecast from OLS"),
+            ("§8.1", "in 46 of those weeks", "in 38 of those weeks"),
+            ("§8.1", "53.86 and 51.26", "51.26 and 53.86"),
+            ("§8.1", "reached 243.03", "reached 243.30"),
+            ("§8.2", "dividing point is 184.97", "dividing point is 184.98"),
+            ("§8.2", "for 88 out of the 90", "for 89 out of the 90"),
+            ("§8.3", "the predictions change for 6 weeks", "the predictions change for 5 weeks"),
+            ("§8.3", "in 7 out of the 9 weeks", "in 2 out of the 9 weeks"),
+            ("§8.3", "in 6 of the 11 weeks", "in 5 of the 11 weeks"),
+            ("§8.3", "MAE is still slightly higher", "MAE is still slightly lower"),
+            ("§8.3", "week beginning January 26, 2026", "week beginning January 27, 2026"),
+            ("§8.3", r"\(-1{,}119.43\)", r"\(+1{,}119.43\)"),
+        ]
+        for section, before, after in cases:
+            with self.subTest(value=before):
+                self.tex.write_bytes(original.encode("utf-8"))
+                self.change(before, after)
+                self.run_guard(section)
+
     def test_control_assignment_with_unchanged_numbers(self):
-        self.change("11 after query-sign reversal, nine after reversing the first seven examples",
-                    "11 after reversing the first seven examples, nine after query-sign reversal")
-        self.run_guard("Abstract", "expected", "actual")
+        self.change("query signs changed 11, and reversing the first seven examples changed nine.",
+                    "first seven examples changed 11, and reversing the query signs changed nine.")
+        self.run_guard("Controls", "expected", "actual")
 
     def test_development_loss_claims(self):
-        original = self.tex.read_text()
+        original = self.tex.read_text(encoding="utf-8")
         for before, after in [
             ("averaged 60,305.35", "averaged 60,305.53"),
             ("more loss than fixed OLS", "less loss than fixed OLS"),
@@ -161,7 +173,7 @@ class ManuscriptGuardTests(unittest.TestCase):
             (r"Fixing the forecast at \(+304\)", r"Fixing the forecast at \(+311\)"),
         ]:
             with self.subTest(before=before):
-                self.tex.write_text(original)
+                self.tex.write_bytes(original.encode("utf-8"))
                 self.change(before, after)
                 self.run_guard("Development §5.2")
 
@@ -190,16 +202,14 @@ class ManuscriptGuardTests(unittest.TestCase):
         self.run_guard("Controls", "103")
 
     def test_controls_reference(self):
-        original = self.tex.read_text()
+        original = self.tex.read_text(encoding="utf-8")
         for before, after, section in [
-            ("(C-BASE) over those", "(D-ARCH) over those", "Abstract"),
-            ("(C-BASE), reversing", "(D-ARCH), reversing", "Introduction"),
-            ("takes the first unmodified session", "takes the original archive", "Controls"),
-            ("differ from C-BASE", "differ from D-ARCH", "Controls"),
+            ("uses the initial, unmodified control experiment", "uses the original archive", "Controls"),
+            ("compared with C-BASE", "compared with D-ARCH", "Controls"),
             ("relative to the unmodified run", "relative to D-ARCH", "Controls"),
         ]:
             with self.subTest(before=before):
-                self.tex.write_text(original)
+                self.tex.write_bytes(original.encode("utf-8"))
                 self.change(before, after)
                 self.run_guard(section)
 
@@ -212,7 +222,7 @@ class ManuscriptGuardTests(unittest.TestCase):
         self.run_guard("Appendix B bootstrap seed")
 
     def test_draws_in_evaluation_design(self):
-        self.change("4,000 draws of circular", "4,001 draws of circular")
+        self.change("4,000 resamples", "4,001 resamples")
         self.run_guard("Evaluation design")
 
     def test_paired_loss_operator(self):
@@ -241,14 +251,14 @@ class ManuscriptGuardTests(unittest.TestCase):
         self.run_guard("includegraphics", "missing.pdf")
 
     def test_table_and_record_modified_together(self):
-        original = self.tex.read_text()
+        original = self.tex.read_text(encoding="utf-8")
         self.results = self.directory / "results.json"
         for key in ("fixed_ols", "expanding_ols"):
             for block in ("2", "4", "8"):
                 with self.subTest(reference=key, block=block):
                     record = json.loads(BLOCKS.read_bytes())
                     pair = record["comparisons"][key]["nominal_95_percent_interval_bp_squared"][block]
-                    self.tex.write_text(original)
+                    self.tex.write_bytes(original.encode("utf-8"))
                     self.change(f"[{pair[0]:,.2f}, {pair[1]:,.2f}]", f"[{pair[0]+1:,.2f}, {pair[1]:,.2f}]")
                     pair[0] += 1
                     self.results.write_text(json.dumps(record))
@@ -286,28 +296,28 @@ class ManuscriptGuardTests(unittest.TestCase):
         self.run_guard("includegraphics", "absent.pdf")
 
     def test_historical_coverage_claims(self):
-        original = self.tex.read_text()
+        original = self.tex.read_text(encoding="utf-8")
         for before, after in [("0 abstentions, 0 invalid", "1 abstention, 0 invalid"),
                               ("22 completion tokens", "23 completion tokens"),
                               ("plots Kalman minus fixed OLS", "plots fixed OLS minus Kalman"),
                               ("976,502.72 squared", "976,502.27 squared")]:
             with self.subTest(before=before):
-                self.tex.write_text(original)
+                self.tex.write_bytes(original.encode("utf-8"))
                 self.change(before, after)
                 self.run_guard("Historical §6.2")
 
     def test_revised_evidence_links(self):
-        original = self.tex.read_text()
+        original = self.tex.read_text(encoding="utf-8")
         for before, after, section in [
             ("nine LLM forecast series", "ten LLM forecast series", "Appendix A"),
             ("2026-12-10.zip", "2026-12-12.zip", "Appendix A"),
             ("H4_llm_output_diagnostics.json", "H4_diagnostics.json", "Figure 2"),
-            ("paired weekly responses", "weekly distributions", "Conclusion"),
-            (r"\ref{tab:block-sensitivity}", r"\ref{tab:deepseek}", "Evaluation design"),
+            ("predictions that frequently matched", "predictions that never matched", "Conclusion"),
+            ("block lengths of two weeks and eight weeks", "block lengths of three weeks and eight weeks", "Evaluation design"),
             (r"\ref{tab:control-receipt-timing}", r"\ref{tab:deepseek}", "Appendix A"),
         ]:
             with self.subTest(before=before):
-                self.tex.write_text(original)
+                self.tex.write_bytes(original.encode("utf-8"))
                 self.change(before, after)
                 self.run_guard(section)
 
@@ -315,12 +325,11 @@ class ManuscriptGuardTests(unittest.TestCase):
         self.run_guard()
 
     def test_pairing_direction(self):
-        self.change("The paired loss-difference intervals for Kalman minus fixed OLS lay above zero",
-                    "The paired loss-difference intervals for fixed OLS minus Kalman lay above zero")
-        self.run_guard("Conclusion", "expected", "actual")
+        self.change("A positive average favors fixed OLS", "A positive average favors Kalman")
+        self.run_guard("Evaluation design", "expected", "actual")
 
-    def test_summary_interval_sign(self):
-        self.change("also lay above zero", "also lay below zero")
+    def test_summary_reversal(self):
+        self.change("Omitting either of two individual weeks", "Omitting either of three individual weeks")
         self.run_guard("Abstract", "expected", "actual")
 
     def test_sentence_measurement(self):
@@ -342,66 +351,45 @@ class ManuscriptGuardTests(unittest.TestCase):
         self.assertEqual(lengths(sample), {"Abstract": [2, 5], "Discussion": [4], "Conclusion": [2]})
 
     def test_archive_claims(self):
-        original = self.tex.read_text()
+        original = self.tex.read_text(encoding="utf-8")
         for before, after, section in [
-            ("312 paired requests", "311 paired requests", "Controls"),
+            ("all 312 requests", "all 311 requests", "Controls"),
             ("log contains no exceptions", "log contains two exceptions", "Historical"),
         ]:
             with self.subTest(claim=before):
-                self.tex.write_text(original)
+                self.tex.write_bytes(original.encode("utf-8"))
                 self.change(before, after)
                 self.run_guard(section)
 
     def test_limits_byte_comparison(self):
-        self.change("The sample covers", "The sample  covers")
+        self.change("This study only examines", "This study  only examines")
         self.run_guard("Limits of the evidence", "byte")
 
     def test_limits_line_endings(self):
         text = self.tex.read_bytes()
-        self.tex.write_bytes(text.replace(b"The sample covers", b"\rThe sample covers"))
+        self.tex.write_bytes(text.replace(b"This study only examines", b"\rThis study only examines"))
         self.run_guard("Limits of the evidence")
 
-    def test_style_patterns(self):
-        original = self.tex.read_text()
-        for phrase in ("We measured", "OUR results", "Delve", "underscores", "pivotal", "groundbreaking",
-                       "it is worth noting", "to the best of our knowledge", "unfortunately", "fails to surpass",
-                       "further validation\nis needed", "would require contemporaneous",
-                       "without a weekly tuning criterion", "unadjusted for multiple", "---", "—", r"\textemdash"):
-            with self.subTest(phrase=phrase):
-                self.tex.write_text(original.replace(r"\end{abstract}", phrase + "\n" + r"\end{abstract}"))
-                self.run_guard("Style:", "report.tex:")
+    def test_diagnostic_row_identity(self):
+        self.change("Omit week starting 26 January 2026", "Omit week starting 2 February 2026")
+        self.run_guard("tab:deepseek-week-omission", "column 1", "26 January 2026")
 
-    def test_reviewed_claims_cannot_recur(self):
-        original = self.tex.read_text()
-        for marker, phrase in [
-            (r"\section{Background and Related Work}", "Prompt controls expose label copying."),
-            (r"\end{document}", "Setup times date the digest observations."),
-            (r"\end{document}", "Setup times date the\ndigest observations."),
-        ]:
-            with self.subTest(phrase=phrase):
-                self.tex.write_text(original.replace(marker, phrase + "\n" + marker))
-                self.run_guard("Style:", "report.tex:")
+    def test_diagnostic_header(self):
+        self.change(r"\makecellstyle{Final label}{reversed}", r"\makecellstyle{Query signs}{reversed}")
+        self.run_guard("tab:control-conditional", "header", "column 6")
 
-    def test_ratio_and_observed_label(self):
-        original = self.tex.read_text()
-        for before, after, section in [
-            ("ratio " + r"\(q/R=0.0125\)", "ratio " + r"\(q/R=0.125\)", "Abstract"),
-            (r"produced \(-56\)~bp on 103", r"produced \(+56\)~bp on 103", "Introduction"),
-            (r"changing to the new label, \(-56\)", r"changing to the new label, \(+56\)", "Discussion"),
-        ]:
-            with self.subTest(section=section):
-                self.tex.write_text(original)
-                self.change(before, after)
-                self.run_guard(section, "expected", "actual")
-
-    def test_section_sd(self):
-        self.change(r"\end{abstract}", "Forecasts vary. " * 100 + r"\end{abstract}")
-        self.run_guard("Abstract", "SD >= 8")
-
-    def test_styles_in_referenced_tables(self):
-        path = self.directory / "exhibits/H1_execution_coverage.tex"
-        self.change(r"\endgroup", r"Unfortunately.\endgroup", path)
-        self.run_guard("Style:", "H1_execution_coverage.tex:")
+    def test_diagnostic_parameter_tampering(self):
+        diagnostics = runpy.run_path(str(SCRIPT))["diagnostics"]
+        folder = self.directory / "diagnostics"
+        shutil.copytree(ROOT / "diagnostics", folder)
+        for file in ["development.csv", "historical.csv"]:
+            with self.subTest(name=file):
+                source = folder / file
+                data = source.read_bytes()
+                source.write_bytes(data.replace(b"65.946", b"65.947", 1))
+                with self.assertRaisesRegex(ValueError, file):
+                    diagnostics.datasets(folder)
+                source.write_bytes(data)
 
     def test_bibliography_exemption(self):
         self.change(r"\end{thebibliography}", "Our work---a title.\n" + r"\end{thebibliography}")

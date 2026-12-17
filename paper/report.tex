@@ -2,7 +2,7 @@
 \usepackage[textwidth=5.5in,textheight=9in,top=1.1in,footskip=0.33in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{tgtermes}
-\usepackage{amsmath,booktabs,tabularx,array,graphicx,placeins}
+\usepackage{amsmath,booktabs,tabularx,array,graphicx,placeins,float}
 \usepackage[authoryear,round,sort]{natbib}
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
 
@@ -81,44 +81,49 @@
 \maketitle
 
 \begin{abstract}
-Does updating coefficients improve weekly BTCUSDT return forecasts? A language model can score well on the same task by repeating a number. Six statistical methods and five local language models (LLMs) predicted the BTCUSDT spot return from Monday open to Sunday close of the next week, using the same UTC cutoff across 104 development weeks and 90 protocol-locked historical weeks. Over the 90 historical weeks, fixed ordinary least squares (OLS) had a root mean squared error (RMSE) of 573.67 basis points (bp), against 614.82 bp for online Kalman. The weekly squared-error difference, Kalman minus fixed OLS, averaged 48,912.98 squared bp. Its prespecified four-week block bootstrap gave a nominal 95\% interval from 3,873.58 to 93,678.72 squared bp. Both post hoc intervals, with two- and eight-week blocks, also lay above zero. SmolLM2 led the five LLMs on RMSE in the 104-week development sample. A constant duplicated every prediction and every error. Relative to the first unmodified control session (C-BASE) over those 104 weeks, DeepSeek changed one forecast on identical requests, 11 after query-sign reversal, nine after reversing the first seven examples and 103 after flipping only the final label. At the prespecified ratio \(q/R=0.0125\), fixed OLS beat random-walk coefficient updating on weekly BTCUSDT returns. Error rankings alone leave open whether an LLM reads the market inputs or copies an example label.
+To what extent can a model's predictive performance be replicated by simpler rules? This paper compares the predictive performance of six statistical methods and five language models regarding the weekly returns of Bitcoin. During the 90-week historical evaluation, the root mean squared error (RMSE) was 573.67 basis points for fixed-coefficient ordinary least squares (OLS) and 614.82 basis points for the Kalman filter at the prespecified variance ratio. Among the five language models, SmolLM2 achieved the lowest RMSE during a 104-week development period. However, despite the ever-changing weekly market indicators, it consistently predicted that Bitcoin would rise by 3.04\% the following week, a figure exactly the same as the return in the first historical example. In 79 of the 90 historical weeks, DeepSeek's forecast matched the return in the final fixed prompt example, \(+56\) basis points. Its departures in the other 11 weeks lowered the full-period RMSE by 2.17 basis points relative to predicting \(+56\) every week. Omitting either of two individual weeks reversed the RMSE ranking. These findings indicate that even models with limited responsiveness to market information could have competitive predictive performance.
 \end{abstract}
 
 \section{Introduction}
 
-When price and volume distributions shift, coefficient updates can track the change, but fitting noisy returns can raise estimation variance and hurt the forecast. An LLM can score well with nearly invariant answers. Each BTCUSDT return becomes available after the week closes, giving both comparisons the same out-of-sample cutoff. Does a random walk in the coefficients improve on keeping the calibration estimates? When an LLM scores well, does the answer move with the predictors or follow a prompt example?
+Even if the weight assigned to trading volume by the model remains constant, an increase in trading volume could still influence the model's forecast for Bitcoin's returns in the following week. Should the model adjust this weight once the actual return for a given week is known? If the relationship between trading volume and future returns continues to weaken, then reducing the weight of trading volume in the model may improve forecast accuracy. However, even if this relationship remains stable, short-term market shocks could also cause the model to produce large prediction errors for several consecutive weeks. If the model misinterprets these temporary fluctuations as long-term changes in the predictive relationship and adjusts the regression coefficients accordingly, it may actually reduce the accuracy of subsequent predictions.
 
-Fixed OLS is the prespecified primary comparator for Kalman. Expanding OLS admits the same mature returns as the filter, so any difference between them reflects the updating rule under a common information set, with no state-transition noise in OLS. The five quantized local LLMs see the same standardized predictors and eight training examples at the same cutoff. A constant gives the error of repeating one number. For DeepSeek, separate runs on all 104 development weeks change the query feature signs, reverse the first seven examples, or flip the last example's label.
+I first estimated the regression coefficients by using 257 weeks of data from the BTCUSDT spot market on Binance and used these as a common starting point for both models. In the next two years, the fixed-coefficient OLS model continued to rely on the initial estimates. However, the Kalman filter dynamically adjusted its coefficients by using 105 new weekly return observations. I compared the two models in a historical replay of 90 weeks beginning in January 2025. Each week, both models utilized the same up-to-date market data to predict Bitcoin returns for the following week. The difference between the two is that the fixed-coefficient OLS still uses the coefficients estimated two years ago, while the Kalman filter continues to update the coefficients using returns available before each forecast cutoff. The Kalman filter models the coefficients as random walks with a prespecified variance ratio of \(q/R=0.0125\).
 
-Over 90 protocol-locked historical weeks, mean squared error favored fixed OLS at the prespecified process-variance ratio, and the nominal 95\% block-bootstrap interval for the paired loss difference, Kalman minus fixed OLS, lay wholly above zero. SmolLM2 returned $+304$~bp every week in the 104-week development sample. Its RMSE lead measures how close one demonstration label came to realized returns. Few-shot classifiers have known sensitivities to label bias and example order \citep{zhao2021,lu2022}. With example order and features fixed, flipping DeepSeek's final label to \(-56\)~bp produced \(-56\)~bp on 103 of 104 weeks. Against the first unmodified control session (C-BASE), reversing all query signs changed 11 forecasts and reversing the first seven examples changed nine. Identical requests changed one.
+Although the Kalman filter can continuously adjust the regression coefficients based on the latest market performance, the root mean square error of the fixed-coefficient OLS over these 90 weeks is 41.15 basis points lower than that of the Kalman filter. However, this comparison cannot yet demonstrate whether forecasting errors would increase similarly if other methods were used to utilize the newly added market data. To solve this, I apply an expanding-window OLS approach. The regression coefficients are re-estimated prior to each forecast, using the same historical observations as the Kalman filter, while assigning equal weight to all observations. The results show that, although the prediction error for the expanding-window OLS also increased, its RMSE was only 4.51 basis points higher than that of the fixed-coefficient OLS.\footnote{The RMSE differences here use the values reported to two decimal places in Table~\ref{tab:hist-method-paired}.}
+
+For linear regression models, we can observe changes in the regression coefficients to understand how new market data affects the model's weights on different predictor variables. However, even if the regression coefficients remain constant, changes in weekly market indicators can still produce different forecast results. So, for large language models that generate numerical predictions directly based on market indicators and historical examples, will their predictions also change as market information changes? At each weekly forecast cutoff, five quantized models running locally received the same three standardized indicators and eight historical examples. Each example listed the indicator values at the time and the actual return for the following week. Two constant forecasts served as benchmarks. One repeated the return in the first example every week and the other repeated the return in the last. Over the 104 weeks in the development sample, SmolLM2 had the lowest RMSE among the five models. Simply repeating the first example's return of \(+304\) basis points reproduced every one of its forecasts.
+
+For 95 of those 104 weeks, DeepSeek predicted the same return as in the last example. Existing studies have shown that the order of examples can affect few-shot predictions \citep{zhao2021,lu2022}. By separately changing the current market indicators, the sequence of historical examples, and the return associated with the final example, I find that DeepSeek's predictions are most sensitive to the return of the last example. However, even if a model repeats the same values for most trading weeks, it is still possible to have a lower overall error if a few departures from that value reduce the error substantially. Thus, I examine whether such adjustments, made when the Kalman filter or the language model deviates from its respective baseline prediction, bring the forecasts closer to the actual returns, and to what extent any resulting predictive advantage depends on specific trading weeks.
 
 \DraftReserve{8\baselineskip}
 \section{Background and Related Work}
+The predictability of financial asset returns partly depends on whether the relationship between market indicators and future returns could be stable in the long term. \citet{dangl2012} found that allowing regression coefficients to vary over time improves the out-of-sample forecasting accuracy for U.S. stock market returns. In the cryptocurrency market, \citet{bianchi2023} further investigated how the predictive power of market risk factors, cryptocurrency-specific indicators, and investor sentiment evolves over time. However, the fact that predictive relationships evolve over time does not necessarily mean that adjusting a model based on new data will improve out-of-sample forecasting accuracy. \citet{yae2022} found, when comparing various methods for forecasting cryptocurrency returns, that variables such as trading volume and investor attention, which are predictive within the sample, do not show significant predictive power outside the sample. In addition, \citet{giacomini2010} noted that the average predictive performance of two models over an entire evaluation period may mask shifts in their relative predictive capabilities over time. Therefore, when examining the predictive value of dynamically adjusted regression coefficients, it is necessary to further understand how the model adjusts its predictions in different trading weeks and the impact of these adjustments on the overall prediction error.
 
-\paragraph{Recursive financial forecasting.}
-Weekly cryptocurrency forecasts have a natural comparator in the historical benchmark used by \citet{bianchi2023}. A different comparison, studied out of sample by \citet{dangl2012}, lets the coefficients of a predictive regression vary over time. The predictors and cutoff are common to all three BTCUSDT fits, whether the coefficients follow a random walk, stay at their calibration values or are re-estimated by expanding OLS as past returns become available.
+In recent years, large language models have been increasingly applied to the field of numerical forecasting. \citet{gruver2023} found that, when numerical observations are encoded as sequences of digits, pre-trained language models can perform time-series extrapolation without the need for additional training. In addition to extrapolating based on historical numerical sequences, language models can also make predictions with the relationship between input variables and corresponding results in historical examples. \citet{vacareanu2024} demonstrated that, given a sufficient number of contextual examples, certain pre-trained language models can perform linear and non-linear regression tasks without the need for additional training. This provides another research approach for numerical forecasting using market indicators and the corresponding historical returns.
 
-\paragraph{Language models and numerical prediction.}
-\citet{gruver2023} turned numerical time series into token sequences for zero-shot forecasts. \citet{tan2024} used ablations to measure what the language model contributed in three time-series prediction architectures. Here the prompt contains three standardized price-volume predictors. Each accepted call returns an integer forecast in basis points. The distribution of accepted forecasts shows how often the model departs from a fixed answer, and a constant benchmark gives the error it would incur by repeating that answer throughout.
+Nevertheless, the contribution of language models to predictive accuracy needs deeper investigation. \citet{tan2024} conducted ablation experiments on three time series prediction methods based on large language models and found that removing language model components or replacing them with simple attention layers did not decrease prediction accuracy and even improved it in most cases. These findings also raise a question worth exploring further: to what extent can the predictive performance achieved by language models be reproduced using simpler prediction rules?
 
-\paragraph{Example order and answer bias.}
-Content-free inputs exposed preferences for particular answers in the few-shot classifiers studied by \citet{zhao2021}, and even with the same examples, their order made a difference to classification performance in \citet{lu2022}. A full reversal moves every example. It also changes which return the model sees last. Section~\ref{sec:prompt-controls} isolates individual prompt changes in a numerical forecasting task.
+When a prompt includes historical examples, the way these examples are presented can influence the model's output. In the context of few-shot classification tasks, \citet{zhao2021} found that language models exhibit systematic biases toward certain answers---for instance, showing a preference for answers that appear at the end of a prompt. \citet{lu2022} further demonstrated that even when the content of the examples remains identical, simply altering their order can significantly affect classification accuracy. In numerical prediction tasks, the order in which historical examples are arranged may affect the prediction error by influencing the numerical values repeatedly selected by the model. When using squared error as the evaluation criterion, the closer a constant prediction is to the average actual return during the evaluation period, the smaller its overall prediction error, even if it cannot identify market changes between different trading weeks. Because the mean return can vary significantly from one evaluation period to another, the exact same predictive behavior may be assessed very differently depending on the market environment.
 
-\paragraph{Scope of the forecast experiment.}
-Financial-agent studies cover factor design and screening as well as portfolio coordination and trading decisions \citep{zhao2026,jiang2025,li2025,pei2026,luo2026}. \citet{jang2025} assessed BTCUSDT market-state forecasts separately from simulated trades. The outcome here is a weekly return. Pooled forecasts can borrow observations from other series \citep{epstein2025}, whereas every forecast in this experiment uses the same fixed set of numerical BTCUSDT inputs.
+Research on large language models (LLMs) in the financial domain also encompasses tasks such as factor mining, portfolio allocation, and trading decision-making \citep{jiang2025,li2025,luo2026,pei2026,zhao2026}. However, the final performance of these tasks is also affected by factors such as asset allocation, trade execution, and risk management. Even if a model can more accurately predict market changes, it may not necessarily yield higher investment returns. To reduce the impact of these factors on model evaluation, this paper limits the research scope to the weekly return prediction of a single trading pair and uses uniform predictor variables, prediction period and information cutoff time to examine how different models use market information and how this affects forecast accuracy.
 
 \section{Problem Setup}
 
 \subsection{Data, target and information cutoff}
 
-The 84 monthly Binance Vision files supply 2,557 daily BTCUSDT spot bars, from 1 January 2018 through 31 December 2024 \citep{binance}. Volume is in BTC. Allowing for predictor initialization and dropping the incomplete final week leaves 362 complete observations: 257 for the initial fit, one bridge week starting 26 December 2022, and 104 development targets. For a target week starting on Monday \(d\), the return is
+Binance Vision provides daily BTCUSDT spot prices and trading volume measured in BTC \citep{binance}. All times are UTC. For a week starting on Monday \(d\), the simple return is
 \begin{equation}
 y_d=\frac{C_{d+6}}{O_d}-1,
 \label{eq:target}
 \end{equation}
-where \(O_d\) denotes the Monday open and \(C_{d+6}\) the Sunday close. Dates and times are UTC. The replay issues its forecast on Sunday at 23:55 UTC, five minutes before the week starts, using daily bars only through Saturday \(d-2\). The return \(y_d\) first qualifies for an update at a forecast cutoff strictly after 00:00 UTC on the Monday after the target week. Historical bar boundaries supply the availability times for the replay.
+where \(O_d\) is Monday's open and \(C_{d+6}\) is Sunday's close. At the forecast cutoff of 23:55 on the preceding Sunday, the last complete daily bar is Saturday's (\(d-2\)). In the replay, \(y_d\) becomes available at 00:00 the day after the target week ends. Updates use only returns available strictly before the cutoff.
 
-Calibration uses 257 observed returns for weeks starting from 22 January 2018 through 19 December 2022. The bridge week starts on 26 December 2022. The adaptive methods first admit its return at the eligible update after their initial forecast for the 104 development targets, whose start dates run from 2 January 2023 through 23 December 2024. At 00:00 UTC on 2 January 2023 the bridge return becomes observable, five minutes too late for the first cutoff. Section~\ref{sec:historical-results} gives the historical results under the design frozen in Appendix~\ref{sec:formal-protocol}.
+The 84 monthly files for 2018--2024 contain 2,557 daily bars. After predictor initialization and removal of the incomplete final week, 362 weekly observations remain. Start dates range from 22 January 2018 to 19 December 2022 for the 257 calibration weeks and from 2 January 2023 to 23 December 2024 for the 104 development weeks.
+
+The return for the intervening week of 26 December 2022 became available at 00:00 on 2 January 2023, five minutes after the first cutoff. It entered the update at 23:55 on 8 January.
+
+The historical evaluation uses the same target, predictors and cutoff for 90 weeks beginning between 6 January 2025 and 21 September 2026. The week of 30 December 2024 crosses the sample boundary, so its return is excluded from all fits, updates and scores (Section~\ref{sec:historical-results} and Appendix~\ref{sec:formal-protocol}).
 
 \DraftReserve{17\baselineskip}
 \subsection{Price--volume predictors}
@@ -139,35 +144,51 @@ Consider the week of 2--8 January 2023. At the 1 January 2023 cutoff of 23:55 UT
 
 \subsection{Statistical forecasts}
 
-The simplest statistical forecast is zero. Two others take the mean of historical returns available under the common cutoff: one keeps the initial training mean, and the other expands its sample. Fixed and expanding OLS fit an intercept and the three standardized predictors. The initial OLS estimate supplies the starting coefficients for the online Kalman filter, whose observation and state equations, with \(z_d=(1,\tilde M_d,\tilde S_d,\tilde V_d^\ast)^\top\), are
+The benchmarks predict zero, the 257-week calibration mean or the expanding mean of eligible returns. All three regressions start from the same OLS estimates for the intercept and the three standardized predictors. Fixed OLS retains these estimates. Expanding-window OLS refits the regression at each cutoff with equal weights on all eligible observations. Comparing the two shows whether a larger sample improves accuracy.
+
+Comparing the Kalman filter with expanding-window OLS holds the observations fixed and varies the update rule. The filter models the coefficients as random walks and revises their estimates when a new return differs from the value implied by the prior estimates. With \(z_d=(1,\tilde M_d,\tilde S_d,\tilde V_d^\ast)^\top\), the observation and state equations are
 \begin{align}
 y_d &= z_d^\top\beta_d+\varepsilon_d,\quad
       \operatorname{Var}(\varepsilon_d)=R,\\
 \beta_d &= \beta_{d-7}+\eta_d,\quad
           \operatorname{Var}(\eta_d)=q I .
 \end{align}
-For the initial design matrix \(Z\), the observation variance \(R\) equals the initial OLS residual sum of squares divided by \(257-4\). This gives an initial coefficient covariance of \(R(Z^\top Z)^{-1}\). Both \(R\) and \(q\) stay fixed during the run. The weekly run uses \(q/R=0.0125\), the ratio implied by the daily defaults (\(q=10^{-5}\), \(R=8\times10^{-4}\)), but applies it per elapsed UTC week after re-estimating \(R\) from weekly training data. The archived fit gives \(R=0.0100227258\) and hence \(q=0.0001252841\). Appendix~\ref{sec:stat-extra} varies \(q/R\) on an earlier chronological split within the original training sample.
+The initial OLS residual sum of squares divided by \(257-4\) gives the observation variance \(R\). For the calibration design matrix \(Z\), the initial coefficient covariance is \(R(Z^\top Z)^{-1}\). The daily defaults (\(q=10^{-5}\), \(R=8\times10^{-4}\)) imply \(q/R=0.0125\). I apply this ratio per elapsed UTC week and estimate \(R\) from weekly data. The estimate \(R=0.0100227258\) gives \(q=0.0001252841\). Both \(R\) and \(q\) remain fixed. Appendix~\ref{sec:stat-extra} varies \(q/R\) on an earlier split of the calibration sample.
 
-Write \(t_j\) for the issuance cutoff of target week \(j\) and \(a_j\) for the time its return becomes observable in the archive. The initial posterior belongs to the cutoff for the last calibration week with an available outcome. At \(t_d\) the filter takes every unused label satisfying \(a_j<t_d\), oldest first. From a state saved at \(\tau\) it projects the covariance to \(t_j\) by adding \(((t_j-\tau)/7\text{ days})qI\), updates on \((z_j,y_j)\) and resets \(\tau=t_j\) \citep{kalman1960}. Before each covariance inversion the solver adds \(10^{-8}\max(1,\overline{\operatorname{diag}(A)})\) to the diagonal of matrix \(A\). Forecasting leaves the coefficient mean in place and preserves the posterior saved at the cutoff of the last measurement, so the projection itself does not advance the stored state. Expanding OLS takes the same new labels on the same fixed scale.
+Let \(t_j\) denote the forecast cutoff for week \(j\) and \(a_j\) the time its return becomes available. Initially, \(\tau\) is the last calibration cutoff. At \(t_d\), the filter processes unused eligible returns with \(a_j<t_d\), oldest first. To project to \(t_j\), it adds \(((t_j-\tau)/7\text{ days})qI\) to the covariance. It updates on \((z_j,y_j)\) and sets \(\tau=t_j\) \citep{kalman1960}. Before each covariance inversion, the solver adds \(10^{-8}\max(1,\overline{\operatorname{diag}(A)})\) to the diagonal of matrix \(A\). Forecasting leaves the coefficient mean and stored posterior unchanged.
 
 \DraftReserve{10\baselineskip}
 \subsection{Language-model forecasts}
 
-Each of the five local models in Table~\ref{tab:weekly-main} sees three standardized predictors and eight examples. Calendar dates are absent. With indices counted from zero, training observations 0, 37, 73, 110, 146, 183, 219, and 256 supply the prompt examples, whose returns are rounded to integer basis points on the same scale as the requested answer. Regressions use eligible returns at their original precision.
+This study evaluated five quantized and locally deployed large language models, namely SmolLM3-3B, DeepSeek-R1-Distill-Qwen-1.5B, Qwen2.5-1.5B-Instruct, SmolLM2-1.7B-Instruct, and Phi-3 Mini 4K Instruct, under a unified prediction framework. At each weekly forecast cutoff, all models received the same standardized values for price momentum, volatility and the relative change in trading volume.
 
-\begin{samepage}
-Decoding is greedy. For each checkpoint the weights, chat template and inference environment stay the same throughout the run, with temperature set to 0, seed to 17 and the output capped at 32 tokens. The sole response field takes a signed integer or \texttt{null}. The minimum numerical forecast is \(-10{,}000\) basis points, the lower bound of \(-100\%\) on a simple spot return. A valid \texttt{null} means abstention. Scoring keeps accepted forecasts intact, with no truncation or winsorization, and takes statistical forecasts as decimal simple returns at their original precision.
-\end{samepage}
+In the main evaluations, each prompt includes eight historical examples selected from the initial 257 weeks of training data. These examples are distributed roughly evenly throughout the training period. Their zero-based indices are 0, 37, 73, 110, 146, 183, 219, and 256. Each example lists three market indicators and the actual return for the following week. In the primary evaluation, these historical examples---and their specific order---remain fixed, while only the current-week market indicators change from week to week. The prompts do not contain specific dates.
 
+Returns in the historical examples were rounded to integer basis points to be consistent with the output format required by the model. In the main evaluations, each model could return a signed integer representing its forecast of the following week's return or a \texttt{null} value indicating abstention. Since unlevered spot positions have a minimum simple return of \(-100\%\), forecasts below \(-10{,}000\) basis points were deemed invalid.
 
+All of the models use greedy decoding, with the temperature set to 0, the random seed fixed at 17, and the maximum output length being 32 tokens. For every experiment run, the model weights, dialogue templates, and inference settings remained unchanged. All numerical predictions that pass validity checks are scored based on their original recorded values, without any truncation or winsorization. Statistical forecasts retain their original precision until conversion to basis points for scoring or display. The language models output integer basis points directly.
 
 \section{Development Experiments}
 
 \subsection{Evaluation design}
 
-Each pair shares a target week. RMSE and mean absolute error (MAE) are in basis points. Relative accuracy, \(R^2_{\mathrm{ref}}=1-\operatorname{MSE}_{\mathrm{model}}/\operatorname{MSE}_{\mathrm{training\ mean}}\), puts the model and the fixed training mean on the same dates before taking their ratio of mean squared errors. For the primary contrast, subtract fixed OLS squared error from Kalman squared error each week and average in squared basis points. The nominal 95\% percentile interval uses 4,000 draws of circular four-week blocks with seed 20261208. NumPy's \texttt{default\_rng} (PCG64) draws each block start uniformly. Blocks wrap around the weekly calendar and join end to end until the draw can be trimmed to the original paired sample size, with linear interpolation giving the 2.5th and 97.5th percentiles. Consecutive weeks within a block retain their short-run dependence. Equation (6) of \citet{bianchi2023} uses this relative squared-error measure with an expanding historical mean. Here the denominator uses the fixed training mean for BTCUSDT. Table~\ref{tab:block-sensitivity} in Appendix~\ref{sec:stat-extra} gives the marginal 95\% intervals for each contrast after resampling contiguous pairs in two- and eight-week blocks.
+The assessment of forecast accuracy covered 104 consecutive weeks, starting on January 2, 2023 and ending with the trading week starting on December 23, 2024. Only weeks in which actual returns were observed and for which both methods produced valid forecasts were included in each comparison. This pairing ensured that the forecast performance of different models was compared under the same market conditions.
 
-Coverage counts accepted numbers over all 104 scheduled weeks. A valid \texttt{null} is an abstention. An integer below the simple-return floor satisfies the schema but fails the numerical check, and the ledger separates invalid responses from failures at runtime. A week enters a comparison only when the return is observed and both methods have accepted forecasts. An LLM abstention therefore costs neither Kalman nor fixed OLS a paired week.
+This study used two complementary indicators to measure forecast error. Root mean squared error gives higher weight to forecasts that deviate substantially from actual returns, while mean absolute error measures the average absolute magnitude of forecast errors. Both indicators were measured in basis points.
+
+To measure relative predictive accuracy, the study used the average weekly return during the initial training period as the benchmark. The measure adapts the out-of-sample \(R^2\) of \citet{bianchi2023} by holding the reference mean fixed at its calibration value. It is defined as
+
+\[
+R^2_{\mathrm{ref}}=1-\frac{\operatorname{MSE}_{\mathrm{model}}}{\operatorname{MSE}_{\mathrm{training\ mean}}}.
+\]
+
+A positive value indicates that the model has a lower mean squared error than the benchmark. The reference mean remained fixed throughout the evaluation period, allowing the predictive performance of different models to be measured against a unified baseline.
+
+To test whether weekly updates of regression coefficients could improve prediction accuracy, I compared the prediction errors of fixed-coefficient OLS and Kalman filtering over a development period of 104 weeks. Specifically, for each week, I calculated the squared difference between the predicted return and the actual return for both models, and then subtracted the squared error of the OLS model from that of the Kalman filter. I then calculated the average of the differences over those 104 weeks. A positive average favors fixed OLS, while a negative average favors the Kalman filter under the specified update rule.
+
+Considering the potential correlation between prediction errors in adjacent weeks, this study used a circular moving-block bootstrap with four-week blocks, 4,000 resamples and seed 20261208 to estimate the uncertainty of the difference in mean squared errors. The starting position of each block is drawn by NumPy's PCG64 random number generator from a uniform distribution. Each resampling process preserves the chronological order of observations within the block and truncates the resulting sample to the same length as the original sample. The 2.5th and 97.5th percentiles of the resulting distribution constitute the lower and upper limits of the nominal 95\% confidence interval, respectively. In addition, sensitivity analyses were applied by using block lengths of two weeks and eight weeks to examine whether the results were affected by the choice of block length.
+
+Forecast coverage and accuracy were evaluated separately. Coverage was defined as the proportion of the 104 scheduled weeks for which a model produced a valid numerical forecast. Abstentions, invalid responses and runtime errors were logged separately. Each pairwise comparison retained all qualifying observations, so an abstention by one language model did not affect comparisons between statistical models.
 
 \subsection{Main development results}
 
@@ -266,11 +287,11 @@ Changing the calibration date left Kalman 39.80 to 42.98 bp above fixed OLS and 
 
 \subsection{Inputs and execution chronology}
 
-The 90 historical targets are complete UTC weeks starting from 6 January 2025 through 21 September 2026. Building the initial predictors took 31 daily observations from December 2024 in addition to the 638 observations in the reserved period, and all 22 monthly files used in the replay matched their Binance checksums. The quality checks found zero errors, warnings or missing dates. Appendix~\ref{sec:reproducibility} identifies the checksum manifest and rebuild results, and Appendix~\ref{sec:stat-extra} gives the timestamp-unit checks.
+The historical assessment period includes 90 complete Monday--Sunday weeks in UTC. The first target week begins on January 6, 2025, and the last target week begins on September 21, 2026. To construct the initial predictor variables, in addition to the 638 daily observations within the reserved period, 31 daily observations from December 2024 were also used. The checksums of all 22 monthly files matched those published by Binance. Data quality checks revealed no errors, warnings, or missing dates. Appendix~\ref{sec:reproducibility} describes the records used for reconstruction, and Appendix~\ref{sec:stat-extra} reports the timestamp checks.
 
-Fixed OLS and the fixed mean kept their 257-week calibration. Before the first historical forecast, Kalman, expanding OLS and the expanding mean took in the same 105 eligible weekly returns, including the development bridge that began on 26 December 2022. One week straddled the boundary. Its start date was 30 December 2024, which put it outside both the update and scoring calendars. From the saved posterior at 23:55 UTC on 22 December 2024, the filter projected its covariance two weeks forward to 23:55 UTC on 5 January 2025. The return for the week of 6 January 2025 entered an update at 23:55 UTC on 19 January, just before the target week of 20 January 2025.
+For the fixed-coefficient OLS and the fixed-training-period mean, the calibration results from the initial 257 weeks are used throughout. Prior to the first forecast in the historical evaluation period, the Kalman filter, expanding-window OLS, and expanding-window mean have all incorporated the same 105 weeks of returns eligible for model updates---a set that includes the returns for the transition week beginning December 26, 2022. An additional week straddles the boundary between the development period and the historical evaluation period; based on its start date, this week is used neither for model updates nor for scoring. Starting from the posterior state saved at 23:55 UTC on December 22, 2024, the Kalman filter projects the covariance forward by two weeks, reaching 23:55 UTC on January 5, 2025. The return for the week beginning January 6, 2025, is incorporated into the update at 23:55 UTC on January 19, 2025---just before the start of the target week of January 20, 2025.
 
-The five LLMs drew from 90 sealed feature vectors. Each request combined its weekly vector with the original eight demonstrations under the checkpoint and quantization used for that model in development, with the same chat template, generation settings and inference engine. The replay wrote all 11 forecast statuses to disk and synchronized them before reading either price bar for the outcome, and kept earlier outcomes in the update queue until the first cutoff strictly after each became available. Appendix~\ref{sec:reproducibility} identifies the request digests and update log.
+All five large language models use 90 pre-sealed feature vectors. For each request, the feature vector for the current week is combined with the original eight examples. Each model uses the same model checkpoints, quantization methods, dialogue templates, generation settings, and inference engine as those used during the development phase. During weekly replays, the program first writes the prediction status of all 11 methods to disk and completes synchronization. After that, the program begins to read the two candlestick data points needed to calculate the actual return. The actual returns for each previous week are retained in the update queue until the first forecast cutoff time, which is strictly later than their respective available time, when they are used for updating. Appendix~\ref{sec:reproducibility} identifies the archived requests and update logs.
 
 \subsection{Coverage and primary comparison}
 
@@ -356,9 +377,9 @@ Table~\ref{tab:period-comparison} uses weeks shared with the fixed training mean
 \setlength{\parskip}{5.5pt}
 \section{Development-Sample Prompt Controls}
 \label{sec:prompt-controls}
-Five DeepSeek sessions ran on the same 104 development weeks with the original checkpoint, template, decoding settings and nullable integer schema. Table~\ref{tab:mechanism} takes the first unmodified session as its reference. Repeating those exact requests measures run-to-run variation. The five configurations in Table~\ref{tab:deepseek} have 11 scorable weeks in common. Here all 104 are scorable.
+DeepSeek's five experiments each cover the same 104-week development period and utilize the original model checkpoints, conversation templates, decoding settings, and an integer-based output format that permits null values. Table~\ref{tab:mechanism} uses the initial, unmodified control experiment as a reference. Repeating the original requests provides a check on run-to-run variation. While only 11 weeks were evaluable across all five prompt configurations presented in Table~\ref{tab:deepseek}, the five experiments in this section are evaluable for the entire 104-week duration.
 
-The market query changed in one intervention: all three standardized features switched sign and the examples stayed in place. Another run reversed the first seven examples, leaving the last untouched. A third switched the last label from $+56$ to $-56$~bp at the same position with the same example features. Across all 312 paired requests, the archived payloads differ from C-BASE only in the field specified for that intervention, and the recorded runtime settings match exactly. Appendix~\ref{sec:run-provenance} identifies the four unmodified DeepSeek records and the launcher source hashes at session setup.
+The first intervention modifies only the market inputs for the week being predicted by inverting the signs of all three standardized features, while leaving all individual examples unchanged. The second intervention reverses the order of the first seven examples, while the final example remains unchanged. The third intervention changes only the return in the final example from \(+56\) to \(-56\) basis points, preserving the position and feature values of the example. After checking all 312 requests one by one, it was found that, compared with C-BASE, the archived request content only differed in the fields specified by each intervention, while the recorded inference settings were completely identical. Appendix~\ref{sec:run-provenance} summarizes four unmodified DeepSeek runs and reports the timing and launcher hash prefixes for the five control sessions.
 \end{minipage}
 
 Every session returned an accepted number on all 104 weeks. Identical requests changed one forecast. Reversing the query signs changed 11, and reversing the first seven examples changed nine. The reordered prompt produced $+56$~bp on all 104 weeks. Flipping just the final label moved 103 forecasts to its new value of $-56$~bp, the largest count of changes relative to the unmodified run among the four sessions using the same eight examples. Even among unmodified sessions there was some variation: the three repeats differed from the original archive on one to three weeks (Table~\ref{tab:deepseek-lineage}).
@@ -373,7 +394,7 @@ Every session returned an accepted number on all 104 weeks. Identical requests c
 {\raggedright\footnotesize Changed counts weeks in which the normalized response status or accepted forecast differed from the reference session. Mean absolute shift is the mean absolute difference between numerical forecasts on weeks accepted in both sessions. A status change involving an unavailable forecast contributes to the count of changes. Only pairs of accepted forecasts contribute to the mean absolute shift. The last two columns count forecasts matching the modified and original final labels, respectively.\par}
 \end{table}
 
-Market outcomes stay attached to the original query. A sign flip can take features outside their observed range, but each modified query is scored against the weekly return that followed the original inputs, on the same 104 weeks in all five sessions (Table~\ref{tab:mechanism-accuracy}). Query-sign inversion gave an RMSE of 725.08 bp. The unmodified run scored 725.45 bp and final-label inversion raised RMSE to 745.52 bp.
+The actual rate of return used in each scoring always corresponds to the original market input. Reversing the feature sign may cause the feature value to exceed the actual observation range, but the prediction made on the modified input is still scored based on the actual return rate of the following week corresponding to the original input. All five experiments were scored within the same 104 weeks, and the results are shown in Table~\ref{tab:mechanism-accuracy}. Reversing the signs of all three current-week features yielded an RMSE of 725.08 basis points. Without any such modification, the RMSE was 725.45 basis points, whereas reversing the sign of the return in the final example increased the RMSE to 745.52 basis points.
 
 \begin{table}[!htbp]
 \centering
@@ -384,26 +405,194 @@ Market outcomes stay attached to the original query. A sign flip can take featur
 \end{table}
 
 \FloatBarrier
+\DraftReserve{15\baselineskip}
+\section{Additional Diagnostic Analyses}
+\label{sec:additional-diagnostics}
+\setlength{\intextsep}{\baselineskip}
+\setlength{\abovecaptionskip}{3pt}
+
+
+\subsection{Direction and magnitude of forecast adjustments}
+To determine why the prediction error of Kalman filtering increased compared to fixed-coefficient OLS, I first examined the differences between the weekly predictions of the two models during the historical evaluation period. Using fixed-coefficient OLS as the benchmark, I subtracted its forecast from the Kalman filter's forecast for the same week. I then compared this difference with the actual return minus the fixed-coefficient OLS forecast.
+
+When both signs are the same, it means that the Kalman filter's prediction shifts relative to the fixed-coefficient OLS in the direction of the actual return. However, if the adjustment is too large, even if the direction is correct, the final prediction error may still increase. To distinguish between these two cases, I further compared the absolute values of the weekly prediction errors of the two models and used the same method to compare Kalman filtering with expanding-window OLS.
+\label{sec:forecast-adjustments}
+
+\begin{table}[H]
+\centering
+\caption{Direction and accuracy of Kalman adjustments over the 90 historical weeks.}
+\label{tab:adjustment-direction}
+\small
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Kalman forecast relative to the comparator & Fixed OLS & Expanding OLS \\
+\midrule
+Correct direction, smaller absolute error & 38 & 40 \\
+Correct direction, overshoot with larger error & 8 & 8 \\
+Opposite direction & 44 & 42 \\
+\midrule
+Total weeks & 90 & 90 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+{\raggedright\footnotesize Direction is measured from the OLS forecast toward the realized return in the same week. Each column gives counts of weeks.\par}
+\end{table}
+
+Over the 90-week evaluation period, the Kalman filter's adjustments to the fixed-coefficient OLS forecasts were in the correct direction in 46 of those weeks, but the absolute forecast error was reduced in only 38 of these instances (Table~\ref{tab:adjustment-direction}). Similar results were observed when using the expanding-window OLS as a benchmark.
+
+Beyond the direction of the adjustments, there are also notable differences in the volatility of the forecasts produced by the three models. During the same 90-week period, the standard deviations of the forecasts from the fixed-coefficient OLS and the expanding-window OLS were 53.86 and 51.26 basis points, respectively. On the contrary, the standard deviation of the Kalman filter's forecasts reached 243.03 basis points, approximately 4.5 times that of the fixed-coefficient OLS.
+
+\FloatBarrier
+\DraftReserve{15\baselineskip}
+\subsection{Constant forecasts across evaluation periods}
+\label{sec:constant-forecasts}
+Compared to the large fluctuations in Kalman filter predictions, some language models provide highly concentrated predictions across different trading weeks. To examine whether the predictive performance of these models is affected by changes in the distribution of market returns, I calculated the mean and median of actual weekly returns during the development and historical assessment periods, and compared the performance of SmolLM2 with a constant forecast of 304 basis points in both periods (Table~\ref{tab:constant-periods}).
+
+\begin{table}[H]
+\centering
+\caption{Realized weekly returns and forecast errors for SmolLM2 and three constant forecasts.}
+\label{tab:constant-periods}
+\small
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Measure & Development & Historical evaluation \\
+\midrule
+Weeks & 104 & 90 \\
+Mean realized return & 191.21 & \(-0.82\) \\
+Median realized return & 23.54 & \(-4.89\) \\
+\midrule
+RMSE, constant \(+304\) bp & 711.72 & 647.23 \\
+RMSE, SmolLM2 & 711.72 & 647.54 \\
+RMSE, fixed training mean & 713.80 & 574.85 \\
+RMSE, zero return & 728.27 & 570.96 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+{\raggedright\footnotesize Returns and RMSE are in basis points. The fixed training mean uses the original 257 calibration weeks in both periods.\par}
+\end{table}
+
+During the development period, the actual average weekly return was 191.21 basis points, compared to an average return of 65.95 basis points during the training period. For two models that generate fixed predictions of 304 basis points and 65.95 basis points, respectively, the mean squared error is identical when the actual average return during the evaluation period equals the midpoint between these two predicted values. Based on the raw, unrounded data, this dividing point is 184.97 basis points, only 6.24 basis points lower than the actual average rate of return during the development period. Despite a shift in the distribution of market returns between the two periods, SmolLM2 predicted 304 basis points for 88 out of the 90 weeks in the historical evaluation period, with the remaining two weeks yielding a prediction of 311 basis points. The RMSE difference between this model and the constant benchmark with a fixed prediction of 304 basis points is only 0.31 basis points, but both RMSEs are higher than those of the zero-return forecast and the fixed training mean.
+
+\FloatBarrier
+\DraftReserve{14\baselineskip}
+\subsection{Predictive value of deviations from the final example}
+\label{sec:final-example-deviations}
+Compared to SmolLM2, DeepSeek produced predictions for certain trading weeks that differed from the return in the final historical example. To further investigate the conditions under which these shifts in predictions occur, I first aligned the prediction results from each of the controlled experiments described in Section~\ref{sec:prompt-controls} with those from the unmodified baseline experiment (C-BASE) on a week-by-week basis. I then categorized the 104 trading weeks into two groups based on whether DeepSeek's prediction in C-BASE was equal to the return in the final example (Table~\ref{tab:control-conditional}).
+
+\begin{table}[H]
+\centering
+\caption{Changes in DeepSeek forecasts by whether the C-BASE forecast matched the final example.}
+\label{tab:control-conditional}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\toprule
+C-BASE forecast & Weeks & \makecellstyle{Identical}{request} & \makecellstyle{Query signs}{reversed} & \makecellstyle{First seven}{reversed} & \makecellstyle{Final label}{reversed} \\
+\midrule
+Equal to \(+56\) bp & 95 & 0 & 6 & 0 & 95 \\
+Other values & 9 & 1 & 5 & 9 & 8 \\
+\midrule
+All weeks & 104 & 1 & 11 & 9 & 103 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+{\raggedright\footnotesize The last four columns count weeks in which the forecast differed from C-BASE. Each intervention is compared with the same unmodified control session.\par}
+\end{table}
+
+Reversing the order of the first seven historical examples left the forecasts unchanged in the 95 weeks when C-BASE predicted 56 basis points and changed the forecasts to 56 basis points in the remaining 9 weeks. When the signs of all three market indicators flip simultaneously, the predictions change for 6 weeks in the first group and for 5 weeks in the second group. Although the latter group only accounts for 8.7\% of the total development period sample, it accounts for 5 of the 11 forecast changes after the signs are reversed.
+However, whether the model's predictive accuracy has improved after responding to input information still needs to be judged in conjunction with the subsequent market returns. Therefore, I further compared the raw prediction results of DeepSeek in the main experiment with the constant benchmark that always predicts 56 basis points week by week. Since the original experiment and the subsequent control experiment were conducted independently, the following inter-period comparisons all use the original prediction records saved in the main experiment.
+
+\begin{table}[H]
+\centering
+\caption{Original DeepSeek forecasts compared with a constant forecast of \(+56\) basis points.}
+\label{tab:deepseek-vs-constant}
+\small
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Measure & Development & Historical evaluation \\
+\midrule
+Weeks with forecasts other than \(+56\) bp & 9 & 11 \\
+Weeks with smaller absolute error & 2 & 6 \\
+Weeks with larger absolute error & 7 & 5 \\
+\midrule
+RMSE, DeepSeek & 725.18 & 571.61 \\
+RMSE, constant \(+56\) bp & 715.61 & 573.78 \\
+MAE, DeepSeek & 519.55 & 433.69 \\
+MAE, constant \(+56\) bp & 510.30 & 432.93 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+{\raggedright\footnotesize Counts refer to departures from \(+56\) bp in the original benchmark runs. Both error metrics use all weeks in each period (104 in development and 90 in the historical evaluation) and are reported in basis points.\par}
+\end{table}
+
+Both RMSE and MAE are measured in basis points and are calculated based on all trading weeks within each assessment period.
+
+During the development period, in 7 out of the 9 weeks when DeepSeek's predictions deviated from the final example's return of \(+56\) basis points, the model's absolute prediction error was higher than that of the constant benchmark (Table~\ref{tab:deepseek-vs-constant}). During the historical evaluation period, DeepSeek reduced the absolute prediction error in 6 of the 11 weeks when its forecast differed from the constant benchmark. Its overall RMSE is 2.17 basis points lower than that of the constant benchmark, but its MAE is still slightly higher than that of the constant benchmark.
+
+Considering that the two error metrics do not give consistent model rankings, I use a weekly elimination method to examine the impact of individual trading weeks on the overall forecast performance. Each time a trading week is removed from the historical evaluation period, the RMSE of both methods is recalculated while retaining the forecast results for the remaining 89 weeks. This process is repeated for all 90 trading weeks.
+
+Of all 90 calculations, the RMSE rankings for the two methods reversed only when either the week beginning January 26, 2026, or the week beginning February 2, 2026, was excluded (Table~\ref{tab:deepseek-week-omission}). The actual returns for these two trading weeks were \(-1{,}119.43\) and \(-862.41\) basis points, respectively, while DeepSeek predicted \(-123\) basis points for both weeks.
+
+\begin{table}[H]
+\centering
+\caption{Historical RMSE after omitting one target week at a time (basis points).}
+\label{tab:deepseek-week-omission}
+\small
+\begin{tabularx}{\linewidth}{@{}Yrr@{}}
+\toprule
+Evaluation sample & DeepSeek & Constant \(+56\) bp \\
+\midrule
+All 90 weeks & 571.61 & 573.78 \\
+Omit week starting 26 January 2026 & 565.03 & 563.38 \\
+Omit week starting 2 February 2026 & 569.44 & 568.72 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+{\raggedright\footnotesize Of the 90 single-week omissions, only those that reversed the RMSE ranking are shown. Each omission leaves 89 weeks of archived forecasts. No model was refitted.\par}
+\end{table}
+
+Although DeepSeek underestimated the actual decline in both of these trading weeks, its negative return forecasts remained closer to the actual returns than the constant forecast of \(+56\) basis points. When either week is excluded individually, the constant benchmark's RMSE becomes lower than that of DeepSeek. The model's overall predictive performance relative to the benchmark is affected by both the direction and magnitude of predictive adjustments, and is also closely related to the market conditions at the time these adjustments occur.
+\FloatBarrier
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+
 \section{Discussion}
 
-\paragraph{Updating under a common cutoff.}
-Both OLS fits beat Kalman on development RMSE, although the paired mean squared error interval for Kalman minus fixed OLS crossed zero. The 90 historical weeks gave a clearer result under the frozen features, transition and calibration: the primary interval favored fixed OLS, and expanding OLS had lower mean squared error despite updating on the same returns at the same cutoffs. On the 52-week diagnostic split (Table~\ref{tab:q-sensitivity}), each increase in \(q/R\) raised both dispersion and RMSE. At \(q=0\), RMSE was 812.14 bp against 812.15 bp for expanding OLS. Forecast SD rose from 83.48 bp at \(q=0\) to 236.29 bp at the prespecified ratio (Table~\ref{tab:q-sensitivity}), as the estimation-variance argument in Section 1 would predict.
+Whether re-estimating regression coefficients could improve forecast accuracy by using the latest market data, when predicting returns on financial assets, largely depends on how long the predictive relationships reflected in historical data can persist. When the relationship between market indicators and future returns undergoes structural changes, continuing to use previously estimated regression coefficients may cause the model to produce consistent predictive biases in the long run. However, if recent forecast errors mainly stem from temporary market shocks, adjusting regression coefficients based on these errors may actually cause market shocks that have already disappeared to continue to affect future forecasts. In the case of the Bitcoin market, characterized by high volatility in weekly returns, distinguishing these two scenarios is particularly challenging.
 
-\paragraph{Interpretation of low forecast error.}
-SmolLM2 gave the same answer, $+304$~bp, on all 104 development weeks. Fixing the forecast at that number duplicates every error. Its RMSE measures the distance of realized returns from a constant, so ranking it against the fixed training mean amounts to comparing two constants on the same returns.
+The differences between Kalman filtering and expanding-window OLS help to further understand this issue. As historical observations increase, the impact of a single new observation on the expanding-window OLS regression coefficient typically decreases over time. In contrast, Kalman filtering introduces process noise for every state prediction, so new observations could have a significant impact on regression coefficients even after a large amount of historical data has been accumulated. When market indicators have weak predictive power, this continuous adjustment mechanism may amplify the impact of short-term market fluctuations on forecast results. It is worth noting that the variance ratio used in this study was originally derived from the default parameters of the daily frequency model. The rate of change of market forecast relationships may not be the same on different time scales. Therefore, applying the same variance ratio to weekly return forecasts may cause the model to allow coefficients to change more than the actual forecast relationship changes.
 
-\paragraph{Distinguishing responses to prompt parts.}
-With the recorded DeepSeek configuration, changing the sign of the final label produced the most changes relative to the unmodified run, with 103 of 104 weekly forecasts changing to the new label, \(-56\)~bp. Identical requests changed one forecast, query-sign reversal changed 11, and reversing the first seven examples changed nine. Few-shot classification studies trace output changes to demonstration order and label bias \citep{zhao2021,lu2022}. The last example kept its position throughout.
+On the other hand, the performance of fixed-coefficient OLS during the historical evaluation period must be interpreted in the context of a zero-return benchmark. Even after two years, fixed-coefficient OLS still outperforms Kalman filtering with preset parameters, but this result is not sufficient to indicate that the estimated predictive relationships remained stable between calibration and evaluation. If changes in price momentum, volatility, and volume can only explain a small part of future returns, then the advantage of keeping the regression coefficients constant may primarily come from reducing the uncertainty introduced when re-estimating the coefficients. In this scenario, even if the predictive relationships in the market do change, the estimation errors resulting from identifying these changes may outweigh the gains from adapting to the new market environment.
+
+The predictive performance of the language model reveals another impact of the market return distribution on model evaluation. When there are a few large positive returns in the return distribution, the sample mean may be significantly higher than the actual return for most trading weeks. During the development period, SmolLM2's constant forecast of \(+304\) basis points was closer to the sample mean than a forecast of zero. This gave SmolLM2 a lower RMSE than the zero forecast even though it could not identify the weeks with large positive returns. As the average market return declined, this advantage vanished. Since the predictive behavior of SmolLM2 remained largely consistent across the two assessment periods, the changes in its relative performance can be largely explained by changes in the distribution of market returns. This also illustrates that in market periods with different return distributions, judging the predictive ability of a language model solely based on its prediction error ranking may lead to drastically different conclusions.
+
+The performance of SmolLM2 raises another question: why do language models consistently choose a particular historical rate of return? DeepSeek's predictive behavior offers some clues for understanding this phenomenon. In this study, each historical example includes market indicators and the corresponding subsequent return. Given the high degree of unpredictable volatility in weekly returns, it is likely difficult for a model to discern the influence of various market indicators on future returns based on a limited set of historical examples. In the absence of a clear predictive relationship, the numerical values at certain positions in the prompt may have a greater impact on the generation of the answer. Previous studies on few-shot learning have also found that language models tend to repeat recently occurring answers and are sensitive to the order of examples \citep{zhao2021,lu2022}. This study further found that this tendency persists even when the prompt cautions the model against assuming that any single example supplies the answer. Furthermore, the arrangement of other historical examples also affects under what circumstances DeepSeek deviates from the return in the last example. Therefore, the position of historical examples in the prompt may simultaneously influence the most frequently used prediction by the model, as well as the extent to which the model is willing to change that prediction.
+
+However, whether DeepSeek's occasional deviations from historical examples have predictive value depends on market conditions at the time these changes occur. During the historical evaluation period, the two weeks whose individual omission reversed the RMSE ranking both experienced significant declines. Although DeepSeek significantly underestimated the actual market decline during these two trading weeks, the constant benchmark consistently predicts positive returns, so even if the model only adjusts the forecast to a small negative return, it can still significantly reduce the squared prediction error. Further, the negative forecasts DeepSeek predicted during these two weeks also appeared in several other instances where actual market returns were positive. Therefore, it is unclear whether the model's negative return predictions before the market crash were due to its identification of features associated with the market downturn, or simply because a few negative return predictions happened to coincide with these extreme market conditions.
+
+The difference between the root mean square error and the mean absolute error further explains why a few trading weeks can have a significant impact on the overall performance of the model. For example, when DeepSeek adjusts its forecast from \(+56\) basis points to \(-123\) basis points, the absolute forecast error reduction from this adjustment will always be 179 basis points, regardless of whether the market subsequently falls by 5\% or 10\%, as long as the actual return is below \(-123\) basis points. However, as the actual decline widens, the reduction in squared error from a single forecast adjustment increases continuously. Therefore, even if a model makes unfavorable forecast adjustments in multiple trading weeks, it could still get a relatively low overall root mean square error, as long as a few of those adjustments happen to occur during periods of intense market volatility. This also explains why DeepSeek's predictive advantage over the constant benchmark is so sensitive to the choice of evaluation metrics and individual trading weeks.
+
+From this perspective, the predictive performance of Kalman filtering and language models can be understood through a common question: When the model acquires new market information, to what extent can it use this information to correct the original prediction errors? While a Kalman filter could continuously adjust regression coefficients based on the new market information, such adaptability may actually diminish predictive accuracy if these adjustments lack a stable correlation with future prediction errors. In contrast, a language model that rarely changes its forecasts may achieve competitive forecasting performance because its repeatedly used values happen to be close to the average market return for a certain period, or because a few forecast changes happen to occur during extreme market conditions.
+
+This finding has broader implications for the field of evaluating financial forecasting models. For models that can dynamically adjust parameters or generate predictions based on context, a reference benchmark can be further constructed that retains its initial prediction rules but is not adjusted with new information. By comparing the weekly forecast differences between the model and the baseline, one could estimate when the model changes its forecasts, the magnitude of the changes, and whether the reduction in forecast error resulting from these changes can offset additional errors generated in other periods. Especially when the distribution of returns changes over time and the market occasionally experiences extreme volatility, examining the incremental predictive value generated by the model using new information helps to distinguish between sustainable predictive capabilities and temporary predictive advantages that appear under specific market conditions.
 
 \subsection{Limits of the evidence}
 
-The sample covers weekly BTCUSDT spot returns on Binance. Some historical weeks had already been examined in earlier trading-signal work. The archived bar timestamp approximates when the observation became available. Exposure to these weeks during language-model pretraining is unknown. There is also a difference in the historical information the models receive. Each regression uses the observations eligible under its estimation rule at the weekly cutoff, whereas each language-model prompt uses eight training examples throughout the 90-week evaluation.
+This study only examines the weekly returns of the BTCUSDT spot market on the Binance exchange. Different financial assets vary in terms of market liquidity, investor composition, and price-formation mechanisms---factors that may influence the relationship between price and trading volume indicators and future returns. Besides, the market environments covered by the two evaluation periods are limited. The evidence is not enough to determine whether the model's predictive performance remains stable over the long term across different market cycles.
 
-The five earlier DeepSeek variants all returned accepted forecasts on just 11 common, nonconsecutive weeks (Table~\ref{tab:deepseek}). The five later control sessions share all 104 development weeks (Tables~\ref{tab:mechanism} and \ref{tab:mechanism-accuracy}). The second session repeated the requests from the first. The remaining three sessions each changed one part of the request. They varied the signs of the query features, the order of the first seven examples, or the sign of the last label. With one session per change, each count describes a single run with the recorded template, quantization and decoding settings. A prospective evaluation would require timestamps for input arrival and forecast issuance. Evaluating a trading strategy would also require an execution rule, fill prices and costs.
+The performance of the Kalman filter is influenced by the specification of the state-space model. In this study, we assume that the intercept and the regression coefficients for the three market indicators share the same process noise variance. However, changes in average market returns may not have the same frequency and magnitude as changes in the predictive power of various market indicators. Future research could allow the intercept or regression coefficients of specific market indicators to change over time, and set corresponding process noise variances based on the historical stability of different parameters, thereby further determining which predictive relationships are suitable for dynamic updating methods.
+
+The historical evaluation employs a retrospective design. Although the forecasting scheme was determined before the reserved period scoring, earlier work on Bitcoin trading signals had already used data from part of this period. Furthermore, historical playback estimates the available time of data based on archived market timestamps, and it is also impossible to determine whether the language model has been exposed to relevant information from the evaluation period during pre-training. A prospective study could evaluate the predictive performance of these models under realistic information-access conditions by independently recording the arrival times of market data and the release times of the models' forecasts.
+
+The amount of historical information that a language model can utilize also constrains the scope of the research findings. In the main evaluation, the five language models received the same current market indicators and only eight fixed historical examples. Increasing the number of historical examples, or selecting historical observations with high similarity to current market characteristics, may change the model's dependence on the returns of individual examples. In the future, each historical example can appear at the same frequency in different positions of the prompt, and the market characteristics and returns in the examples can be changed respectively, in order to further distinguish the impact of example position and example content on the prediction results.
+
+The analyses in this study regarding the direction of forecast adjustments, the constant baseline, and the impact of specific trading weeks are all \textit{ex post} exploratory analyses. In particular, DeepSeek has deviated from the return in the last example in relatively few trading weeks, making it difficult to determine whether these forecast changes have a stable market implication. In the future, we can predetermine the definition and corresponding evaluation criteria of extreme market conditions before obtaining new market data, and compare the predictive performance of the model in normal and extreme market environments. Another viable approach would be to keep the frequency and magnitude of the forecast adjustments constant while randomly reassigning them to different trading weeks; this would allow for an assessment of whether the timing of adjustments chosen by the model consistently outperforms results generated through random assignment.
+
+Finally, this study focuses primarily on the statistical accuracy of weekly return forecasts. Even if some models can improve predictive performance in specific market conditions, whether this improvement can translate into actual investment returns still depends on trading strategies, position management, execution prices, and transaction costs.
 
 \section{Conclusion}
 
-Fixed OLS beat online Kalman on mean squared error over the 90 protocol-locked historical weeks at the prespecified process-variance ratio. The paired loss-difference intervals for Kalman minus fixed OLS lay above zero both under the planned four-week bootstrap and under the post hoc two- and eight-week blocks. In the 104-week development sample, SmolLM2 led the five local language models on RMSE with $+304$~bp every week, a sequence of forecasts and errors that a constant reproduces exactly. On those same 104 weeks, changing the final label alone in DeepSeek's eight-example prompt moved 103 answers, against 11 for a query-sign flip, nine for reversing the first seven examples and one for repeating identical requests. Error measures proximity to the realized return. The output distributions show that SmolLM2 returned a constant in development. DeepSeek's paired weekly responses show how often its forecast changed under each intervention.
+This study suggests that the predictive value of market information depends heavily on how a model uses and responds to that information. In forecasting weekly Bitcoin returns, the Kalman filter with the prespecified parameters allowed the regression coefficients to vary over time but did not improve accuracy relative to fixed OLS. The diagnostic analysis also showed greater forecast variability at higher levels of process variance. At the same time, SmolLM2 and DeepSeek achieved competitive forecast errors with predictions that frequently matched historical examples in their prompts. These findings illustrate that when evaluating the predictive ability of a financial model, it is important to examine both forecast accuracy and the sensitivity of forecasts to the information supplied.
 
 \begin{thebibliography}{99}
 \raggedright
@@ -426,22 +615,17 @@ Predictive regressions with time-varying coefficients.
 \textit{Journal of Financial Economics}, 106(1), 157--181.
 \href{https://doi.org/10.1016/j.jfineco.2012.04.003}{doi:10.1016/j.jfineco.2012.04.003}.
 
-\bibitem[Epstein et al.(2025)Epstein, Sadhwani, and Giesecke]{epstein2025}
-Epstein, E. L., Sadhwani, A., and Giesecke, K. (2025).
-A Set-Sequence Model for Time Series.
-\href{https://arxiv.org/abs/2505.11243v2}{arXiv:2505.11243v2}.
+\bibitem[Giacomini and Rossi(2010)]{giacomini2010}
+Giacomini, R. and Rossi, B. (2010).
+Forecast comparisons in unstable environments.
+\textit{Journal of Applied Econometrics}, 25(4), 595--620.
+\href{https://doi.org/10.1002/jae.1177}{doi:10.1002/jae.1177}.
 
 \bibitem[Gruver et al.(2023)Gruver, Finzi, Qiu, and Wilson]{gruver2023}
 Gruver, N., Finzi, M., Qiu, S., and Wilson, A. G. (2023).
 Large Language Models Are Zero-Shot Time Series Forecasters.
 \textit{Advances in Neural Information Processing Systems}, 36.
 \href{https://doi.org/10.52202/075280-0861}{DOI}.
-
-\bibitem[Jang et al.(2025)Jang, Kim, and Zhang]{jang2025}
-Jang, Y., Kim, J., and Zhang, B.-T. (2025).
-The Losing Winner: An LLM Agent that Predicts the Market but Loses Money.
-\textit{NeurIPS Workshop on Generative AI in Finance}.
-\href{https://openreview.net/pdf?id=FzahgVWy59\#page=1}{Workshop paper}.
 
 \bibitem[Jiang et al.(2025)Jiang, Zhao, Sun, Sun, Li, Li, Jiang, Bai, and Hua]{jiang2025}
 Jiang, Z., Zhao, L., Sun, R., Sun, R., Li, Z., Li, J., Jiang, D., Bai, Z., and Hua, C. (2025).
@@ -484,6 +668,20 @@ Are Language Models Actually Useful for Time Series Forecasting?
 \textit{Advances in Neural Information Processing Systems}, 37.
 \href{https://doi.org/10.52202/079017-1922}{DOI}.
 
+\bibitem[Vacareanu et al.(2024)Vacareanu, Negru, Suciu, and Surdeanu]{vacareanu2024}
+Vacareanu, R., Negru, V.-A., Suciu, V., and Surdeanu, M. (2024).
+From Words to Numbers: Your Large Language Model Is Secretly A Capable
+Regressor When Given In-Context Examples.
+\textit{First Conference on Language Modeling (COLM 2024)}.
+\href{https://proceedings.colm.cc/paper_files/paper/2024/hash/cfce833814505906445f8df2f65ab548-Abstract-Conference.html}{Conference paper}.
+
+\bibitem[Yae and Tian(2022)]{yae2022}
+Yae, J. and Tian, G. Z. (2022).
+Out-of-sample forecasting of cryptocurrency returns: A comprehensive
+comparison of predictors and algorithms.
+\textit{Physica A: Statistical Mechanics and its Applications}, 598, 127379.
+\href{https://doi.org/10.1016/j.physa.2022.127379}{doi:10.1016/j.physa.2022.127379}.
+
 \bibitem[Zhao et al.(2026)Zhao, Yang, and Zhu]{zhao2026}
 Zhao, Y., Yang, Z., and Zhu, Z. (2026).
 AlphaPareto: Formulaic Alpha Discovery with LLM-Guided Multi-Objective
@@ -502,7 +700,7 @@ Calibrate Before Use: Improving Few-shot Performance of Language Models.
 \section{Reproducibility}
 \label{sec:reproducibility}
 
-\path{SW_Weekly_Final_Draft_2026-12-10.zip} is the original frozen evidence archive released on 10 December 2026. \path{RELEASE.json} lists SHA-256 hashes for its PDF and LaTeX source. The README gives the commands to check all files in the archive against \path{SHA256SUMS.txt}, rebuild the tables and figures, run the frozen scorer and verify the stored model calls.
+The \href{https://github.com/Gild229/signature-work-quant-finance}{public research repository} contains the manuscript, code and archived results. The paths below refer to the separate historical evidence archive unless otherwise noted. \path{SW_Weekly_Final_Draft_2026-12-10.zip} is the original frozen evidence archive released on 10 December 2026. \path{RELEASE.json} lists SHA-256 hashes for its PDF and LaTeX source. The README gives the commands to check all files in the archive against \path{SHA256SUMS.txt}, rebuild the tables and figures, run the frozen scorer and verify the stored model calls.
 
 \paragraph{Result sources.}
 {\setlength{\emergencystretch}{1em}For the 104 development weeks in Tables~\ref{tab:weekly-main} and \ref{tab:deepseek}, \path{development/archived_predictions.csv} records nine LLM forecast series, while separate calculations supply the statistical baselines and constant controls. The raw calls are in \path{development/original/}. Appendix~\ref{sec:llm-extra} compares those records with the separate run in \path{development/fresh/}: response status agreed on all 936 method--week pairs, and the full result, including any accepted forecast value, agreed on 931. The other five pairs had different accepted values across three DeepSeek configurations. Appendix~\ref{sec:run-provenance} identifies the four sessions with the original prompt and settings and reports the timing of all five control sessions in Table~\ref{tab:control-receipt-timing}.\par}
@@ -539,6 +737,8 @@ GGUF file & Revision & Card license & Seconds \\
 {\raggedright\footnotesize Linked revisions give the card metadata for each GGUF used. The upstream DeepSeek distillation card separately lists MIT. The llama.cpp runtime is distributed under MIT. Binance Vision data use is subject to the terms cited in the bibliography.\par}
 \end{table}
 
+\FloatBarrier
+\clearpage
 \subsection{Cross-period summary tables}
 
 \begin{table}[!htbp]
@@ -557,6 +757,7 @@ GGUF file & Revision & Card license & Seconds \\
 \input{exhibits/H5_development_concentration.tex}
 \end{table}
 
+\FloatBarrier
 \section{Frozen Protocol for the Historical Evaluation}
 \label{sec:formal-protocol}
 
@@ -583,6 +784,7 @@ An LLM forecast enters the score as a signed JSON integer in basis points with a
 
 Section~\ref{sec:historical-results} gives the historical forecasts, statuses and scores. Separate archive records cover the preflight checks and the artificial-data tests.
 
+\FloatBarrier
 \section{Additional statistical diagnostics}
 \label{sec:stat-extra}
 
@@ -631,7 +833,7 @@ Block (weeks) & Kalman minus fixed OLS & Kalman minus expanding OLS \\
 \end{tabular}
 \end{table}
 
-The development protocol specifies four-week blocks. On the same paired losses, the fixed-OLS contrast gives intervals spanning zero with two- and four-week blocks, but the lower endpoint turns slightly positive with eight. Against expanding OLS, the interval stays positive at all three lengths on the same 104 weeks.
+The development protocol specifies four-week blocks. Table~\ref{tab:block-sensitivity} shows that the fixed-OLS contrast gives intervals spanning zero with two- and four-week blocks, but the lower endpoint turns slightly positive with eight. Against expanding OLS, the interval stays positive at all three lengths on the same 104 weeks.
 
 Diagonal stabilization accounts for the difference at the precision of the independent reconstruction. In an otherwise identical development replay, dropping that term moves the mean loss gap against fixed OLS from 60,305.349901 to 60,301.973684 squared bp and gives a four-week interval of \([-8{,}619.062468,\allowbreak\,121{,}979.037647]\). No individual forecast shifts by more than 0.03225 bp. Restoring the term reproduces the original forecast ledger. The main tables and protocol use the original numerical kernel.
 
@@ -639,6 +841,7 @@ Diagonal stabilization accounts for the difference at the precision of the indep
 
 The Binance spot timestamps change units, from milliseconds in December 2024 to microseconds in January 2025 \citep{binance}. Artificial monthly fixtures for both formats normalize to 31 consecutive UTC days, and switching their units makes the parser reject each file. The 30 December 2024 target week is absent from both the scoring calendar and the frozen calibration checkpoint. Its return never enters a recursive update. Checks on the protocol-locked historical evaluation verified the archive boundary and the timing of later updates.
 
+\FloatBarrier
 \section{Response status and inference reproducibility}
 \label{sec:llm-extra}
 

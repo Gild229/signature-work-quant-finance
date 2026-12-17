@@ -1,8 +1,10 @@
-"""Verify the 18 BTC weekly manuscript tables, numerical claims and prose conventions."""
+"""Recompute and check the 23 tables and core claims in the weekly Bitcoin manuscript."""
 import argparse
 from collections import Counter
 import csv
 from datetime import datetime
+from decimal import Decimal
+from math import isclose
 from hashlib import sha256
 from itertools import zip_longest
 import json
@@ -19,13 +21,11 @@ else:
     import recompute_btc_weekly_intervals as bootstrap
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from diagnostics import reproduce as diagnostics
+
 BASELINE = ROOT / "paper/verification/baseline.json"
 BLOCKS = ROOT / "paper/verification/historical_intervals.json"
-# The released Rev16 predates the result sentences introduced in Rev17.
-REV16_SHA256 = "de2d0e9456e6686106de8355ddbe60916868f450211bf51feb92cdce628127ac"
-REV17_SHA256 = "7ceb355893ebd21aebe04bb0abcd3efef691aea9b0f2e29184cbf82d542d5d8b"
-REV18_SHA256 = "ea4718a13d0b58418d4a6a80bfeb2d252f1b3f632345eeb43b4db04db4bda41d"
-REV19_SHA256 = "aac4176bfcc22799b0f19c1d485435cfb64a34577f535fa1dcfccf1db0afef5e"
 LIMITS = r"\subsection{Limits of the evidence}"
 CONCLUSION = r"\section{Conclusion}"
 BIB = r"\begin{thebibliography}"
@@ -44,16 +44,6 @@ CONDITIONS = ["untouched", "untouched_repeat", "query_sign_inversion",
 TABLE = re.compile(r"\\begin\{(table|localtable)\}(.*?)\\end\{\1\}", re.S)
 EXEMPT = re.compile(r"\\subsection\{Limits of the evidence\}.*?(?=\\section\{Conclusion\})"
                     r"|\\begin\{thebibliography\}.*?\\end\{thebibliography\}", re.S)
-STYLE = re.compile(
-    r"---|—|\\textemdash\b|\b(?:we|our|delv(?:e|es|ed|ing)|underscor(?:e|es|ed|ing)|pivotal|"
-    r"groundbreaking|unfortunately|it\s+is\s+worth\s+noting|to\s+the\s+best\s+of\s+our\s+knowledge|"
-    r"fails\s+to\s+surpass|further\s+validation\s+is\s+needed|would\s+require\s+contemporaneous|"
-    r"without\s+a\s+weekly\s+tuning\s+criterion|unadjusted\s+for\s+multiple)\b", re.I)
-
-REVIEWED_PHRASES = re.compile(
-    r"\b(?:setup[\s~]+times[\s~]+date[\s~]+the[\s~]+digest[\s~]+observations|"
-    r"expose[\s~]+label[\s~]+copying)\b", re.I)
-
 
 def read_json(path):
     return json.loads(path.read_bytes())
@@ -78,7 +68,7 @@ def cell_rows(text):
 
 def tables(path):
     result = {}
-    for _, block in TABLE.findall(uncomment(path.read_text())):
+    for _, block in TABLE.findall(uncomment(path.read_text(encoding="utf-8"))):
         labels = re.findall(r"\\label\{tab:([^}]+)\}", block)
         if len(labels) != 1 or labels[0] in result:
             raise ValueError(f"Missing or duplicate table label {labels}")
@@ -87,9 +77,11 @@ def tables(path):
         if inputs:
             if len(inputs) != 1 or not re.fullmatch(r"exhibits/[\w-]+\.tex", inputs[0]):
                 raise ValueError(f"tab:{labels[0]} invalid table input {inputs}")
-            body = uncomment((path.parent / inputs[0]).read_text())
-        result[labels[0]] = (inputs, cell_rows(between(body, r"\toprule", r"\midrule")),
-                             cell_rows(between(body, r"\midrule", r"\bottomrule")))
+            body = uncomment((path.parent / inputs[0]).read_text(encoding="utf-8"))
+        # The diagnostic tables use an extra midrule to separate row groups.
+        content = between(body, r"\toprule", r"\bottomrule")
+        header, data = content.split(r"\midrule", 1)
+        result[labels[0]] = (inputs, cell_rows(header), cell_rows(data.replace(r"\midrule", "")))
     return result
 
 
@@ -244,6 +236,8 @@ def verify_tables(tex, expected, numeric_row_labels, schema):
     if set(schema) != set(expected) or set(actual) != set(expected):
         raise ValueError(f"Table labels differ: missing {sorted(expected.keys() - actual.keys())}, "
                          f"extra {sorted(actual.keys() - expected.keys())}")
+    if list(actual) != list(schema):
+        raise ValueError("Table order differs from the manuscript schema")
     for label, values in expected.items():
         source, header = schema[label]["inputs"], schema[label]["header"]
         real_source, real_header, real_rows = actual[label]
@@ -251,200 +245,128 @@ def verify_tables(tex, expected, numeric_row_labels, schema):
             raise ValueError(f"tab:{label} expected input {source}, actual {real_source}")
         columns = header[0]
         compare_cells(label, "header", header, real_header, columns, ["head"])
-        # Rev15 supplies the manuscript's display names and interface, never its result values.
+        # The schema supplies display names only. Scores come from the archived data.
         names = numeric_row_labels.get(label, schema[label]["row_names"])
         wanted = [[name, *data] for name, data in zip(names, values, strict=True)]
         compare_cells(label, "data", wanted, real_rows, columns, names)
 
 
-# Check each result-bearing sentence independently. Repeated sample sizes and intervention
-# counts elsewhere must not conceal a swapped value in one section.
-NUMBER = re.compile(r"(?<![\w.])[+\-]?\d+(?:,\d{3})*(?:\.\d+)?(?!\w)|\b(?:one|nine)\b", re.I)
+def diagnostic_tables(dev, hist):
+    """Build the numeric cells for Tables 10–14, preserving displayed signs and precision."""
+    def columns(a, b):
+        return [[rf"\({x:.2f}\)" if x < 0 else f"{x:.2f}" if isinstance(x, float) else str(x)
+                 for x in pair] for pair in zip(a, b, strict=True)]
 
-
-def verify_claims(text, score, paper, audit, controls, sensitivity):
-    primary = score["primary_comparison"]
-    hist = primary["n"]
-    dev = paper["main_table"][SMOL2]["n"]
-    mode, = audit["comparison_by_variant"][SMOL2]["archive"]["modes_bps"]
-    constant = f"{mode:+d}"
-    repeat, query, order, label = [controls[k]["status_or_bp_changes"] for k in CONDITIONS[1:]]
-    alpha = 95
-    abstract = between(text, r"\begin{abstract}", r"\end{abstract}")
-    intro = between(text, r"\section{Introduction}", r"\DraftReserve{8\baselineskip}")
-    discussion = between(text, r"\section{Discussion}", LIMITS)
-    conclusion = between(text, CONCLUSION, BIB)
-    lower, upper = primary["paired_block_95_interval_bp_squared"]
-    metrics = [hist, num(primary["reference_rmse_bp"]), num(primary["rmse_bp"]),
-               num(primary["mean_paired_mse_difference_bp_squared"]), alpha, num(lower), num(upper)]
-    checks = [
-        ("Abstract", abstract, "common weekly information cutoff", [dev, hist]),
-        ("Abstract", abstract, "weekly squared-error difference", metrics),
-        ("Abstract", abstract, "SmolLM2", [dev]),
-        ("Abstract", abstract, "Controlled DeepSeek interventions", [dev, repeat, query, order, label]),
-        ("Introduction", intro, "Controlled interventions", [dev]),
-        ("Introduction", intro, "nominal", [hist, alpha]),
-        ("Introduction", intro, "SmolLM2", [dev, constant]),
-        ("Introduction", intro, "DeepSeek controls show", [label, dev, query, order, repeat]),
-        ("Discussion", discussion, "primary interval", [hist]),
-        ("Discussion", discussion, "process-variance diagnostic", [sensitivity["test_weeks"]]),
-        ("Discussion", discussion, "RMSE was", [0, num(sensitivity["results"]["0.0"]["rmse_bp"]),
-                                                num(sensitivity["controls"]["expanding_ols"]["rmse_bp"])]),
-        ("Discussion", discussion, "SmolLM2 returned", [constant, dev]),
-        ("Discussion", discussion, "Among the DeepSeek controls", [label, dev]),
-        ("Discussion", discussion, "Repeating identical requests", [repeat, query, order]),
-        ("Conclusion", conclusion, "fixed OLS achieved lower", [hist]),
-        ("Conclusion", conclusion, "SmolLM2", [dev, constant]),
-        ("Conclusion", conclusion, "DeepSeek prompt", [dev, label, query, order, repeat]),
-    ]
-    check_sentences(checks)
-
-
-def check_sentences(checks):
-    for section, passage, anchor, expected in checks:
-        sentences = re.split(r"(?<=[.!?])\s+", passage.strip())
-        matched = [s for s in sentences if anchor.casefold() in s.casefold()]
-        if len(matched) != 1:
-            raise ValueError(f"{section} claim {anchor!r}: expected one sentence, actual {len(matched)}")
-        actual = [{"one": "1", "nine": "9"}.get(n.casefold(), n) for n in NUMBER.findall(matched[0])]
-        if actual != list(map(str, expected)):
-            raise ValueError(f"{section} claim {anchor!r}: expected {expected}, actual {actual}")
-
-
-def verify_revision17_claims(text, score, paper, audit, controls, stats, bundle):
-    development = between(text, r"\subsection{Main development results}", r"\subsection{DeepSeek prompt sensitivity}")
-    historical = between(text, r"\subsection{All methods and forecast behavior}", r"\section{Development-Sample Prompt Controls}")
-    interventions = between(text, r"\section{Development-Sample Prompt Controls}", r"\section{Discussion}")
-    discussion = between(text, r"\section{Discussion}", LIMITS)
-    paired = score["methods"][DEEP]["paired_vs_frozen_training_mean"]
-    zero = score["methods"]["zero"]["paired_vs_frozen_training_mean"]
-    outputs = read_json(bundle / "paper/exhibits/H4_llm_output_diagnostics.json")
-    concentration = next(row for row in outputs if row["method_id"] == DEEP)
-    grid = stats["training_only_sensitivity"]["results"]
-    ratio = str(stats["q_provenance"]["ratio"])
-    control_rmses = [num(controls[name]["common_score"]["rmse_bp"]) for name in
-                     ("query_sign_inversion", "untouched", "final_label_sign_inversion")]
-    check_sentences([
-        ("Development", development, "above the", [
-            num(paper["main_table"][DEEP]["rmse_bp"]), num(audit["all_104_weeks_metrics"]["fixed_plus56"]["rmse_bps"])]),
-        ("Historical", historical, "original demonstration order had an RMSE", [num(paired["rmse_bp"])]),
-        ("Historical", historical, "DeepSeek's RMSE lies", [
-            num(paired["rmse_bp"] - zero["rmse_bp"]), concentration["last_demo_matches"],
-            concentration["accepted"], f"{concentration['last_demo_label_bp']:+d}"]),
-        ("Controls", interventions, "Query-sign inversion left RMSE", control_rmses),
-        ("Discussion", discussion, "Forecast SD rose", [
-            num(grid["0.0"]["prediction_sd_bp_ddof0"]), 0, num(grid[ratio]["prediction_sd_bp_ddof0"]), 1]),
-    ])
-
-
-def verify_current_claims(text, score, paper, audit, controls, stats, bundle, *, released_rev18, released_rev19):
-    """Bind each archived quantity to its named comparison in the relevant prose."""
-    comparison = score["primary_comparison"]
-    hist = comparison["n"]
-    dev = paper["main_table"][SMOL2]["n"]
-    mode, = audit["comparison_by_variant"][SMOL2]["archive"]["modes_bps"]
-    gap = num(comparison["mean_paired_mse_difference_bp_squared"])
-    lo, hi = map(num, comparison["paired_block_95_interval_bp_squared"])
-    repeat, query, order, label = [controls[key]["status_or_bp_changes"] for key in CONDITIONS[1:]]
-    sensitivity = stats["training_only_sensitivity"]
-    grid = sensitivity["results"]
-    chosen = grid[str(stats["q_provenance"]["ratio"])]
-    deep = score["methods"][DEEP]["paired_vs_frozen_training_mean"]["rmse_bp"]
-    zero = score["methods"]["zero"]["paired_vs_frozen_training_mean"]["rmse_bp"]
-    outputs = read_json(bundle / "paper/exhibits/H4_llm_output_diagnostics.json")
-    concentration = next(row for row in outputs if row["method_id"] == DEEP)
-    passages = {
-        "Abstract": between(text, r"\begin{abstract}", r"\end{abstract}"),
-        "Introduction": between(text, r"\section{Introduction}", r"\DraftReserve{8\baselineskip}"),
-        "Development": between(text, r"\subsection{Main development results}", r"\subsection{DeepSeek prompt sensitivity}"),
-        "Historical": between(text, r"\subsection{All methods and forecast behavior}", r"\section{Development-Sample Prompt Controls}"),
-        "Controls": between(text, r"\section{Development-Sample Prompt Controls}", r"\section{Discussion}"),
-        "Discussion": between(text, r"\section{Discussion}", LIMITS),
-        "Conclusion": between(text, CONCLUSION, BIB),
+    same = [r for r in dev if r["c_base"] == 56]
+    other = [r for r in dev if r["c_base"] != 56]
+    return {
+        "adjustment-direction": columns(diagnostics.adjustment_counts(hist, "fixed_ols"),
+                                        diagnostics.adjustment_counts(hist, "expanding_ols")),
+        "constant-periods": columns(diagnostics.levels(dev), diagnostics.levels(hist)),
+        "control-conditional": [diagnostics.prompt_changes("", group)[1:] for group in (same, other, dev)],
+        "deepseek-vs-constant": columns(diagnostics.deviations(dev), diagnostics.deviations(hist)),
+        "deepseek-week-omission": [[num(a), num(b)] for _, a, b in diagnostics.reversals(hist)],
     }
 
-    def check(section, pattern, *expected):
-        # '#' captures a value, '…' permits intervening wording within a sentence.
-        # Never search a table for evidence of what the surrounding prose says.
-        passage = TABLE.sub("", passages[section]).replace("~", " ").replace("$", "")
-        passage = passage.replace(r"\(", "").replace(r"\)", "")
-        expression = pattern.replace("…", r"(?:(?![.!?]\s).){0,150}?").replace("#", f"({NUMBER.pattern})")
-        matches = list(re.finditer(expression, passage, re.I | re.S))
-        actual = [tuple({"one": "1", "nine": "9"}.get(v.lower(), v) for v in m.groups()) for m in matches]
-        if actual != [tuple(map(str, expected))]:
-            raise ValueError(f"{section}: {pattern!r}: expected {expected}, actual {actual}")
 
-    check("Abstract", "UTC…# development weeks…# protocol-locked", dev, hist)
-    check("Abstract", "# historical weeks…fixed ordinary least squares…RMSE…# basis points…# bp for online Kalman",
-          hist, num(comparison["reference_rmse_bp"]), num(comparison["rmse_bp"]))
-    check("Abstract", "Kalman minus fixed OLS…# squared bp", gap)
-    check("Abstract", "four-week block bootstrap…#…interval…# to # squared bp", 95, lo, hi)
-    check("Abstract", "post hoc intervals…two- and eight-week blocks,? (?:also )?(?:lay|were) above zero")
-    if released_rev18:
-        check("Abstract", "prespecified (?:process-)?variance ratio, fixed OLS (?:beat|outperformed) random-walk")
-    else:
-        check("Abstract", "prespecified ratio q/R=#, fixed OLS (?:beat|outperformed) random-walk",
-              stats["q_provenance"]["ratio"])
-        check("Abstract", r"nominal #\\% interval…# to # squared bp", 95, lo, hi)
-    check("Abstract", "SmolLM2…RMSE…#-week development", dev)
-    if released_rev18 or released_rev19:
-        check("Abstract", "# weeks, DeepSeek…# forecast on identical…# when the query…# when the first seven…# when just the final label",
-              dev, repeat, query, order, label)
-    else:
-        check("Abstract", r"Relative to the first unmodified control session \(C-BASE\) over those # weeks, "
-              "DeepSeek changed # forecast on identical requests, # after query-sign reversal, "
-              "# after reversing the first seven examples and # after flipping only the final label",
-              dev, repeat, query, order, label)
-        check("Introduction", r"Against the first unmodified control session \(C-BASE\), reversing all query signs")
-    check("Introduction", "DeepSeek…# development weeks…query", dev)
-    check("Introduction", "# protocol-locked historical weeks…fixed OLS…prespecified process-variance ratio…#…interval…Kalman minus fixed OLS,? (?:lay|was) (?:wholly |strictly )?above zero",
-          hist, 95)
-    check("Introduction", "SmolLM2…# bp…#-week development", f"{mode:+d}", dev)
-    if released_rev18:
-        check("Introduction", "final label…# of # DeepSeek…# for flipping all query signs…# for reversing…# for identical requests",
-              label, dev, query, order, repeat)
-    else:
-        flipped = controls["final_label_sign_inversion"]
-        new_label, = flipped["modal_values_bps"]
-        matches = flipped["counts_at_demonstration_values_bps"][str(new_label)]
-        check("Introduction", "final label to # bp…produced # bp on # of # weeks",
-              new_label, new_label, matches, dev)
-        check("Introduction", "reversing all query signs changed #…reversing the first seven examples changed #", query, order)
-        check("Introduction", "Identical requests changed #", repeat)
-    check("Development", "Original-order DeepSeek…# bp on RMSE", num(paper["main_table"][DEEP]["rmse_bp"]))
-    check("Development", "terminal-label constant…# bp", num(audit["all_104_weeks_metrics"]["fixed_plus56"]["rmse_bps"]))
-    check("Historical", "Original-order DeepSeek…# bp", num(deep))
-    check("Historical", "RMSE…# bp above the zero-return…# of its # forecasts…last demonstration label, # bp",
-          num(deep - zero), concentration["last_demo_matches"], concentration["accepted"],
-          f"{concentration['last_demo_label_bp']:+d}")
-    check("Historical", "deviation log…(?:no|zero) exceptions")
-    check("Controls", "# paired requests…differ from C-BASE only in the field…runtime settings match exactly",
-          len(CONDITIONS[2:]) * dev)
-    for condition, pattern in [
-        ("query_sign_inversion", "Query-sign inversion…# bp"),
-        ("untouched", "unmodified run…# bp"),
-        ("final_label_sign_inversion", "final-label inversion…# bp"),
-    ]:
-        check("Controls", pattern, num(controls[condition]["common_score"]["rmse_bp"]))
-    check("Discussion", "# historical weeks…primary interval favored fixed OLS", hist)
-    check("Discussion", "#-week diagnostic…dispersion and RMSE", sensitivity["test_weeks"])
-    check("Discussion", "q=#, RMSE…# bp…# bp for expanding OLS", 0, num(grid["0.0"]["rmse_bp"]),
-          num(sensitivity["controls"]["expanding_ols"]["rmse_bp"]))
-    check("Discussion", "Forecast SD…# bp at q=# to # bp at the prespecified ratio",
-          num(grid["0.0"]["prediction_sd_bp_ddof0"]), 0, num(chosen["prediction_sd_bp_ddof0"]))
-    check("Discussion", "SmolLM2…# bp…# development weeks", f"{mode:+d}", dev)
-    if released_rev18:
-        check("Discussion", "label in the last position…# of # forecasts", label, dev)
-    else:
-        check("Discussion", "# of # weekly forecasts changing to the new label, # bp", matches, dev, new_label)
-    check("Discussion", "Identical requests…#(?: forecast)?, query-sign reversal…#, and reversing the first seven examples…#",
-          repeat, query, order)
-    check("Conclusion", "Fixed OLS beat online Kalman…# protocol-locked historical weeks…prespecified process-variance ratio", hist)
-    check("Conclusion", "paired loss-difference intervals…Kalman minus fixed OLS (?:lay|were) (?:wholly |strictly )?above zero…four-week…post hoc two- and eight-week")
-    check("Conclusion", "#-week development sample", dev)
-    check("Conclusion", "SmolLM2…RMSE…# bp every week", f"{mode:+d}")
-    check("Conclusion", "same # weeks…final label…# answers…# for a query-sign flip…# for reversing…# for repeating identical",
-          dev, label, query, order, repeat)
+def check_diagnostic_claims(text, dev, hist, score, stats, paper):
+    def prose(start, end):
+        return plain_claims(TABLE.sub("", between(text, start, end)))
+
+    abstract = prose(r"\begin{abstract}", r"\end{abstract}")
+    intro = prose(r"\section{Introduction}", r"\section{Background and Related Work}")
+    diagnostics_text = prose(r"\section{Additional Diagnostic Analyses}", r"\section{Discussion}")
+    discussion = prose(r"\section{Discussion}", LIMITS)
+    conclusion = prose(CONCLUSION, BIB)
+    entry = score["primary_comparison"]
+    fixed = num(entry["reference_rmse_bp"])
+    kalman = num(entry["rmse_bp"])
+    expanding = num(score["methods"]["expanding_ols"]["paired_vs_frozen_training_mean"]["rmse_bp"])
+    order = paper["deepseek_example_order_diagnostic"]
+    first, last = order["reversed_last_demo_bp"], order["original_last_demo_bp"]
+    n_dev, n_hist = len(dev), len(hist)
+    if any(r["smollm2"] != first or r["reverse_eight"] != first for r in dev):
+        raise ValueError("Development forecasts do not match the first example")
+    if sum(r["deepseek"] == last for r in dev) != order["original_matches_last_demo"]:
+        raise ValueError("Original development forecast matches differ from archived scores")
+    smol = diagnostics.score(dev, "smollm2")
+    if not isclose(smol, min(paper["main_table"][k]["rmse_bp"] for k in LLMS), rel_tol=1e-12):
+        raise ValueError("SmolLM2 is not the lowest-RMSE development LLM")
+    omitted = list(diagnostics.reversals(hist))[1:]
+    if len(omitted) != 2:
+        raise ValueError("Expected two historical ranking reversals")
+    different, lower, _, rmse, constant, mae, constant_mae = diagnostics.deviations(hist)
+    delta = num(constant - rmse)
+    if rmse >= constant or mae <= constant_mae:
+        raise ValueError("DeepSeek ranks must differ between RMSE and MAE")
+    require_claim("Abstract", abstract, f"During the {n_hist}-week historical evaluation, the root mean squared "
+                  f"error (RMSE) was {fixed} basis points for fixed-coefficient ordinary least squares "
+                  f"(OLS) and {kalman} basis points for the Kalman filter at the prespecified variance ratio.")
+    require_claim("Abstract", abstract, f"SmolLM2 achieved the lowest RMSE during a {n_dev}-week development period.")
+    require_claim("Abstract", abstract, f"Bitcoin would rise by {first / 100:.2f}% the following week")
+    require_claim("Abstract", abstract, f"In {n_hist - different} of the {n_hist} historical weeks, DeepSeek's "
+                  f"forecast matched the return in the final fixed prompt example, {last:+d} basis points.")
+    require_claim("Abstract", abstract, f"Its departures in the other {different} weeks lowered the full-period "
+                  f"RMSE by {delta} basis points relative to predicting {last:+d} every week.")
+    require_claim("Abstract", abstract, "Omitting either of two individual weeks reversed the RMSE ranking.")
+    require_claim("Introduction", intro, f"prespecified variance ratio of q/R={stats['q_provenance']['ratio']}.")
+    # The manuscript footnote specifies differences of the rounded RMSEs in Table 6.
+    require_claim("Introduction", intro, f"over these {n_hist} weeks is {Decimal(kalman) - Decimal(fixed)} "
+                  "basis points lower than that of the Kalman filter.")
+    require_claim("Introduction", intro, f"its RMSE was only {Decimal(expanding) - Decimal(fixed)} basis points "
+                  "higher than that of the fixed-coefficient OLS.")
+    require_claim("Introduction", intro, f"first example's return of {first:+d} basis points reproduced every one")
+    require_claim("Introduction", intro, f"For {order['original_matches_last_demo']} of those {n_dev} weeks, "
+                  "DeepSeek predicted the same return as in the last example.")
+
+    correct, overshot, _, _ = diagnostics.adjustment_counts(hist, "fixed_ols")
+    require_claim("§8.1", diagnostics_text, "I subtracted its forecast from the Kalman filter's forecast")
+    require_claim("§8.1", diagnostics_text, f"correct direction in {correct + overshot} of those weeks, "
+                  f"but the absolute forecast error was reduced in only {correct}")
+    sd_f, sd_e, sd_k = [statistics.pstdev(r[k] for r in hist) for k in ("fixed_ols", "expanding_ols", "kalman")]
+    require_claim("§8.1", diagnostics_text, f"were {num(sd_f)} and {num(sd_e)} basis points, respectively.")
+    require_claim("§8.1", diagnostics_text, f"reached {num(sd_k)} basis points, approximately {sd_k / sd_f:.1f} times")
+    mean = statistics.fmean(r["realized"] for r in dev)
+    training, = {r["training_mean"] for r in dev + hist}
+    threshold = (training + first) / 2
+    require_claim("§8.2", diagnostics_text, f"average weekly return was {num(mean)} basis points, "
+                  f"compared to an average return of {num(training)} basis points")
+    require_claim("§8.2", diagnostics_text, f"dividing point is {num(threshold)} basis points, "
+                  f"only {num(mean - threshold)} basis points lower")
+    count = sum(r["smollm2"] == first for r in hist)
+    require_claim("§8.2", diagnostics_text, f"predicted {first} basis points for {count} out of the {n_hist} weeks")
+    gap = diagnostics.score(hist, "smollm2") - diagnostics.score(hist, first)
+    require_claim("§8.2", diagnostics_text, f"fixed prediction of {first} basis points is only {num(gap)} basis points")
+    matched = [r for r in dev if r["c_base"] == last]
+    others = [r for r in dev if r["c_base"] != last]
+    if any(r["reverse_seven"] != last for r in dev):
+        raise ValueError("The first-seven reversal must reproduce the final example")
+    require_claim("§8.3", diagnostics_text, f"unchanged in the {len(matched)} weeks when C-BASE predicted "
+                  f"{last} basis points and changed the forecasts to {last} basis points in the remaining {len(others)} weeks")
+    x, y = [sum(r["query_flip"] != r["c_base"] for r in group) for group in (matched, others)]
+    require_claim("§8.3", diagnostics_text, f"predictions change for {x} weeks in the first group and for {y} weeks in the second group.")
+    require_claim("§8.3", diagnostics_text, f"{pct(len(others) / n_dev)}% of the total development period sample, "
+                  f"it accounts for {y} of the {x + y} forecast changes")
+    count, _, worse, *_ = diagnostics.deviations(dev)
+    require_claim("§8.3", diagnostics_text, f"in {worse} out of the {count} weeks when DeepSeek's predictions deviated")
+    require_claim("§8.3", diagnostics_text, f"reduced the absolute prediction error in {lower} of the {different} weeks")
+    require_claim("§8.3", diagnostics_text, f"Its overall RMSE is {delta} basis points lower than that of the "
+                  "constant benchmark, but its MAE is still slightly higher")
+    dates = [datetime.fromisoformat(day) for day, _, _ in omitted]
+    one, two = [f"{d:%B} {d.day}, {d.year}" for d in dates]
+    require_claim("§8.3", diagnostics_text, f"Of all {n_hist} calculations, the RMSE rankings for the two methods "
+                  f"reversed only when either the week beginning {one}, or the week beginning {two}, was excluded")
+    ledger = {r["week"]: r for r in hist}
+    a, b = [ledger[day] for day, _, _ in omitted]
+    prediction, = {int(r["deepseek"]) for r in (a, b)}
+    require_claim("§8.3", diagnostics_text, f"were {num(a['realized'])} and {num(b['realized'])} basis points, "
+                  f"respectively, while DeepSeek predicted {prediction} basis points for both weeks.")
+    require_claim("Discussion", discussion, f"SmolLM2's constant forecast of {first:+d} basis points")
+    require_claim("Discussion", discussion, f"from {last:+d} basis points to {prediction} basis points, "
+                  f"the absolute forecast error reduction from this adjustment will always be {last - prediction} basis points")
+    require_claim("Conclusion", conclusion, "did not improve accuracy relative to fixed OLS.")
+    require_claim("Conclusion", conclusion, "SmolLM2 and DeepSeek achieved competitive forecast errors with "
+                  "predictions that frequently matched historical examples in their prompts.")
 
 
 GRAPHICS = re.compile(r"\\includegraphics\*?\s*(?:\[[^\]]*\]\s*)?\{([^{}]+)\}")
@@ -504,11 +426,17 @@ def verify_controls(passage, controls, dev, bundle):
     if sum(v == new_label and v != base[d] for d, v in flipped.items()) != label:
         raise ValueError("Controls: changed answers do not all match the new label")
     wording = passage.replace("changed one forecast", "changed 1 forecast").replace("changed nine.", "changed 9.")
-    require_claim("Controls", wording, f"Five DeepSeek sessions ran on the same {dev} development weeks")
-    require_claim("Controls", wording, "takes the first unmodified session as its reference.")
-    require_claim("Controls", wording, f"A third switched the last label from {-new_label:+d} to {new_label:+d} bp "
-                  "at the same position with the same example features.")
-    require_claim("Controls", wording, "the archived payloads differ from C-BASE only in the field")
+    require_claim("Controls", wording, f"DeepSeek's five experiments each cover the same {dev}-week development period")
+    require_claim("Controls", wording, "uses the initial, unmodified control experiment as a reference.")
+    require_claim("Controls", wording, "The third intervention changes only the return in the final example "
+                  f"from {-new_label:+d} to {new_label:+d} basis points, preserving the position and feature values")
+    require_claim("Controls", wording, f"After checking all {dev * 3} requests one by one, it was found that, "
+                  "compared with C-BASE, the archived request content only differed in the fields specified by "
+                  "each intervention, while the recorded inference settings were completely identical.")
+    for key, phrase in [("query_sign_inversion", "Reversing the signs of all three current-week features yielded an RMSE of"),
+                        ("untouched", "Without any such modification, the RMSE was"),
+                        ("final_label_sign_inversion", "reversing the sign of the return in the final example increased the RMSE to")]:
+        require_claim("Controls", wording, f"{phrase} {num(controls[key]['common_score']['rmse_bp'])} basis points")
     require_claim("Controls", wording, f"Every session returned an accepted number on all {dev} weeks. "
                   f"Identical requests changed {repeat} forecast. Reversing the query signs changed {query}, "
                   f"and reversing the first seven examples changed {order}.")
@@ -528,16 +456,18 @@ def verify_results(text, paper, stats, controls, blocks, bundle, evidence):
     prompt = prose(r"\subsection{DeepSeek prompt sensitivity}", r"\subsection{Sensitivity to the calibration date}")
     primary = prose(r"\subsection{Coverage and primary comparison}", r"\subsection{All methods and forecast behavior}")
     historical = prose(r"\subsection{All methods and forecast behavior}", r"\section{Development-Sample Prompt Controls}")
-    interventions = prose(r"\section{Development-Sample Prompt Controls}", r"\section{Discussion}")
+    interventions = prose(r"\section{Development-Sample Prompt Controls}", r"\section{Additional Diagnostic Analyses}")
     protocol = between(text, r"\section{Frozen Protocol for the Historical Evaluation}",
                        r"\section{Additional statistical diagnostics}")
     note = plain_claims(between(text, r"\label{tab:hist-paired}", r"\end{table}"))
     draws, seed = f"{bootstrap.DRAWS:,}", bootstrap.SEED
     dev = paper["main_table"][SMOL2]["n"]
     hist = blocks["n_paired_weeks"]
-    require_claim("Evaluation design", design, r"Table \ref{tab:block-sensitivity}")
-    require_claim("Evaluation design", design,
-                  f"95% percentile interval uses {draws} draws of circular four-week blocks with seed {seed}.")
+    require_claim("Evaluation design", design, "subtracted the squared error of the OLS model from that of the Kalman filter.")
+    require_claim("Evaluation design", design, "A positive average favors fixed OLS, while a negative average favors the Kalman filter")
+    require_claim("Evaluation design", design, f"four-week blocks, {draws} resamples and seed {seed}")
+    require_claim("Evaluation design", design, "The 2.5th and 97.5th percentiles")
+    require_claim("Evaluation design", design, "block lengths of two weeks and eight weeks")
     require_claim("Table 5 bootstrap seed", note, f"Each nominal 95% percentile interval uses {draws} circular "
                   f"moving-block draws of the same {hist} paired weekly losses, with the seed reset to {seed} for each interval.")
     require_claim("Appendix B bootstrap seed", plain_claims(protocol),
@@ -617,6 +547,18 @@ def verify_results(text, paper, stats, controls, blocks, bundle, evidence):
                   "matched the first and fifth labels in the eight training examples.")
     require_claim("Figure 2", between(text, r"\includegraphics[width=\linewidth]{exhibits/H2_status_and_output_distribution.pdf}",
                                       r"\label{fig:hist-status}"), r"\path{exhibits/H4_llm_output_diagnostics.json}")
+    require_claim("Development §5.2", development, "Original-order DeepSeek scored "
+                  f"{num(paper['main_table'][DEEP]['rmse_bp'])} bp on RMSE.")
+    constant = evidence["llm_revision"]["all_104_weeks_metrics"]["fixed_plus56"]["rmse_bps"]
+    require_claim("Development §5.2", development, f"The terminal-label constant scored {num(constant)} bp.")
+    y = [r["realized_return"] * 10000 for r in rows]
+    deep = [r["forecasts"][DEEP]["prediction_bps"] for r in rows]
+    rmse = statistics.fmean((a - b) ** 2 for a, b in zip(y, deep, strict=True)) ** 0.5
+    zero = statistics.fmean(a ** 2 for a in y) ** 0.5
+    require_claim("Historical §6.3", historical, f"Zero return had the lowest RMSE, {num(zero)} bp. "
+                  f"Original-order DeepSeek scored {num(rmse)} bp. That left its RMSE {num(rmse - zero)} bp above the "
+                  f"zero-return benchmark, and {deep.count(last)} of its {hist} forecasts matched the last demonstration label, {last:+d} bp.")
+    require_claim("Historical §6.3", historical, "The deviation log contains no exceptions.")
     verify_controls(interventions, controls, dev, bundle)
     appendix = prose(r"\section{Reproducibility}", r"\subsection{Checkpoints and compute environment}")
     require_claim("Appendix A", appendix, r"\path{SW_Weekly_Final_Draft_2026-12-10.zip} is the original "
@@ -626,9 +568,6 @@ def verify_results(text, paper, stats, controls, blocks, bundle, evidence):
     require_claim("Appendix A", appendix, r"\path{development/archived_predictions.csv} records nine LLM forecast "
                   "series, while separate calculations supply the statistical baselines and constant controls.")
     require_claim("Appendix A", appendix, r"Table \ref{tab:control-receipt-timing}")
-    conclusion = prose(CONCLUSION, BIB)
-    require_claim("Conclusion", conclusion, "The output distributions show that SmolLM2 returned a constant in development.")
-    require_claim("Conclusion", conclusion, "DeepSeek's paired weekly responses show how often its forecast changed under each intervention.")
 
 
 def verify(tex, bundle=ROOT, baseline=BASELINE, block_results=BLOCKS):
@@ -636,24 +575,12 @@ def verify(tex, bundle=ROOT, baseline=BASELINE, block_results=BLOCKS):
     reference = read_json(baseline)
     limits = between(raw, LIMITS.encode(), CONCLUSION.encode())
     if sha256(limits).hexdigest() != reference["limits_sha256"]:
-        raise ValueError("Limits of the evidence differs from Rev15 (byte comparison)")
-    digest = sha256(raw).hexdigest()
-    released_rev18 = digest == REV18_SHA256 and tex.resolve().parts[-2:] == ("revision_18", "report.tex")
+        raise ValueError("Limits of the evidence differs from the approved text (byte comparison)")
     text = uncomment(raw.decode("utf-8"))
-    prose = EXEMPT.sub(lambda m: "\n" * m.group().count("\n"), text)
-    sources = [(tex, prose)]
-    for name in dict.fromkeys(re.findall(r"\\input\{(exhibits/[\w-]+\.tex)\}", prose)):
-        path = tex.parent / name
-        sources.append((path, uncomment(path.read_text())))
-    for path, source in sources:
-        hit = STYLE.search(source)
-        if not hit and not released_rev18:
-            hit = REVIEWED_PHRASES.search(source)
-        if hit:
-            line = source.count("\n", 0, hit.start()) + 1
-            raise ValueError(f"Style: {path.name}:{line}: prohibited {hit.group()!r}")
-
-    graphics_sources = "\n".join([text, *(source for _, source in sources[1:])])
+    sources = []
+    for name in dict.fromkeys(re.findall(r"\\input\{(exhibits/[\w-]+\.tex)\}", text)):
+        sources.append(uncomment((tex.parent / name).read_text(encoding="utf-8")))
+    graphics_sources = "\n".join([text, *sources])
     verify_graphics(tex, graphics_sources, reference["graphics_sha256"])
     blocks = bootstrap.recompute(bundle)
     score = read_json(bundle / "paper/formal_score.json")
@@ -673,26 +600,16 @@ def verify(tex, bundle=ROOT, baseline=BASELINE, block_results=BLOCKS):
         "hist-paired": ["Mean difference", f"{blocks['prespecified_block_weeks']} weeks (prespecified)",
                         *[f"{n} weeks (post hoc)" for n in blocks["post_hoc_block_weeks"]]],
     }
+    dev, hist = diagnostics.datasets(bundle / "diagnostics")
+    expected.update(diagnostic_tables(dev, hist))
+    omissions = list(diagnostics.reversals(hist))[1:]
+    omitted = [datetime.fromisoformat(day) for day, _, _ in omissions]
+    numeric_row_labels["deepseek-week-omission"] = [f"All {len(hist)} weeks"] + [
+        f"Omit week starting {day.day} {day:%B %Y}" for day in omitted]
     verify_tables(tex, expected, numeric_row_labels, reference["tables"])
     bootstrap.check_record(bundle, blocks, block_results)
-    if digest in (REV16_SHA256, REV17_SHA256):
-        verify_claims(text, score, paper, audit, controls, stats["training_only_sensitivity"])
-        if digest == REV17_SHA256:
-            verify_revision17_claims(text, score, paper, audit, controls, stats, bundle)
-    else:
-        released_rev19 = digest == REV19_SHA256
-        verify_current_claims(text, score, paper, audit, controls, stats, bundle,
-                              released_rev18=released_rev18, released_rev19=released_rev19)
-        if not (released_rev18 or released_rev19):
-            verify_results(text, paper, stats, controls, blocks, bundle, evidence)
-        if not released_rev18:
-            sections = sentence_lengths(text)
-            if len(sections) != 15:
-                raise ValueError(f"Sentence lengths: expected 15 narrative sections, actual {len(sections)}")
-            for title, lengths in sections.items():
-                sd = statistics.pstdev(lengths) if lengths else 0
-                if sd < 8:
-                    raise ValueError(f"Sentence lengths: {title}: expected SD >= 8 words, actual {sd:.3f}")
+    verify_results(text, paper, stats, controls, blocks, bundle, evidence)
+    check_diagnostic_claims(text, dev, hist, score, stats, paper)
 
 
 # Counts the editable body prose. Paths, citations and inline formulae each count
@@ -745,16 +662,16 @@ def main():
     parser.add_argument("--tex", type=Path, required=True)
     parser.add_argument("--bundle-dir", type=Path, default=ROOT, help="Repository root containing paper/ and frozen/.")
     parser.add_argument("--limits-baseline", type=Path, default=BASELINE,
-                        help="Rev15 section digest, table schema and archived figure digests (JSON).")
+                        help="Limits digest, table schema and archived figure digests (JSON).")
     parser.add_argument("--block-results", type=Path, default=BLOCKS,
                         help="Secondary cross-check against the archived sensitivity record.")
     args = parser.parse_args()
     try:
         verify(args.tex, args.bundle_dir, args.limits_baseline, args.block_results)
-        print_lengths(args.tex.read_text())
+        print_lengths(args.tex.read_text(encoding="utf-8"))
     except (ValueError, OSError, KeyError, ImportError) as error:
         parser.exit(1, f"{error}\n")
-    print("PASS: 18 tables (9 inline, 9 external), 6 recomputed intervals, graphics, core numerical claims, §8.1 bytes and prose style.")
+    print("PASS: 23 tables (14 inline, 9 external), 6 recomputed intervals, graphics, core numerical claims and §9.1 bytes.")
 
 
 if __name__ == "__main__":

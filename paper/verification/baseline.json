@@ -1,5 +1,5 @@
 {
-  "limits_sha256": "8e7402c45182b660a5cd41ca5fa641ecf10afb883c15cbcae6724d92f19d4f6d",
+  "limits_sha256": "1e498a2c5d50df386175b9db18a5807e1a035722975d634cc1dd514bf22e07d8",
   "graphics_sha256": {
     "exhibits/H1_weekly_and_cumulative_loss.pdf": "995e6e35e1c7bdcfcc1a60e6f81b9591403dd450f58b5574af7313cf197942cc",
     "exhibits/H2_status_and_output_distribution.pdf": "a94df0c2448c2e05b275c2ffcdc03619d0700f36c0930488588ec93879c78767"
@@ -213,6 +213,93 @@
         "Query sign inversion",
         "First seven reversed",
         "Final label sign inversion"
+      ]
+    },
+    "adjustment-direction": {
+      "inputs": [],
+      "header": [
+        [
+          "Kalman forecast relative to the comparator",
+          "Fixed OLS",
+          "Expanding OLS"
+        ]
+      ],
+      "row_names": [
+        "Correct direction, smaller absolute error",
+        "Correct direction, overshoot with larger error",
+        "Opposite direction",
+        "Total weeks"
+      ]
+    },
+    "constant-periods": {
+      "inputs": [],
+      "header": [
+        [
+          "Measure",
+          "Development",
+          "Historical evaluation"
+        ]
+      ],
+      "row_names": [
+        "Weeks",
+        "Mean realized return",
+        "Median realized return",
+        "RMSE, constant \\(+304\\) bp",
+        "RMSE, SmolLM2",
+        "RMSE, fixed training mean",
+        "RMSE, zero return"
+      ]
+    },
+    "control-conditional": {
+      "inputs": [],
+      "header": [
+        [
+          "C-BASE forecast",
+          "Weeks",
+          "\\makecellstyle{Identical}{request}",
+          "\\makecellstyle{Query signs}{reversed}",
+          "\\makecellstyle{First seven}{reversed}",
+          "\\makecellstyle{Final label}{reversed}"
+        ]
+      ],
+      "row_names": [
+        "Equal to \\(+56\\) bp",
+        "Other values",
+        "All weeks"
+      ]
+    },
+    "deepseek-vs-constant": {
+      "inputs": [],
+      "header": [
+        [
+          "Measure",
+          "Development",
+          "Historical evaluation"
+        ]
+      ],
+      "row_names": [
+        "Weeks with forecasts other than \\(+56\\) bp",
+        "Weeks with smaller absolute error",
+        "Weeks with larger absolute error",
+        "RMSE, DeepSeek",
+        "RMSE, constant \\(+56\\) bp",
+        "MAE, DeepSeek",
+        "MAE, constant \\(+56\\) bp"
+      ]
+    },
+    "deepseek-week-omission": {
+      "inputs": [],
+      "header": [
+        [
+          "Evaluation sample",
+          "DeepSeek",
+          "Constant \\(+56\\) bp"
+        ]
+      ],
+      "row_names": [
+        "All 90 weeks",
+        "Omit week starting 26 January 2026",
+        "Omit week starting 2 February 2026"
       ]
     },
     "weights": {

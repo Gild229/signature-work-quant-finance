@@ -2,11 +2,69 @@
 
 Yanzhen Liu, Duke Kunshan University
 
-Signature Work manuscript, 12 December 2026, Rev20
+Signature Work manuscript · 18 December 2026
 
-[Rev20 manuscript (PDF)](paper/report.pdf) · [Rev20 LaTeX source](paper/report.tex) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
+[Read the paper (PDF)](paper/report.pdf) · [LaTeX source](paper/report.tex) · [Section 8 calculations](diagnostics/README.md) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
 
 The benchmark predicts the Monday-open to Sunday-close return of a complete UTC week on Binance BTCUSDT spot. The manuscript compares six statistical methods and five local language models on 104 development weeks and a separate, protocol-locked historical calendar of 90 weeks. On those 90 weeks, Kalman and fixed OLS have RMSEs of 614.82 and 573.67 basis points. The mean paired difference in squared forecast error (Kalman minus fixed OLS) is 48,912.98 squared basis points, with a nominal 95% interval of 3,873.58 to 93,678.72. The 520 prompt-control calls use development weeks. The 450 formal model calls use the historical evaluation calendar.
+
+## Reproduce the results
+
+The paper contains 23 tables and two figures. Section 8 examines the direction and size of forecast adjustments, compares forecasts with constants, and measures how individual weeks affect the error ranking. These five post hoc analyses use the [saved weekly forecasts and outcomes](diagnostics/README.md).
+
+### Commands and expected results
+
+Run from the repository root. The Section 8 calculations use the Python standard library. Install the pinned requirements below for the full historical rebuild and vector exports.
+
+```sh
+python diagnostics/reproduce.py --check
+python diagnostics/reproduce.py
+python frozen/run_benchmark.py preflight
+python scripts/verify_btc_weekly_manuscript.py --tex paper/report.tex
+python scripts/recompute_btc_weekly_intervals.py --results paper/verification/historical_intervals.json
+python reproduce.py --output runs/review
+python diagnostics/editable_figures.py --output runs/svg
+```
+
+The first two commands check and print [Tables 10–14](diagnostics/tables.md). Preflight checks the calendar and frozen file hashes. The manuscript verifier compares the 23 tables and two figures with the saved records. The interval script checks the six historical intervals against an independent calculation. The final two commands rebuild scores, exhibits and editable SVGs. Use a new directory for each score rebuild. Compare parsed JSON values on systems that use different line endings.
+
+### Table and figure map
+
+The inputs below use these paths. [Development results](paper/development_scores.json) contain the archived replay scores. [Evidence](paper/verification/evidence.json) holds the original model metadata, inference comparisons, statistical sensitivity results, control summaries and run records. [Ledger](paper/ledger.json), [attempts](paper/execution_attempts.jsonl) and [historical scores](paper/formal_score.json) cover 90 weeks. The [table functions](scripts/verify_btc_weekly_manuscript.py) read these records with `development_tables` and `historical_tables`. Some entries verify saved summaries rather than repeating the original runs.
+
+| Item | Input records | Source and expected result |
+| --- | --- | --- |
+| Table 1 | Development results and evidence, `llm_revision` | Table functions, `weekly-main`. Baselines and model errors on 104 weeks. |
+| Table 2 | Development results and evidence, `archive_common_numeric_support` | Table functions, `deepseek`. Coverage on 104 weeks, errors on 11 common weeks. |
+| Table 3 | Evidence, `existing_calibration_origin_sensitivity` | [Split script](frozen/code/226_btc_weekly_split_sensitivity.py), `btc-split-sensitivity`. Three origins, 52 shared targets. |
+| Table 4 | Ledger, attempts and historical scores | [Exhibit builder](code/build_exhibits.py), `H1_execution_coverage.tex`. 990 scheduled forecasts. |
+| Table 5 | Ledger and frozen protocol | [Independent interval calculation](scripts/recompute_btc_weekly_intervals.py), `hist-paired`. Two contrasts with blocks of 2, 4 and 8 weeks. |
+| Table 6 | Ledger and historical scores | Exhibit builder, `H3_paired.tex`. Eleven methods on 90 weeks. |
+| Table 7 | Ledger and demonstration labels | Exhibit builder, `H4_llm_output_diagnostics.tex`. Five distributions. |
+| Table 8 | [Controls](paper/verification/control_predictions.csv) and evidence, `conditions` | [Control builder](code/build_control_exhibits.py), `prompt_controls.tex`. Five sessions of 104 weeks. |
+| Table 9 | Same controls and development returns | Control builder, `prompt_controls_accuracy.tex`. Error by intervention. |
+| Table 10 | [Historical extract](diagnostics/historical.csv) | [Diagnostic script](diagnostics/reproduce.py), `adjustment_counts`. Counts against each OLS forecast. |
+| Table 11 | [Development extract](diagnostics/development.csv) and historical extract | Diagnostic script, `levels`. Return distribution and constant benchmarks. |
+| Table 12 | Development extract, separate control sessions | Diagnostic script, `prompt_changes`. Groups of 95 and 9 weeks. |
+| Table 13 | Both extracts, original DeepSeek forecasts | Diagnostic script, `deviations`. Nine and eleven departures from +56 bp. |
+| Table 14 | Historical extract, original DeepSeek forecasts | Diagnostic script, `reversals`. Two single-week omissions reverse the ranking. |
+| Table 15 | Evidence, `models`, and [model catalog](frozen/configs/btc_expanded_validation_v1.json) | Table functions, `weights`. Five checkpoint revisions, card licenses and recorded runtimes. |
+| Table 16 | Development results and historical scores | Exhibit builder, `H5_development_comparison.tex`. Matched errors by period. |
+| Table 17 | [Archived predictions](frozen/results/archived_predictions.csv) and ledger | Exhibit builder, `H5_development_concentration.tex`. Distinct values and mode shares. |
+| Table 18 | Evidence, `training_only_sensitivity` | Table functions, `q-sensitivity`. Four variance ratios and two OLS controls on 52 earlier targets. |
+| Table 19 | Evidence, `statistical_revision.bootstrap` | Table functions, `block-sensitivity`. Saved development intervals for both comparators. |
+| Table 20 | Archived predictions and evidence, `comparison_by_variant` | Table functions, `llm-concentration`. Nine configurations. |
+| Table 21 | Evidence, `llm_revision.changes` | Table functions, `fresh-mismatch`. Five changed accepted forecasts. |
+| Table 22 | Evidence, `runs` | [Lineage builder](code/build_final_lineage.py), `deepseek_run_lineage.tex`. Four unchanged-prompt sessions. |
+| Table 23 | [Timing record](paper/control_receipt_timing.json), `per_condition` | Lineage builder, `control_receipt_timing.tex`. Five control windows. |
+| Figure 1 | Ledger and historical primary comparison | Exhibit builder, `loss_figure`. [Weekly and cumulative loss](diagnostics/H1_weekly_and_cumulative_loss.svg). |
+| Figure 2 | Ledger, attempts and [output frequencies](paper/exhibits/H4_llm_output_diagnostics.json) | Exhibit builder, `state_figure`. [Status and accepted outputs](diagnostics/H2_status_and_output_distribution.svg). |
+
+The archived scores use Python 3.13.1, NumPy 2.5.4 and pandas 3.1.1. The figures use ReportLab 4.4.9. Both periods use 4,000 circular moving-block draws with seed 20261208. The four-week block is prespecified. The two- and eight-week blocks are sensitivity analyses. The weekly inference code uses seed 17, temperature 0 and a 32-token limit. The [weekly configuration](frozen/configs/btc_weekly_development_v1.json) sets the eight examples and process-to-observation variance ratio of 0.0125.
+
+[Binance Vision](data/README.md) provides the daily market data. The development calendar uses 84 monthly files from 2018–2024. Historical preparation uses December 2024 through September 2026. Model-card licenses for the pinned GGUF files are Apache-2.0 for SmolLM3, DeepSeek, Qwen2.5 and SmolLM2 and MIT for Phi-3. The upstream DeepSeek distillation card lists MIT separately. The [llama.cpp engine](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) uses the MIT license. Model weights are obtained separately. No blanket open-source license for the original project code is asserted here.
+
+The code rebuilds scores from saved numerical outputs. To inspect original HTTP responses or repeat the raw control and lineage builds, request the separate evidence archive from the manuscript author through the review coordinator, subject to access and redistribution terms. It is not included in this checkout. No fresh model inference is needed for the commands above.
 
 ## Installation
 
@@ -36,14 +94,14 @@ The [scoring ledger](paper/ledger.json) and [attempt flags](paper/execution_atte
 
 ### Check the manuscript after editing
 
-Run the guard after changing `paper/report.tex` or its exhibits. It checks 18 tables, both figures, six historical intervals, key claims, the exact bytes of §8.1 and prose conventions. The second command tests the guard on temporary copies.
+Run these checks after editing `paper/report.tex` or its exhibits. The first command checks 23 tables (14 inline and 9 external), both figures, six historical intervals, selected numerical claims and the exact text of Section 9.1. It reports sentence lengths for reference. The second runs 45 tests, including a change to one cell in each table to confirm that the verifier catches it.
 
 ```sh
 python3 scripts/verify_btc_weekly_manuscript.py --tex paper/report.tex
 python3 -m unittest -v tests/test_verify_btc_weekly_manuscript.py
 ```
 
-The [verification data](paper/verification/) include the Rev15 section digest and table labels, figure hashes, selected audit fields, 520 weekly control predictions and the archived interval record. Both commands run offline after installation.
+The [verification data](paper/verification/) include the limits section digest, table labels, figure hashes, selected audit fields, 520 weekly control predictions and the recorded intervals. Both commands run offline after installation.
 
 ### Rebuild historical scores and exhibits
 
@@ -53,11 +111,11 @@ python reproduce.py --output runs/rebuild
 
 This CPU command uses the recorded forecasts and outcomes in the checkout. It writes `score.json` and the historical tables and figures under `runs/rebuild`. Use a new output directory for each run. With the pinned reference environment, `cmp paper/formal_score.json runs/rebuild/score.json` checks byte-for-byte agreement.
 
-The following command reproduces the PDF with Tectonic 0.17.0, the bundled exhibits and the Rev20 build timestamp (12 December 2026 at 00:00 UTC).
+Build the PDF from the LaTeX source and bundled exhibits with Tectonic 0.17.0 (build 20260731). The fixed build timestamp is 18 December 2026 at 00:00 UTC.
 
 ```sh
 mkdir -p runs/latex
-(cd paper && SOURCE_DATE_EPOCH=1797033600 tectonic --outdir ../runs/latex report.tex)
+(cd paper && SOURCE_DATE_EPOCH=1797552000 tectonic --outdir ../runs/latex report.tex)
 ```
 
 ### Historical block-length sensitivity
@@ -94,7 +152,7 @@ The launcher obtains and checksum-verifies 84 monthly Binance Vision files, then
 
 ### Rebuild from archived source records
 
-The original companion evidence archive `SW_Weekly_Final_Draft_2026-12-10.zip` contains the historical input ZIPs, calibration files, original model requests and responses, and feature and update audits. It also preserves the manuscript snapshot from release `2026-12-10-final-delta-r1` and the corresponding `RELEASE.json` and `SHA256SUMS.txt`. Set `BUNDLE` to an absolute path to the extracted archive root, using a working copy for commands that generate files.
+The separate evidence archive `SW_Weekly_Final_Draft_2026-12-10.zip` contains the historical market inputs, calibration files, model requests and responses, and feature and update audits. Use its `SHA256SUMS.txt` to verify the extracted files. Set `BUNDLE` to the absolute path of the extracted archive root and write new outputs to a working directory.
 
 ```sh
 python code/run_weekly.py --bundle "$BUNDLE" --run-dir runs/formal
@@ -137,14 +195,14 @@ These runs make new local model calls. Compare their outputs with the archived f
 | [`frozen/`](frozen/) | Original Kalman kernel, statistical baselines, scorer, prompt configuration, and development replay |
 | [`paper/`](paper/) | Manuscript, exhibits and numerical records used to regenerate the results |
 
-## Manuscript and evidence versions
+## File checksums
 
-Rev20 is the manuscript dated 12 December 2026. Its tables and figures use the frozen evaluation and archived forecasts. The companion archive retains the earlier manuscript snapshot from 10 December. The first two hashes below identify the Rev20 files in this repository.
+Use these SHA-256 digests to check the paper and source downloaded from this repository. The data archive is distributed separately.
 
 | File | SHA-256 |
 | --- | --- |
-| [Rev20 PDF](paper/report.pdf) | `36dbec1da23c268e29120d17e19f5508d07f1966865dc67a58d97d57eded3863` |
-| [Rev20 LaTeX source](paper/report.tex) | `6b578737bf97fee29cbba90974df2ee0efc9f926baece5d0420925549ad08d87` |
+| [PDF](paper/report.pdf) | `20fc2146465feb7885068748f049f2f166c5971b789fb9fae4a990c8ceefd4d8` |
+| [LaTeX source](paper/report.tex) | `d2e89a65275254f6227482f21fadf581e6d7bf226f5dfed4b520e28c33baac88` |
 | Companion evidence archive, release `2026-12-10-final-delta-r1` | `bb4c9774824eedd2545f22dcf8191be473c6eca1fdf2d032ce8ec7efbfa750fd` |
 
 ## Data attribution
@@ -159,7 +217,7 @@ Market data attribution belongs to Binance Vision. Scoring records and aggregate
   title  = {Weekly {Bitcoin} Return Forecasting: Evaluating {Kalman} Updating
             and Diagnosing Language-Model Forecasts},
   year   = {2026},
-  note   = {Signature Work manuscript, Duke Kunshan University, 12 December 2026, revision 20},
+  note   = {Signature Work manuscript, Duke Kunshan University, 18 December 2026},
   url    = {https://github.com/Gild229/signature-work-quant-finance}
 }
 ```
