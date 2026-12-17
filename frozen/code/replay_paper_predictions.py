@@ -129,7 +129,7 @@ def load_base(base_path, documented):
     weekly = base_path.with_name("weekly.csv")
     weekly_sha = documented["local_artifact_sha256"]["weekly.csv"]
     weekly_raw = checked_bytes(weekly, weekly_sha)
-    checked_bytes(CODE / "btc_validation_kalman.py", "a339aa889ccf6c54f2f0db4d1ad28baf9e5c33b5b0e2090c40846ce4e3e6bc66")
+    checked_bytes(CODE / "btc_validation_kalman.py", "3f0431dc0cc43cc435d992251295fb3ea5c1e822da0a100369ed19e6d628c168")
     kernel = REPO / "src/user_kalman_kernel.py"
     checked_bytes(kernel, "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf")
     import btc_weekly_baselines as baselines
