@@ -162,6 +162,18 @@ python code/build_control_exhibits.py --run-dir "$BUNDLE" --output-dir runs/cont
 python -I -B code/verify_run.py --run-dir "$BUNDLE" --output runs/verification.json
 ```
 
+For Tables 22 and 23, run the following from the repository root with a fresh, writable copy of the extracted evidence archive. Keep the verified original intact. The builder writes two JSON records to the copy's `revision/` directory and two LaTeX tables to its `exhibits/` directory.
+
+```sh
+WORKDIR=$(mktemp -d)
+cp -R "$BUNDLE" "$WORKDIR/evidence"
+python -B code/build_final_lineage.py --bundle "$WORKDIR/evidence"
+cmp "$WORKDIR/evidence/exhibits/deepseek_run_lineage.tex" paper/exhibits/deepseek_run_lineage.tex
+cmp "$WORKDIR/evidence/exhibits/control_receipt_timing.tex" paper/exhibits/control_receipt_timing.tex
+```
+
+The builder verifies 416 first calls across four original-prompt sessions and reconstructs 520 control requests from retained records. Both comparisons should exit successfully without printing a difference. No inference is required.
+
 This historical replay recomputes the Kalman and baseline forecasts, aligns previously recorded LLM outputs with each target week, and scores those forecasts. [Source-bar rebuild](data/README.md) · [Output frequencies](paper/exhibits/H4_llm_output_diagnostics.json) · [Control timing](paper/control_receipt_timing.json)
 
 ### Fresh local inference
