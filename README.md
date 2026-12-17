@@ -1,10 +1,8 @@
 # Weekly Bitcoin Return Forecasting: Evaluating Kalman Updating and Diagnosing Language-Model Forecasts
 
-Yanzhen Liu, Duke Kunshan University
+Anonymous review copy · 18 December 2026
 
-Signature Work manuscript · 18 December 2026
-
-[Read the paper (PDF)](paper/report.pdf) · [LaTeX source](paper/report.tex) · [Section 8 calculations](diagnostics/README.md) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
+[Anonymous LaTeX source](paper/report.tex) · [Section 8 calculations](diagnostics/README.md) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
 
 The benchmark predicts the Monday-open to Sunday-close return of a complete UTC week on Binance BTCUSDT spot. The manuscript compares six statistical methods and five local language models on 104 development weeks and a separate, protocol-locked historical calendar of 90 weeks. On those 90 weeks, Kalman and fixed OLS have RMSEs of 614.82 and 573.67 basis points. The mean paired difference in squared forecast error (Kalman minus fixed OLS) is 48,912.98 squared basis points, with a nominal 95% interval of 3,873.58 to 93,678.72. The 520 prompt-control calls use development weeks. The 450 formal model calls use the historical evaluation calendar.
 
@@ -67,6 +65,8 @@ The archived scores use Python 3.13.1, NumPy 2.5.4 and pandas 3.1.1. The figures
 The code rebuilds scores from saved numerical outputs. To inspect original HTTP responses or repeat the raw control and lineage builds, request the separate evidence archive from the manuscript author through the review coordinator, subject to access and redistribution terms. It is not included in this checkout. No fresh model inference is needed for the commands above.
 
 ## Installation
+
+Python uses the PSF license. The pinned dependencies are NumPy 2.5.4 (BSD-3-Clause and bundled component notices), pandas 3.1.1 (BSD-3-Clause), certifi 2026.10.23 (MPL-2.0) and ReportLab 4.4.9 (BSD).
 
 Use Python 3.13.1 for the reference numerical replay. Run the commands from the repository root.
 
@@ -195,29 +195,10 @@ These runs make new local model calls. Compare their outputs with the archived f
 | [`frozen/`](frozen/) | Original Kalman kernel, statistical baselines, scorer, prompt configuration, and development replay |
 | [`paper/`](paper/) | Manuscript, exhibits and numerical records used to regenerate the results |
 
-## File checksums
+## Anonymous source
 
-Use these SHA-256 digests to check the paper and source downloaded from this repository. The data archive is distributed separately.
-
-| File | SHA-256 |
-| --- | --- |
-| [PDF](paper/report.pdf) | `20fc2146465feb7885068748f049f2f166c5971b789fb9fae4a990c8ceefd4d8` |
-| [LaTeX source](paper/report.tex) | `d2e89a65275254f6227482f21fadf581e6d7bf226f5dfed4b520e28c33baac88` |
-| Companion evidence archive, release `2026-12-10-final-delta-r1` | `bb4c9774824eedd2545f22dcf8191be473c6eca1fdf2d032ce8ec7efbfa750fd` |
+The anonymous [LaTeX source](paper/report.tex) has SHA-256 `b0e7f1ed74a07f60350defe736b8b0ccf8c75e2d2e157abd87a2db93b07f090b`. The two original figure PDFs and their editable SVG counterparts are included. The manuscript PDF carrying author metadata is excluded. The benchmark scripts, configurations, data, result records and exhibits are unchanged.
 
 ## Data attribution
 
 Market data attribution belongs to Binance Vision. Scoring records and aggregate outputs derived from those inputs are provided for noncommercial academic use under the source terms. [Binance Vision dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-
-## Citation
-
-```bibtex
-@unpublished{liu2026weeklybitcoin,
-  author = {Liu, Yanzhen},
-  title  = {Weekly {Bitcoin} Return Forecasting: Evaluating {Kalman} Updating
-            and Diagnosing Language-Model Forecasts},
-  year   = {2026},
-  note   = {Signature Work manuscript, Duke Kunshan University, 18 December 2026},
-  url    = {https://github.com/Gild229/signature-work-quant-finance}
-}
-```
