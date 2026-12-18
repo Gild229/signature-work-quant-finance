@@ -17,9 +17,9 @@ DEVELOPMENT = PROJECT.parent / "work/btc_weekly_development_20261208"
 SOURCE_PINS = {
     "base": (DEVELOPMENT / "base.json", "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78"),
     "weekly": (DEVELOPMENT / "weekly.csv", "115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be"),
-    "baseline": (STUDENT / "btc_weekly_baselines.py", "23868c35f6fc3787de91dc6a88e0da9400a3c34f9140dcbd6d368b55f860dbed"),
-    "helper": (STUDENT / "btc_validation_kalman.py", "3f0431dc0cc43cc435d992251295fb3ea5c1e822da0a100369ed19e6d628c168"),
-    "kernel": (PROJECT / "src/user_kalman_kernel.py", "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf"),
+    "baseline": (STUDENT / "baselines.py", "23868c35f6fc3787de91dc6a88e0da9400a3c34f9140dcbd6d368b55f860dbed"),
+    "helper": (STUDENT / "kalman.py", "3f0431dc0cc43cc435d992251295fb3ea5c1e822da0a100369ed19e6d628c168"),
+    "kernel": (PROJECT / "src/kernel.py", "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf"),
 }
 FEATURES = ("momentum_7d", "volatility_7d", "volume_surprise_7d")
 WEEK = timedelta(days=7)
@@ -83,7 +83,7 @@ def build():
     base = json.loads(raw["base"], object_pairs_hook=unique_fields)
     if base["weekly_input_sha256"] != SOURCE_PINS["weekly"][1]:
         raise ValueError("Base does not bind the pinned development CSV")
-    if base["code_sha256"]["btc_weekly_baselines.py"] != SOURCE_PINS["baseline"][1]:
+    if base["code_sha256"]["baselines.py"] != SOURCE_PINS["baseline"][1]:
         raise ValueError("Base does not bind the original baseline implementation")
     exported = {"__name__": "btc_calibration_pinned_helper", "__file__": str(SOURCE_PINS["helper"][0])}
     exec(compile(raw["helper"], str(SOURCE_PINS["helper"][0]), "exec"), exported)

@@ -5,7 +5,7 @@ from math import isfinite
 import numpy as np
 import pandas as pd
 
-from btc_validation_kalman import KERNEL_SHA256, checked_design, load_kernel, training_state
+from kalman import KERNEL_SHA256, checked_design, load_kernel, training_state
 
 
 FEATURE_NAMES = ("momentum_7d", "volatility_7d", "volume_surprise_7d")

@@ -13,8 +13,8 @@ from zipfile import ZipFile
 
 import numpy as np
 
-import binance_daily_quality_v1 as quality
-import binance_daily_source_v1 as source
+import daily_quality as quality
+import daily_source as source
 
 
 DAY = timedelta(days=1)

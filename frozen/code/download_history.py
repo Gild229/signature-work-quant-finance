@@ -155,7 +155,7 @@ def main(argv=None):
         months = month_range(args.start_month, args.end_month)
     except ValueError as error:
         parser.error(str(error))
-    spec = importlib.util.spec_from_file_location("btc_month_ingestion", ROOT / "01_download_btc.py")
+    spec = importlib.util.spec_from_file_location("btc_month_ingestion", ROOT / "download_month.py")
     ingestion = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ingestion)
     work_dir = args.work_dir.expanduser().resolve()

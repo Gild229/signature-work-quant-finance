@@ -19,6 +19,8 @@ KERNEL = ROOT / "src/user_kalman_kernel.py"
 BENCHMARK = "217_btc_weekly_development_benchmark.py"
 DEEPSEEK = "deepseek_r1_distill_qwen_1_5b"
 
+LAYOUT = run_path(str(ROOT / "paths.py"))
+
 
 def invoke(script, *args):
     subprocess.run([sys.executable, "-I", "-B", str(CODE / script), *map(str, args)],
@@ -38,7 +40,7 @@ def prepare(args):
         processed = args.processed_dir
         if processed is None:
             market = run / "market"
-            invoke("03_download_btc_history.py", "--work-dir", market)
+            invoke("download_history.py", "--work-dir", market)
             processed = market / "data/processed"
         invoke("216_build_btc_weekly_dataset.py", "--processed-dir", processed,
                "--start-date", "2018-01-01", "--end-date", "2024-12-31",
@@ -114,11 +116,15 @@ def run_from_frozen_snapshot():
     with TemporaryDirectory(prefix="btc-weekly-") as temporary:
         frozen = Path(temporary) / "frozen"
         copytree(ROOT, frozen, ignore=ignore_patterns("__pycache__", "*.pyc"))
+        for name, archived in LAYOUT["ARCHIVE_PATHS"].items():
+            target = frozen / archived
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists():
+                raise ValueError(f"Conflicting archive path: {archived}")
+            (frozen / name).rename(target)
         for directory in ("code", "src"):
             for path in (frozen / directory).glob("*.py"):
-                source = path.read_bytes()
-                if source.startswith(b"# "):
-                    path.write_bytes(source.partition(b"\n")[2])
+                path.write_bytes(LAYOUT["archived_source"](path.read_bytes()))
         return subprocess.call([sys.executable, "-I", "-B", str(frozen / "run_benchmark.py"), *sys.argv[1:]])
 
 
@@ -155,6 +161,6 @@ def main():
 
 
 if __name__ == "__main__":
-    if (CODE / "223_preflight_btc_weekly_holdout.py").read_bytes().startswith(b"# "):
+    if (CODE / "preflight.py").is_file():
         raise SystemExit(run_from_frozen_snapshot())
     main()

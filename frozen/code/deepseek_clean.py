@@ -12,10 +12,10 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from btc_weekly_scoring import paired_metrics
+from scoring import paired_metrics
 
 
-ablation = run_path(str(ROOT / "220_replay_btc_weekly_deepseek_no_examples.py"))
+ablation = run_path(str(ROOT / "deepseek_no_examples.py"))
 llm = ablation["llm"]
 read_json = ablation["read_json"]
 archived_calls = ablation["archived_calls"]

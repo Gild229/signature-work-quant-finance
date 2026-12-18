@@ -25,8 +25,8 @@ def main():
             copyfile(root / source, output / destination)
 
         subprocess.run([
-            sys.executable, "-I", "-B", str(root / "frozen/code/224_score_btc_weekly_holdout.py"),
-            "--protocol", str(root / "frozen/configs/btc_weekly_holdout_protocol_v1.json"),
+            sys.executable, "-I", "-B", str(root / "frozen/code/score_holdout.py"),
+            "--protocol", str(root / "frozen/configs/holdout.json"),
             "--ledger", str(output / "ledger.json"), "--output", str(output / "score.json"),
         ], check=True)
         subprocess.run([

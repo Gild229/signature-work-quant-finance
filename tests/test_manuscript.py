@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "paper"
 BASELINE = SOURCE / "verification/baseline.json"
 BLOCKS = SOURCE / "verification/historical_intervals.json"
-SCRIPT = ROOT / "scripts/verify_btc_weekly_manuscript.py"
+SCRIPT = ROOT / "scripts/verify_manuscript.py"
 
 
 class ManuscriptGuardTests(unittest.TestCase):

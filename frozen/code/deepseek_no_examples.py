@@ -12,8 +12,8 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-import btc_weekly_llm as llm
-from btc_weekly_scoring import paired_metrics
+import llm
+from scoring import paired_metrics
 
 
 MODEL = "deepseek_r1_distill_qwen_1_5b"

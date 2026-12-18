@@ -17,7 +17,7 @@ CODE = Path(__file__).resolve().parent
 REPO = CODE.parent
 sys.path.insert(0, str(CODE))
 
-import btc_weekly_scoring as scoring
+import scoring
 
 
 BASE_SHA256 = "2cd11ea0b28cf495044f87cf06fe0ba8ff7e1c825e6975c6161c70eddb7f5b78"
@@ -123,16 +123,16 @@ def load_base(base_path, documented):
                          allow_nan=False).encode("ascii")
     if sha256(encoded).hexdigest() != INTERFACE_SHA256:
         raise ValueError("Weekly dates, rounded model inputs, labels or availability audits differ from the original archive")
-    protocol_path = REPO / "configs/btc_weekly_development_v1.json"
+    protocol_path = REPO / "configs/development.json"
     protocol_sha = "a4c6c05560762ff98fe5062317f1217b8e822845a6dd3e2dc43da83590501606"
     protocol = json.loads(checked_bytes(protocol_path, protocol_sha))
     weekly = base_path.with_name("weekly.csv")
     weekly_sha = documented["local_artifact_sha256"]["weekly.csv"]
     weekly_raw = checked_bytes(weekly, weekly_sha)
-    checked_bytes(CODE / "btc_validation_kalman.py", "3f0431dc0cc43cc435d992251295fb3ea5c1e822da0a100369ed19e6d628c168")
-    kernel = REPO / "src/user_kalman_kernel.py"
+    checked_bytes(CODE / "kalman.py", "3f0431dc0cc43cc435d992251295fb3ea5c1e822da0a100369ed19e6d628c168")
+    kernel = REPO / "src/kernel.py"
     checked_bytes(kernel, "0ae1a86661c17e1561c2fb79801535043cdc4e6db9b3c96e0c62ae476e5359cf")
-    import btc_weekly_baselines as baselines
+    import baselines
 
     rows = list(csv.DictReader(io.StringIO(weekly_raw.decode("utf-8"), newline="")))
     rebuilt = baselines.forecast(rows, protocol["first_validation_week"], protocol["last_validation_week"],
@@ -140,8 +140,8 @@ def load_base(base_path, documented):
     rebuilt.update(
         weekly_input_sha256=weekly_sha, protocol=protocol, protocol_sha256=protocol_sha,
         code_sha256={name: documented["code_sha256"][name] for name in (
-            "217_btc_weekly_development_benchmark.py", "btc_weekly_baselines.py",
-            "btc_weekly_llm.py", "btc_weekly_scoring.py",
+            "benchmark.py", "baselines.py",
+            "llm.py", "scoring.py",
         )},
     )
     if set(base) != set(rebuilt):
@@ -163,9 +163,9 @@ def replay(base_path):
             continue
         checked_bytes(CODE / filename, expected)
     for name, script in (
-        ("no_examples", "220_replay_btc_weekly_deepseek_no_examples.py"),
-        ("clean_prompt", "221_replay_btc_weekly_deepseek_clean_prompt.py"),
-        ("required_integer", "222_replay_btc_weekly_deepseek_required_integer.py"),
+        ("no_examples", "deepseek_no_examples.py"),
+        ("clean_prompt", "deepseek_clean.py"),
+        ("required_integer", "deepseek_integer.py"),
     ):
         checked_bytes(CODE / script, receipts[f"btc_weekly_deepseek_{name}_20261208"]["code_sha256"])
     base, actual_base_sha = load_base(base_path, documented)
@@ -184,7 +184,7 @@ def replay(base_path):
     compare(main["common_support_metrics"], documented["metrics_common"], "main")
     compare(main["kalman_vs_static_ols"], documented["kalman_vs_fixed_ols"], "kalman_vs_fixed_ols")
     compare(main["model_diagnostics"], documented["model_diagnostics"], "model_diagnostics")
-    audit = run_path(str(CODE / "219_audit_btc_weekly_benchmark.py"))
+    audit = run_path(str(CODE / "audit.py"))
     inputs = audit["audit_boundaries"](base, weekly)
     expanding = audit["additional_expanding_ols"](base, inputs)
     reference = {row["target_week_start_utc"]: row["predictions"]["training_mean"] for row in rows}
@@ -199,7 +199,7 @@ def replay(base_path):
         for model, series in results.items()
     }
     selected = {"deepseek_few_shot": numeric[MAIN_MODELS[1]], **{name: numeric[name] for name in VARIANTS}}
-    required = run_path(str(CODE / "222_replay_btc_weekly_deepseek_required_integer.py"))
+    required = run_path(str(CODE / "deepseek_integer.py"))
     ablations = required["score"](base, selected)
     expected = receipts["btc_weekly_deepseek_required_integer_20261208"]
     for key in ("weeks_eligible", "common_weeks", "available_metrics", "common_metrics", "required_integer_paired"):

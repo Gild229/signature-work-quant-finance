@@ -9,12 +9,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "frozen" / "code"))
-scorer = import_module("224_score_btc_weekly_holdout")
+scorer = import_module("score_holdout")
 
 
 def main():
     """Score the archived paired losses using the frozen calendar, seed, and draw count."""
-    protocol_bytes = (ROOT / "frozen/configs/btc_weekly_holdout_protocol_v1.json").read_bytes()
+    protocol_bytes = (ROOT / "frozen/configs/holdout.json").read_bytes()
     ledger = scorer.parse((ROOT / "paper/ledger.json").read_bytes())
     if ledger["protocol_sha256"] != sha256(protocol_bytes).hexdigest():
         raise ValueError("Ledger and scoring protocol checksums do not match")

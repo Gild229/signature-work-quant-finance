@@ -28,7 +28,7 @@ Set `BUNDLE` to the extracted companion archive root. Rebuild the inputs from a 
 
 ```sh
 python code/prepare_inputs.py \
-  --protocol frozen/configs/btc_weekly_holdout_protocol_v1.json \
+  --protocol frozen/configs/holdout.json \
   --archive-dir "$BUNDLE/data/binance_vision" \
   --calibration-dir "$BUNDLE/data/calibration" \
   --checkpoint "$BUNDLE/data/calibration/checkpoint.json" \

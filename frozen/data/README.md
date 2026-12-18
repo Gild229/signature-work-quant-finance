@@ -5,7 +5,7 @@ The weekly development benchmark uses Binance Vision BTCUSDT spot daily candles 
 With `certifi` available in the Python environment, run from the repository root.
 
 ```bash
-python3 -I -B code/03_download_btc_history.py --work-dir /absolute/path/to/market
+python3 -I -B frozen/code/download_history.py --work-dir /absolute/path/to/market
 ```
 
 The downloader accepts narrower ranges within the development period via `--start-month` and `--end-month`. It verifies each ZIP against the publisher's SHA-256 before processing and reuses existing ZIP and `.CHECKSUM` pairs. The following paths are relative to `--work-dir`.
@@ -19,4 +19,4 @@ The downloader accepts narrower ranges within the development period via `--star
 
 The processed header is `date,symbol,exchange,open_time_utc,bar_end_exclusive_utc,open,high,low,close,volume_btc,quote_volume_usdt,trade_count`. `date` is the UTC bar's opening date. The bar runs from that day's midnight to the following midnight, with the end excluded. BTC and USDT are the units for base and quote volume respectively. Bar-end timestamps describe the candle interval.
 
-The [weekly development receipt](../evidence/restart_20261009/btc_weekly_development_20261208/completion.json) pins all 84 processed file hashes and the exact derived `weekly.csv` hash `115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be`. Use `MARKET/data/processed` as the input to the weekly dataset builder, where `MARKET` is the chosen `--work-dir`. The formal historical holdout begins on January 1, 2025 and uses a separate protocol.
+The [weekly development receipt](../evidence/development.json) pins all 84 processed file hashes and the exact derived `weekly.csv` hash `115d045bd83169878b0fcaa32700452c2cb9fc43584a26f9bd2db471ab5ea7be`. Use `MARKET/data/processed` as the input to the weekly dataset builder, where `MARKET` is the chosen `--work-dir`. The formal historical holdout begins on January 1, 2025 and uses a separate protocol.

@@ -6,7 +6,7 @@ from math import isfinite
 from pathlib import Path
 from time import monotonic
 
-import btc_validation_expanded_agent as runtime
+import model_runner as runtime
 
 
 FEATURE_NAMES = ("momentum_7d", "volatility_7d", "volume_surprise_7d")

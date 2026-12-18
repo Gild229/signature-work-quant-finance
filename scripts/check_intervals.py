@@ -5,9 +5,13 @@ from hashlib import sha256
 import json
 import math
 from pathlib import Path
+from runpy import run_path
 
 ROOT = Path(__file__).resolve().parents[1]
+LAYOUT = run_path(str(ROOT / "frozen/paths.py"))
 ARCHIVE_PATHS = {"ledger.json": "paper/ledger.json", "score.json": "paper/formal_score.json"}
+ARCHIVE_PATHS.update({f"frozen/{original}": f"frozen/{short}"
+                      for short, original in LAYOUT["ARCHIVE_PATHS"].items()})
 WEEKS = 90
 BLOCKS = (2, 4, 8)
 DRAWS = 4000
@@ -54,8 +58,8 @@ def archive_bytes(bundle, name):
         raise ValueError(f"Invalid archive path: {name}")
     raw = path.read_bytes()
     # Match frozen/run_benchmark.py without writing to the locked source files.
-    if name.startswith("frozen/code/") and name.endswith(".py") and raw.startswith(b"# "):
-        raw = raw.partition(b"\n")[2]
+    if name.startswith("frozen/code/") and name.endswith(".py"):
+        return LAYOUT["archived_source"](raw)
     return raw
 
 

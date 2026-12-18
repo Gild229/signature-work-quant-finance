@@ -10,9 +10,9 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-import btc_weekly_baselines as baselines
-import btc_weekly_llm as llm
-import btc_weekly_scoring as scoring
+import baselines
+import llm
+import scoring
 
 
 def digest(path):
@@ -134,12 +134,12 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     prep = sub.add_parser("prepare")
     prep.add_argument("--weekly-csv", type=Path, required=True)
-    prep.add_argument("--protocol", type=Path, default=ROOT / "configs/btc_weekly_development_v1.json")
+    prep.add_argument("--protocol", type=Path, default=ROOT / "configs/development.json")
     prep.add_argument("--kernel-path", type=Path)
     run = sub.add_parser("model")
     run.add_argument("--model", required=True)
     run.add_argument("--reverse-examples", action="store_true")
-    run.add_argument("--catalog", type=Path, default=ROOT / "configs/btc_expanded_validation_v1.json")
+    run.add_argument("--catalog", type=Path, default=ROOT / "configs/models.json")
     run.add_argument("--assets-dir", type=Path, required=True)
     run.add_argument("--engine-assets-dir", type=Path, required=True)
     summary = sub.add_parser("score")

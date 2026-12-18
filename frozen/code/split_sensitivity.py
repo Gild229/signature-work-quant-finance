@@ -15,15 +15,15 @@ CODE = Path(__file__).resolve().parent
 PROJECT = CODE.parent
 sys.path.insert(0, str(CODE))
 
-from btc_weekly_baselines import FEATURE_NAMES, forecast
-from btc_weekly_scoring import paired_metrics
+from baselines import FEATURE_NAMES, forecast
+from scoring import paired_metrics
 
 
-SPEC = PROJECT / "configs/btc_weekly_split_sensitivity_v1.json"
-BASE_PROTOCOL = PROJECT / "configs/btc_weekly_development_v1.json"
-ARCHIVED_RECEIPT = PROJECT / "evidence/restart_20261009/btc_weekly_development_20261208/completion.json"
-AUDIT = CODE / "219_audit_btc_weekly_benchmark.py"
-KERNEL = PROJECT / "src/user_kalman_kernel.py"
+SPEC = PROJECT / "configs/splits.json"
+BASE_PROTOCOL = PROJECT / "configs/development.json"
+ARCHIVED_RECEIPT = PROJECT / "evidence/development.json"
+AUDIT = CODE / "audit.py"
+KERNEL = PROJECT / "src/kernel.py"
 METHODS = ("zero", "training_mean", "expanding_mean", "fixed_ols", "expanding_ols", "online_kalman")
 WEEK = timedelta(days=7)
 
@@ -171,7 +171,7 @@ def run(weekly_csv):
             "sensitivity_config_sha256": digest(spec_raw),
             "source_protocol_sha256": digest(protocol_raw),
             "code_sha256": {path.name: digest(path.read_bytes()) for path in
-                            (Path(__file__), AUDIT, CODE / "btc_weekly_baselines.py", CODE / "btc_weekly_scoring.py", KERNEL)},
+                            (Path(__file__), AUDIT, CODE / "baselines.py", CODE / "scoring.py", KERNEL)},
         },
         "original_fixed_ols_and_kalman_metrics_matched": True,
         "reserved_data_opened": False,

@@ -14,7 +14,7 @@ ONE_DAY = pd.Timedelta(days=1)
 
 
 def load_kernel(explicit_path):
-    kernel = Path(__file__).resolve().parents[1] / "src/user_kalman_kernel.py"
+    kernel = Path(__file__).resolve().parents[1] / "src/kernel.py"
     path = Path(explicit_path) if explicit_path is not None else kernel
     source = path.read_bytes()
     if source.startswith(b"# "):

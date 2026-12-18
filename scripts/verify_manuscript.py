@@ -14,11 +14,11 @@ import statistics
 import sys
 
 if __package__:
-    from . import recompute_btc_weekly_intervals as bootstrap
+    from . import check_intervals as bootstrap
 else:
     # Direct CLI, runpy and isolated (-I) invocations all use this script's sibling.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import recompute_btc_weekly_intervals as bootstrap
+    import check_intervals as bootstrap
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))

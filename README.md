@@ -2,7 +2,7 @@
 
 Anonymous review copy · 18 December 2026
 
-[Anonymous LaTeX source](paper/report.tex) · [Section 8 calculations](diagnostics/README.md) · [Frozen protocol](frozen/configs/btc_weekly_holdout_protocol_v1.json) · [Historical scores](paper/formal_score.json)
+[Anonymous LaTeX source](paper/report.tex) · [Section 8 calculations](diagnostics/README.md) · [Frozen protocol](frozen/configs/holdout.json) · [Historical scores](paper/formal_score.json)
 
 The benchmark predicts the Monday-open to Sunday-close return of a complete UTC week on Binance BTCUSDT spot. The manuscript compares six statistical methods and five local language models on 104 development weeks and a separate, protocol-locked historical calendar of 90 weeks. On those 90 weeks, Kalman and fixed OLS have RMSEs of 614.82 and 573.67 basis points. The mean paired difference in squared forecast error (Kalman minus fixed OLS) is 48,912.98 squared basis points, with a nominal 95% interval of 3,873.58 to 93,678.72. The 520 prompt-control calls use development weeks. The 450 formal model calls use the historical evaluation calendar.
 
@@ -18,8 +18,8 @@ Run from the repository root. The Section 8 calculations use the Python standard
 python diagnostics/reproduce.py --check
 python diagnostics/reproduce.py
 python frozen/run_benchmark.py preflight
-python scripts/verify_btc_weekly_manuscript.py --tex paper/report.tex
-python scripts/recompute_btc_weekly_intervals.py --results paper/verification/historical_intervals.json
+python scripts/verify_manuscript.py --tex paper/report.tex
+python scripts/check_intervals.py --results paper/verification/historical_intervals.json
 python reproduce.py --output runs/review
 python diagnostics/editable_figures.py --output runs/svg
 ```
@@ -28,37 +28,37 @@ The first two commands check and print [Tables 10–14](diagnostics/tables.md). 
 
 ### Table and figure map
 
-The inputs below use these paths. [Development results](paper/development_scores.json) contain the archived replay scores. [Evidence](paper/verification/evidence.json) holds the original model metadata, inference comparisons, statistical sensitivity results, control summaries and run records. [Ledger](paper/ledger.json), [attempts](paper/execution_attempts.jsonl) and [historical scores](paper/formal_score.json) cover 90 weeks. The [table functions](scripts/verify_btc_weekly_manuscript.py) read these records with `development_tables` and `historical_tables`. Some entries verify saved summaries rather than repeating the original runs.
+The inputs below use these paths. [Development results](paper/development_scores.json) contain the archived replay scores. [Evidence](paper/verification/evidence.json) holds the original model metadata, inference comparisons, statistical sensitivity results, control summaries and run records. [Ledger](paper/ledger.json), [attempts](paper/execution_attempts.jsonl) and [historical scores](paper/formal_score.json) cover 90 weeks. The [table functions](scripts/verify_manuscript.py) read these records with `development_tables` and `historical_tables`. Some entries verify saved summaries rather than repeating the original runs.
 
 | Item | Input records | Source and expected result |
 | --- | --- | --- |
 | Table 1 | Development results and evidence, `llm_revision` | Table functions, `weekly-main`. Baselines and model errors on 104 weeks. |
 | Table 2 | Development results and evidence, `archive_common_numeric_support` | Table functions, `deepseek`. Coverage on 104 weeks, errors on 11 common weeks. |
-| Table 3 | Evidence, `existing_calibration_origin_sensitivity` | [Split script](frozen/code/226_btc_weekly_split_sensitivity.py), `btc-split-sensitivity`. Three origins, 52 shared targets. |
+| Table 3 | Evidence, `existing_calibration_origin_sensitivity` | [Split script](frozen/code/split_sensitivity.py), `btc-split-sensitivity`. Three origins, 52 shared targets. |
 | Table 4 | Ledger, attempts and historical scores | [Exhibit builder](code/build_exhibits.py), `H1_execution_coverage.tex`. 990 scheduled forecasts. |
-| Table 5 | Ledger and frozen protocol | [Independent interval calculation](scripts/recompute_btc_weekly_intervals.py), `hist-paired`. Two contrasts with blocks of 2, 4 and 8 weeks. |
+| Table 5 | Ledger and frozen protocol | [Independent interval calculation](scripts/check_intervals.py), `hist-paired`. Two contrasts with blocks of 2, 4 and 8 weeks. |
 | Table 6 | Ledger and historical scores | Exhibit builder, `H3_paired.tex`. Eleven methods on 90 weeks. |
 | Table 7 | Ledger and demonstration labels | Exhibit builder, `H4_llm_output_diagnostics.tex`. Five distributions. |
-| Table 8 | [Controls](paper/verification/control_predictions.csv) and evidence, `conditions` | [Control builder](code/build_control_exhibits.py), `prompt_controls.tex`. Five sessions of 104 weeks. |
+| Table 8 | [Controls](paper/verification/control_predictions.csv) and evidence, `conditions` | [Control builder](code/build_controls.py), `prompt_controls.tex`. Five sessions of 104 weeks. |
 | Table 9 | Same controls and development returns | Control builder, `prompt_controls_accuracy.tex`. Error by intervention. |
 | Table 10 | [Historical extract](diagnostics/historical.csv) | [Diagnostic script](diagnostics/reproduce.py), `adjustment_counts`. Counts against each OLS forecast. |
 | Table 11 | [Development extract](diagnostics/development.csv) and historical extract | Diagnostic script, `levels`. Return distribution and constant benchmarks. |
 | Table 12 | Development extract, separate control sessions | Diagnostic script, `prompt_changes`. Groups of 95 and 9 weeks. |
 | Table 13 | Both extracts, original DeepSeek forecasts | Diagnostic script, `deviations`. Nine and eleven departures from +56 bp. |
 | Table 14 | Historical extract, original DeepSeek forecasts | Diagnostic script, `reversals`. Two single-week omissions reverse the ranking. |
-| Table 15 | Evidence, `models`, and [model catalog](frozen/configs/btc_expanded_validation_v1.json) | Table functions, `weights`. Five checkpoint revisions, card licenses and recorded runtimes. |
+| Table 15 | Evidence, `models`, and [model catalog](frozen/configs/models.json) | Table functions, `weights`. Five checkpoint revisions, card licenses and recorded runtimes. |
 | Table 16 | Development results and historical scores | Exhibit builder, `H5_development_comparison.tex`. Matched errors by period. |
 | Table 17 | [Archived predictions](frozen/results/archived_predictions.csv) and ledger | Exhibit builder, `H5_development_concentration.tex`. Distinct values and mode shares. |
 | Table 18 | Evidence, `training_only_sensitivity` | Table functions, `q-sensitivity`. Four variance ratios and two OLS controls on 52 earlier targets. |
 | Table 19 | Evidence, `statistical_revision.bootstrap` | Table functions, `block-sensitivity`. Saved development intervals for both comparators. |
 | Table 20 | Archived predictions and evidence, `comparison_by_variant` | Table functions, `llm-concentration`. Nine configurations. |
 | Table 21 | Evidence, `llm_revision.changes` | Table functions, `fresh-mismatch`. Five changed accepted forecasts. |
-| Table 22 | Evidence, `runs` | [Lineage builder](code/build_final_lineage.py), `deepseek_run_lineage.tex`. Four unchanged-prompt sessions. |
+| Table 22 | Evidence, `runs` | [Lineage builder](code/build_lineage.py), `deepseek_run_lineage.tex`. Four unchanged-prompt sessions. |
 | Table 23 | [Timing record](paper/control_receipt_timing.json), `per_condition` | Lineage builder, `control_receipt_timing.tex`. Five control windows. |
 | Figure 1 | Ledger and historical primary comparison | Exhibit builder, `loss_figure`. [Weekly and cumulative loss](diagnostics/H1_weekly_and_cumulative_loss.svg). |
 | Figure 2 | Ledger, attempts and [output frequencies](paper/exhibits/H4_llm_output_diagnostics.json) | Exhibit builder, `state_figure`. [Status and accepted outputs](diagnostics/H2_status_and_output_distribution.svg). |
 
-The archived scores use Python 3.13.1, NumPy 2.5.4 and pandas 3.1.1. The figures use ReportLab 4.4.9. Both periods use 4,000 circular moving-block draws with seed 20261208. The four-week block is prespecified. The two- and eight-week blocks are sensitivity analyses. The weekly inference code uses seed 17, temperature 0 and a 32-token limit. The [weekly configuration](frozen/configs/btc_weekly_development_v1.json) sets the eight examples and process-to-observation variance ratio of 0.0125.
+The archived scores use Python 3.13.1, NumPy 2.5.4 and pandas 3.1.1. The figures use ReportLab 4.4.9. Both periods use 4,000 circular moving-block draws with seed 20261208. The four-week block is prespecified. The two- and eight-week blocks are sensitivity analyses. The weekly inference code uses seed 17, temperature 0 and a 32-token limit. The [weekly configuration](frozen/configs/development.json) sets the eight examples and process-to-observation variance ratio of 0.0125.
 
 [Binance Vision](data/README.md) provides the daily market data. The development calendar uses 84 monthly files from 2018–2024. Historical preparation uses December 2024 through September 2026. Model-card licenses for the pinned GGUF files are Apache-2.0 for SmolLM3, DeepSeek, Qwen2.5 and SmolLM2 and MIT for Phi-3. The upstream DeepSeek distillation card lists MIT separately. The [llama.cpp engine](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) uses the MIT license. Model weights are obtained separately. No blanket open-source license for the original project code is asserted here.
 
@@ -82,7 +82,7 @@ The preflight checks the 90-week calendar and 18 frozen file hashes. It runs wit
 python frozen/run_benchmark.py preflight
 ```
 
-The launcher removes the descriptive source headers in a temporary copy before checking the original source hashes and running the pinned development code.
+The launcher uses the [path map](frozen/paths.py) to restore archived filenames, imports and path references in a temporary copy. It removes the descriptive source headers there before checking the original source hashes. Use the launcher for the frozen development scripts.
 
 ## Data
 
@@ -97,8 +97,8 @@ The [scoring ledger](paper/ledger.json) and [attempt flags](paper/execution_atte
 Run these checks after editing `paper/report.tex` or its exhibits. The first command checks 23 tables (14 inline and 9 external), both figures, six historical intervals, selected numerical claims and the exact text of Section 9.1. It reports sentence lengths for reference. The second runs 45 tests, including a change to one cell in each table to confirm that the verifier catches it.
 
 ```sh
-python3 scripts/verify_btc_weekly_manuscript.py --tex paper/report.tex
-python3 -m unittest -v tests/test_verify_btc_weekly_manuscript.py
+python3 scripts/verify_manuscript.py --tex paper/report.tex
+python3 -m unittest -v tests/test_manuscript.py
 ```
 
 The [verification data](paper/verification/) include the limits section digest, table labels, figure hashes, selected audit fields, 520 weekly control predictions and the recorded intervals. Both commands run offline after installation.
@@ -130,13 +130,13 @@ The historical protocol specified a four-week circular moving-block bootstrap. A
 All six intervals lie above zero, favoring the OLS reference on these weeks. Run the frozen scoring functions on the public ledger to print the full-precision results as CSV.
 
 ```sh
-python code/historical_block_sensitivity.py
+python code/block_intervals.py
 ```
 
 The independent check recomputes all six intervals directly from the ledger without importing the frozen scorer.
 
 ```sh
-python3 scripts/recompute_btc_weekly_intervals.py
+python3 scripts/check_intervals.py
 ```
 
 ### Replay the 104-week development benchmark
@@ -158,7 +158,7 @@ The separate evidence archive `SW_Weekly_Final_Draft_2026-12-10.zip` contains th
 python code/run_weekly.py --bundle "$BUNDLE" --run-dir runs/formal
 cmp paper/ledger.json runs/formal/ledger.json
 cmp paper/formal_score.json runs/formal/score.json
-python code/build_control_exhibits.py --run-dir "$BUNDLE" --output-dir runs/controls
+python code/build_controls.py --run-dir "$BUNDLE" --output-dir runs/controls
 python -I -B code/verify_run.py --run-dir "$BUNDLE" --output runs/verification.json
 ```
 
@@ -167,7 +167,7 @@ For Tables 22 and 23, run the following from the repository root with a fresh, w
 ```sh
 WORKDIR=$(mktemp -d)
 cp -R "$BUNDLE" "$WORKDIR/evidence"
-python -B code/build_final_lineage.py --bundle "$WORKDIR/evidence"
+python -B code/build_lineage.py --bundle "$WORKDIR/evidence"
 cmp "$WORKDIR/evidence/exhibits/deepseek_run_lineage.tex" paper/exhibits/deepseek_run_lineage.tex
 cmp "$WORKDIR/evidence/exhibits/control_receipt_timing.tex" paper/exhibits/control_receipt_timing.tex
 ```
@@ -198,9 +198,9 @@ These runs make new local model calls. Compare their outputs with the archived f
 | Path or command | Contents |
 | --- | --- |
 | [`reproduce.py`](reproduce.py) | Score the archived historical forecasts and rebuild the main tables and figures |
-| [`python3 scripts/verify_btc_weekly_manuscript.py --tex paper/report.tex`](scripts/verify_btc_weekly_manuscript.py) | Check the manuscript and exhibits against the archived evidence |
-| [`python3 scripts/recompute_btc_weekly_intervals.py`](scripts/recompute_btc_weekly_intervals.py) | Independently compute the six historical bootstrap intervals |
-| [`python3 -m unittest -v tests/test_verify_btc_weekly_manuscript.py`](tests/test_verify_btc_weekly_manuscript.py) | Test the guard with edits to temporary copies |
+| [`python3 scripts/verify_manuscript.py --tex paper/report.tex`](scripts/verify_manuscript.py) | Check the manuscript and exhibits against the archived evidence |
+| [`python3 scripts/check_intervals.py`](scripts/check_intervals.py) | Independently compute the six historical bootstrap intervals |
+| [`python3 -m unittest -v tests/test_manuscript.py`](tests/test_manuscript.py) | Test the guard with edits to temporary copies |
 | [`code/run_weekly.py`](code/run_weekly.py) | Recompute historical statistical forecasts and score all methods |
 | [`code/run_llm.py`](code/run_llm.py) | Run the five local checkpoints and the DeepSeek prompt controls |
 | [`code/prepare_inputs.py`](code/prepare_inputs.py) | Rebuild the historical feature packets and normalized daily inputs |
@@ -209,7 +209,7 @@ These runs make new local model calls. Compare their outputs with the archived f
 
 ## Anonymous source
 
-The anonymous [LaTeX source](paper/report.tex) has SHA-256 `b0e7f1ed74a07f60350defe736b8b0ccf8c75e2d2e157abd87a2db93b07f090b`. The two original figure PDFs and their editable SVG counterparts are included. The manuscript PDF carrying author metadata is excluded. The benchmark scripts, configurations, data, result records and exhibits are unchanged.
+The anonymous [LaTeX source](paper/report.tex) has SHA-256 `b0e7f1ed74a07f60350defe736b8b0ccf8c75e2d2e157abd87a2db93b07f090b`. The two original figure PDFs and their editable SVG counterparts are included. The manuscript PDF carrying author metadata is excluded. The review copy uses short filenames. The frozen protocol, recorded forecasts, scores and exhibits retain their original contents.
 
 ## Data attribution
 

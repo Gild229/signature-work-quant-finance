@@ -12,7 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from btc_weekly_scoring import paired_metrics
+from scoring import paired_metrics
 
 
 STATUS = ("ok", "abstained", "invalid_response", "runtime_failure", "missing_input")

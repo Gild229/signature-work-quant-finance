@@ -21,7 +21,7 @@ from time import monotonic, sleep
 
 
 BASELINE_SPEC = spec_from_file_location(
-    "btc_validation_local_agent", Path(__file__).with_name("btc_validation_local_agent.py")
+    "btc_validation_local_agent", Path(__file__).with_name("local_agent.py")
 )
 baseline = module_from_spec(BASELINE_SPEC)
 BASELINE_SPEC.loader.exec_module(baseline)

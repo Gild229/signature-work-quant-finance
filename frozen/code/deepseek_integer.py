@@ -10,10 +10,10 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from btc_weekly_scoring import paired_metrics
+from scoring import paired_metrics
 
 
-clean = run_path(str(ROOT / "221_replay_btc_weekly_deepseek_clean_prompt.py"))
+clean = run_path(str(ROOT / "deepseek_clean.py"))
 llm = clean["llm"]
 ablation = clean["ablation"]
 canonical = llm.canonical
